@@ -325,6 +325,10 @@
       outline: none;
     }
 
+    .username-input:focus {
+      border-color: #e11d48;
+    }
+
     .join-chat-btn {
       width: 100%;
       max-width: 290px;
@@ -382,6 +386,21 @@
       font-weight: 600;
     }
 
+    .ban-banner {
+      display: none;
+      background: #450a0a;
+      border-bottom: 1px solid #991b1b;
+      color: #fecaca;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 14px;
+      text-align: center;
+    }
+
+    .ban-banner.active {
+      display: block;
+    }
+
     .chat-messages {
       flex: 1;
       overflow-y: auto;
@@ -414,11 +433,20 @@
       max-width: 80%;
     }
 
+    .chat-bubble.admin-bubble {
+      border-color: #0284c7;
+      background: rgba(2, 132, 199, 0.14);
+    }
+
     .chat-user {
       font-size: 12px;
       font-weight: 700;
       color: #f43f5e;
       margin-bottom: 2px;
+    }
+
+    .chat-bubble.admin-bubble .chat-user {
+      color: #38bdf8;
     }
 
     .chat-text {
@@ -456,6 +484,12 @@
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    .chat-send-btn:disabled,
+    .chat-input-bar input:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     /* ================= BOTTOM NAV ================= */
@@ -631,7 +665,6 @@
       display: inline-block;
     }
 
-    /* GCash Waiting Screen */
     .gcash-box {
       text-align: center;
       padding: 12px 4px;
@@ -684,7 +717,6 @@
       font-size: 15px;
     }
 
-    /* Crypto Screen */
     .crypto-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -747,6 +779,17 @@
       font-weight: 700;
       font-size: 14px;
       cursor: pointer;
+    }
+
+    .card-form-input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #3f3f46;
+      background: #121215;
+      color: #fff;
+      font-size: 14px;
+      margin-bottom: 10px;
     }
   </style>
 </head>
@@ -814,11 +857,15 @@
           </div>
         </div>
 
+        <div class="ban-banner" id="banBanner">
+          Your account has been banned from sending messages in chat.
+        </div>
+
         <div class="chat-messages" id="chatMessages"></div>
 
         <form class="chat-input-bar" id="chatForm">
           <input type="text" id="chatInput" placeholder="Say something..." autocomplete="off" />
-          <button type="submit" class="chat-send-btn">Send</button>
+          <button type="submit" class="chat-send-btn" id="chatSendBtn">Send</button>
         </form>
       </div>
     </div>
@@ -875,9 +922,9 @@
               <span class="pay-tag">BTC · TRC20 · BEP20</span>
             </button>
 
-            <button type="button" class="pay-option" onclick="openCardSoon()">
+            <button type="button" class="pay-option" onclick="openCardFlow()">
               <span>💳 Card</span>
-              <span class="pay-tag">Coming Soon</span>
+              <span class="pay-tag">Visa · Mastercard</span>
             </button>
           </div>
         </div>
@@ -931,6 +978,21 @@
           </div>
         </div>
 
+        <!-- Step 4: Card Request (Notifies Admin Email) -->
+        <div class="sub-step" id="stepCard">
+          <button type="button" class="back-link" onclick="showStep('stepSelectPlan')">← Change plan or method</button>
+          <div style="font-size: 15px; font-weight: 700; margin-bottom: 6px;" id="cardPlanSummary">
+            Card Checkout — $9 (1 Month)
+          </div>
+          <p style="font-size: 12px; color: #a1a1aa; margin-bottom: 12px;">
+            Submit your details to notify the admin for card checkout.
+          </p>
+          <input type="text" class="card-form-input" id="cardHolderInput" placeholder="Cardholder name" />
+          <input type="text" class="card-form-input" id="cardLast4Input" placeholder="Last 4 digits (optional)" maxlength="4" />
+          <button type="button" class="copy-btn" id="submitCardBtn" onclick="submitCardRequest()">Notify Admin & Continue</button>
+          <div id="cardStatusText" style="font-size: 12px; color: #4ade80; margin-top: 10px;"></div>
+        </div>
+
       </div>
     </div>
 
@@ -966,7 +1028,7 @@
       }, { once: true });
     });
 
-    /* ================= 2. PLANS, GCASH & CRYPTO ================= */
+    /* ================= 2. PLANS, GCASH, CRYPTO & CARD ================= */
     let selectedPlan = { months: "1 Month", price: "$9" };
     let gcashPollTimer = null;
 
@@ -985,6 +1047,11 @@
       }
     };
     let currentCryptoKey = "btc";
+
+    function currentUsername() {
+      const p = JSON.parse(localStorage.getItem("liveChatProfile") || "null");
+      return p && p.username ? p.username : "Guest";
+    }
 
     function showStep(stepId) {
       document.querySelectorAll(".sub-step").forEach(s => s.classList.remove("active"));
@@ -1032,7 +1099,8 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             planLabel: selectedPlan.months,
-            amount: selectedPlan.price
+            amount: selectedPlan.price,
+            username: currentUsername()
           })
         });
         const data = await res.json();
@@ -1070,6 +1138,19 @@
     function openCryptoFlow() {
       showStep("stepCrypto");
       renderCryptoWallet();
+      const w = CRYPTO_WALLETS[currentCryptoKey];
+      fetch("/api/payment/notify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          method: "Crypto",
+          planLabel: selectedPlan.months,
+          amount: selectedPlan.price,
+          network: w.label,
+          address: w.address,
+          username: currentUsername()
+        })
+      }).catch(() => {});
     }
 
     function switchCrypto(key, btnEl) {
@@ -1085,8 +1166,29 @@
       document.getElementById("copyAddrBtn").textContent = "Copied!";
     }
 
-    function openCardSoon() {
-      alert("Card option will be added soon.");
+    function openCardFlow() {
+      showStep("stepCard");
+      document.getElementById("cardStatusText").textContent = "";
+      document.getElementById("cardPlanSummary").textContent =
+        `Card Checkout — ${selectedPlan.price} (${selectedPlan.months})`;
+    }
+
+    async function submitCardRequest() {
+      const holder = document.getElementById("cardHolderInput").value.trim();
+      const last4 = document.getElementById("cardLast4Input").value.trim();
+      await fetch("/api/payment/notify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          method: "Card",
+          planLabel: selectedPlan.months,
+          amount: selectedPlan.price,
+          username: holder || currentUsername(),
+          cardLast4: last4 || "Not provided"
+        })
+      }).catch(() => {});
+      document.getElementById("cardStatusText").textContent =
+        "Admin notified via email. Check back shortly for checkout instructions.";
     }
 
     /* ================= 3. TABS & 20 VIDEOS ================= */
@@ -1165,11 +1267,13 @@
       shortPlayerModal.classList.remove("active");
     });
 
-    /* ================= 4. CHAT & PROFILE ================= */
+    /* ================= 4. CHAT, ADMIN REPLIES & BAN SYNC ================= */
     const defaultAvatar = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%2327272a'/><circle cx='50' cy='38' r='18' fill='%23a1a1aa'/><path d='M20 88c0-17 13-30 30-30s30 13 30 30' fill='%23a1a1aa'/></svg>";
 
     let userProfile = JSON.parse(localStorage.getItem("liveChatProfile") || "null");
     let tempAvatarData = userProfile ? userProfile.avatar : defaultAvatar;
+    let isBanned = false;
+    let chatSource = null;
 
     const chatSetup = document.getElementById("chatSetup");
     const chatRoom = document.getElementById("chatRoom");
@@ -1181,9 +1285,60 @@
     const headerAvatar = document.getElementById("headerAvatar");
     const headerUsername = document.getElementById("headerUsername");
     const editProfileBtn = document.getElementById("editProfileBtn");
+    const banBanner = document.getElementById("banBanner");
     const chatMessages = document.getElementById("chatMessages");
     const chatForm = document.getElementById("chatForm");
     const chatInput = document.getElementById("chatInput");
+    const chatSendBtn = document.getElementById("chatSendBtn");
+
+    function applyBanState(banned) {
+      isBanned = Boolean(banned);
+      banBanner.classList.toggle("active", isBanned);
+      chatInput.disabled = isBanned;
+      chatSendBtn.disabled = isBanned;
+      chatInput.placeholder = isBanned ? "Account banned from chat" : "Say something...";
+    }
+
+    function appendMessage(msg) {
+      const row = document.createElement("div");
+      row.className = "chat-msg";
+      const bubbleClass = msg.isAdmin ? "chat-bubble admin-bubble" : "chat-bubble";
+      row.innerHTML = `
+        <img src="${msg.avatar || defaultAvatar}" />
+        <div class="${bubbleClass}">
+          <div class="chat-user"></div>
+          <div class="chat-text"></div>
+        </div>
+      `;
+      row.querySelector(".chat-user").textContent = msg.isAdmin ? `${msg.username} ✓` : msg.username;
+      row.querySelector(".chat-text").textContent = msg.text;
+      chatMessages.appendChild(row);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function connectChatStream() {
+      if (!userProfile) return;
+      if (chatSource) chatSource.close();
+      chatMessages.innerHTML = "";
+
+      const url = "/api/chat/stream?username=" + encodeURIComponent(userProfile.username);
+      chatSource = new EventSource(url);
+
+      chatSource.addEventListener("init", (e) => {
+        const data = JSON.parse(e.data);
+        applyBanState(data.banned);
+        (data.messages || []).forEach(appendMessage);
+      });
+
+      chatSource.addEventListener("message", (e) => {
+        appendMessage(JSON.parse(e.data));
+      });
+
+      chatSource.addEventListener("banned", (e) => {
+        const data = JSON.parse(e.data);
+        applyBanState(data.banned);
+      });
+    }
 
     function renderChatRoom() {
       if (!userProfile) return;
@@ -1191,22 +1346,7 @@
       chatRoom.classList.add("active");
       headerAvatar.src = userProfile.avatar || defaultAvatar;
       headerUsername.textContent = userProfile.username;
-    }
-
-    function appendMessage(user, avatar, text) {
-      const row = document.createElement("div");
-      row.className = "chat-msg";
-      row.innerHTML = `
-        <img src="${avatar || defaultAvatar}" />
-        <div class="chat-bubble">
-          <div class="chat-user"></div>
-          <div class="chat-text"></div>
-        </div>
-      `;
-      row.querySelector(".chat-user").textContent = user;
-      row.querySelector(".chat-text").textContent = text;
-      chatMessages.appendChild(row);
-      chatMessages.scrollTop = chatMessages.scrollHeight;
+      connectChatStream();
     }
 
     avatarInput.addEventListener("change", (e) => {
@@ -1253,12 +1393,26 @@
       }
     });
 
-    chatForm.addEventListener("submit", (e) => {
+    chatForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (isBanned) return;
       const text = chatInput.value.trim();
       if (!text || !userProfile) return;
-      appendMessage(userProfile.username, userProfile.avatar, text);
       chatInput.value = "";
+
+      const res = await fetch("/api/chat/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: userProfile.username,
+          avatar: userProfile.avatar,
+          text,
+          isAdmin: false
+        })
+      });
+      if (res.status === 403) {
+        applyBanState(true);
+      }
     });
 
     if (userProfile) {
