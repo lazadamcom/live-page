@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Live Stream</title>
+  <title>Live Stream App</title>
   <style>
     * {
       box-sizing: border-box;
@@ -26,19 +26,219 @@
       width: 100%;
       max-width: 430px;
       height: 100vh;
-      max-height: 850px;
+      max-height: 860px;
       background: #09090b;
       overflow: hidden;
       display: flex;
       flex-direction: column;
     }
 
-    .tab-view {
-      position: relative;
-      flex: 1;
-      width: 100%;
-      overflow: hidden;
+    .screen {
       display: none;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* ================= 18+ GATE & LANDING ================= */
+    .gate-screen {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 28px 22px;
+      background: radial-gradient(circle at top, #1f1018 0%, #09090b 65%);
+    }
+
+    .badge-18 {
+      display: inline-block;
+      background: #e11d48;
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .gate-title {
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .gate-desc {
+      font-size: 14px;
+      color: #a1a1aa;
+      line-height: 1.5;
+      max-width: 320px;
+      margin-bottom: 24px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      max-width: 320px;
+      padding: 15px;
+      border: none;
+      border-radius: 12px;
+      background: #e11d48;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      max-width: 320px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid #3f3f46;
+      background: #18181b;
+      color: #e4e4e7;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .download-box {
+      width: 100%;
+      max-width: 330px;
+      background: #121215;
+      border: 1px solid #27272a;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    /* ================= AUTH SCREEN (FIRST IN APP) ================= */
+    .auth-screen {
+      padding: 24px 20px;
+      justify-content: center;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .auth-tab {
+      padding: 11px;
+      border-radius: 10px;
+      border: 1px solid #3f3f46;
+      background: #18181b;
+      color: #a1a1aa;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      background: #e11d48;
+      border-color: #e11d48;
+      color: #fff;
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 11px;
+      border: 1px solid #3f3f46;
+      background: #18181b;
+      color: #fff;
+      font-size: 14px;
+      margin-bottom: 11px;
+      outline: none;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* ================= SUSPENDED SCREEN (FACEBOOK STYLE) ================= */
+    .suspended-screen {
+      padding: 24px 20px;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .suspended-card {
+      width: 100%;
+      max-width: 350px;
+      background: #18181b;
+      border: 1px solid #7f1d1d;
+      border-radius: 16px;
+      padding: 22px 18px;
+    }
+
+    .suspended-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: rgba(225, 29, 72, 0.16);
+      color: #f43f5e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+      margin: 0 auto 12px;
+    }
+
+    /* ================= MAIN APP SHELL ================= */
+    #mainAppScreen {
+      overflow: hidden;
+    }
+
+    .app-top-greeting {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: #121215;
+      border-bottom: 1px solid #27272a;
+      flex-shrink: 0;
+    }
+
+    .greeting-text {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .corner-profile {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #18181b;
+      border: 1px solid #27272a;
+      padding: 4px 10px 4px 5px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .corner-profile img {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #27272a;
+    }
+
+    .tab-view {
+      display: none;
+      flex: 1;
+      overflow-y: auto;
+      position: relative;
     }
 
     .tab-view.active {
@@ -46,16 +246,161 @@
       flex-direction: column;
     }
 
-    /* ================= LIVE TAB ================= */
-    #liveView {
-      background: #000;
+    /* Home Feed */
+    .home-body {
+      padding: 14px 16px 24px;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #3f3f46;
+      background: #18181b;
+      color: #fff;
+      font-size: 14px;
+      margin-bottom: 14px;
+      outline: none;
+    }
+
+    .models-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .model-card {
+      display: flex;
+      align-items: center;
       justify-content: space-between;
+      background: #18181b;
+      border: 1px solid #27272a;
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .model-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .model-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #e11d48;
+    }
+
+    .model-name {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .model-meta {
+      font-size: 12px;
+      color: #a1a1aa;
+    }
+
+    .model-watch-btn {
+      background: #e11d48;
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .section-heading {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 10px 0 10px;
+    }
+
+    .featured-video-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #000;
+      border: 1px solid #27272a;
+      margin-bottom: 16px;
+    }
+
+    .featured-video-wrap video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .video-card {
+      position: relative;
+      aspect-ratio: 9 / 14;
+      background: #18181b;
+      border: 1px solid #27272a;
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .video-card video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.78;
+    }
+
+    .play-circle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(225, 29, 72, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      z-index: 2;
+    }
+
+    .video-card-info {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      padding: 22px 10px 10px;
+      background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Live Tab */
+    #liveTabView {
+      background: #000;
+      position: relative;
+      overflow: hidden;
     }
 
     video.main-video {
       position: absolute;
-      top: 0;
-      left: 0;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
@@ -66,33 +411,32 @@
       filter: blur(18px) brightness(0.4);
     }
 
-    .top-bar {
+    .live-top-bar {
       position: relative;
       z-index: 10;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 18px 16px;
+      padding: 14px 16px;
       background: linear-gradient(to bottom, rgba(0,0,0,0.75), transparent);
     }
 
     .live-badge {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       background: #e11d48;
       padding: 5px 10px;
       border-radius: 6px;
       font-size: 12px;
       font-weight: 700;
-      letter-spacing: 0.5px;
     }
 
     .dot {
       width: 7px;
       height: 7px;
-      background: #fff;
       border-radius: 50%;
+      background: #fff;
       animation: pulse 1.2s infinite;
     }
 
@@ -102,11 +446,10 @@
     }
 
     .viewers {
-      background: rgba(0, 0, 0, 0.55);
+      background: rgba(0,0,0,0.55);
       padding: 5px 10px;
       border-radius: 20px;
       font-size: 12px;
-      color: #e4e4e7;
     }
 
     .lock-overlay {
@@ -127,7 +470,7 @@
     }
 
     .lock-overlay h2 {
-      font-size: 23px;
+      font-size: 22px;
       font-weight: 700;
       margin-bottom: 10px;
     }
@@ -135,332 +478,131 @@
     .lock-overlay p {
       font-size: 14px;
       color: #d4d4d8;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
       max-width: 280px;
-      line-height: 1.45;
     }
 
-    .subscribe-btn {
-      width: 100%;
-      max-width: 300px;
+    /* Owner Page + Private Chat Tab */
+    .owner-hero {
+      background: linear-gradient(135deg, #1e293b 0%, #18181b 100%);
       padding: 16px;
-      background: #e11d48;
-      color: #fff;
-      border: none;
-      border-radius: 12px;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 8px 24px rgba(225, 29, 72, 0.4);
+      border-bottom: 1px solid #27272a;
     }
 
-    /* ================= VIDEOS TAB ================= */
-    #videosView {
-      padding: 16px;
-      overflow-y: auto;
-    }
-
-    .section-title {
-      font-size: 18px;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .section-sub {
-      font-size: 12px;
-      color: #a1a1aa;
-      margin-bottom: 14px;
-    }
-
-    .video-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
+    .owner-profile-row {
+      display: flex;
+      align-items: center;
       gap: 12px;
-      padding-bottom: 20px;
-    }
-
-    .video-card {
-      position: relative;
-      aspect-ratio: 9 / 14;
-      background: #18181b;
-      border: 1px solid #27272a;
-      border-radius: 12px;
-      overflow: hidden;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-    }
-
-    .video-card video {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      opacity: 0.78;
-    }
-
-    .play-circle {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      background: rgba(225, 29, 72, 0.9);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-      color: #fff;
-      z-index: 2;
-    }
-
-    .video-card-info {
-      position: relative;
-      z-index: 2;
-      padding: 24px 10px 10px;
-      background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    .short-player-modal {
-      position: absolute;
-      inset: 0;
-      z-index: 40;
-      background: #000;
-      display: none;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .short-player-modal.active {
-      display: flex;
-    }
-
-    .short-player-modal video {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .short-player-top {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 16px;
-      background: linear-gradient(to bottom, rgba(0,0,0,0.75), transparent);
-    }
-
-    .close-short-btn {
-      background: rgba(24, 24, 27, 0.8);
-      border: 1px solid #3f3f46;
-      color: #fff;
-      padding: 6px 12px;
-      border-radius: 20px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    /* ================= CHAT TAB ================= */
-    #chatView {
-      background: #09090b;
-    }
-
-    .chat-setup {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      padding: 24px;
-      text-align: center;
-    }
-
-    .avatar-upload-label {
-      width: 84px;
-      height: 84px;
-      border-radius: 50%;
-      background: #18181b;
-      border: 2px dashed #3f3f46;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      overflow: hidden;
       margin-bottom: 10px;
     }
 
-    .avatar-upload-label img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+    .owner-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #0284c7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+      border: 2px solid #38bdf8;
     }
 
-    .avatar-hint {
+    .verified-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #1877f2;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      margin-left: 5px;
+    }
+
+    .owner-meta {
       font-size: 12px;
-      color: #a1a1aa;
-      margin-bottom: 20px;
+      color: #cbd5e1;
+      margin-bottom: 12px;
+      line-height: 1.4;
     }
 
-    .username-input {
-      width: 100%;
-      max-width: 290px;
-      padding: 14px 16px;
-      background: #18181b;
-      border: 1px solid #3f3f46;
-      border-radius: 12px;
+    .message-owner-btn {
+      background: #1877f2;
       color: #fff;
-      font-size: 15px;
-      margin-bottom: 14px;
-      outline: none;
-    }
-
-    .username-input:focus {
-      border-color: #e11d48;
-    }
-
-    .join-chat-btn {
-      width: 100%;
-      max-width: 290px;
-      padding: 14px;
-      background: #e11d48;
       border: none;
-      border-radius: 12px;
-      color: #fff;
-      font-size: 15px;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .chat-room {
+    .private-chat-box {
       flex: 1;
       display: none;
       flex-direction: column;
-      height: 100%;
+      min-height: 260px;
     }
 
-    .chat-room.active {
+    .private-chat-box.active {
       display: flex;
-    }
-
-    .chat-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 14px 16px;
-      border-bottom: 1px solid #27272a;
-      background: #121215;
-    }
-
-    .profile-pill {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: #18181b;
-      border: 1px solid #27272a;
-      padding: 5px 10px 5px 6px;
-      border-radius: 20px;
-      cursor: pointer;
-    }
-
-    .profile-pill img {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      object-fit: cover;
-      background: #27272a;
-    }
-
-    .profile-pill span {
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    .ban-banner {
-      display: none;
-      background: #450a0a;
-      border-bottom: 1px solid #991b1b;
-      color: #fecaca;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 8px 14px;
-      text-align: center;
-    }
-
-    .ban-banner.active {
-      display: block;
     }
 
     .chat-messages {
       flex: 1;
       overflow-y: auto;
-      padding: 14px 16px;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-    }
-
-    .chat-empty {
-      color: #71717a;
-      font-size: 13px;
-      text-align: center;
-      margin-top: 24px;
+      gap: 10px;
     }
 
     .chat-msg {
       display: flex;
       align-items: flex-start;
-      gap: 10px;
+      gap: 9px;
     }
 
     .chat-msg img {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
       object-fit: cover;
       background: #27272a;
-      flex-shrink: 0;
     }
 
     .chat-bubble {
       background: #18181b;
       border: 1px solid #27272a;
-      padding: 9px 12px;
+      padding: 8px 12px;
       border-radius: 12px;
       max-width: 80%;
     }
 
     .chat-bubble.admin-bubble {
-      border-color: #0284c7;
-      background: rgba(2, 132, 199, 0.14);
+      border-color: #1877f2;
+      background: rgba(24, 119, 242, 0.16);
     }
 
     .chat-user {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       color: #f43f5e;
       margin-bottom: 2px;
     }
 
     .chat-bubble.admin-bubble .chat-user {
-      color: #38bdf8;
+      color: #60a5fa;
     }
 
     .chat-text {
-      font-size: 14px;
+      font-size: 13px;
       color: #f4f4f5;
-      line-height: 1.35;
-      word-break: break-word;
     }
 
     .chat-input-bar {
@@ -482,32 +624,14 @@
       outline: none;
     }
 
-    .chat-send-btn {
-      background: #e11d48;
-      border: none;
-      color: #fff;
-      padding: 0 16px;
-      border-radius: 20px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .chat-send-btn:disabled,
-    .chat-input-bar input:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    /* ================= BOTTOM NAV ================= */
+    /* Bottom Nav */
     .bottom-nav {
-      height: 62px;
+      height: 60px;
       background: #121215;
       border-top: 1px solid #27272a;
       display: flex;
       justify-content: space-around;
       align-items: center;
-      z-index: 25;
       flex-shrink: 0;
     }
 
@@ -521,39 +645,31 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      font-size: 12px;
+      gap: 2px;
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
     }
 
     .nav-btn.active {
-      color: #ffffff;
+      color: #fff;
     }
 
-    .nav-btn.active .nav-icon {
-      color: #e11d48;
-    }
-
-    .nav-icon {
-      font-size: 18px;
-    }
-
-    /* ================= SUBSCRIPTION & PAYMENT MODAL ================= */
-    .payment-modal {
+    /* Payment & Short Player Modals */
+    .modal-backdrop {
       position: absolute;
       inset: 0;
-      z-index: 50;
-      background: rgba(0, 0, 0, 0.82);
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.84);
       display: none;
       align-items: flex-end;
     }
 
-    .payment-modal.active {
+    .modal-backdrop.active {
       display: flex;
     }
 
-    .payment-sheet {
+    .modal-sheet {
       width: 100%;
       max-height: 90%;
       overflow-y: auto;
@@ -561,12 +677,6 @@
       border-top-left-radius: 20px;
       border-top-right-radius: 20px;
       padding: 22px 20px 34px;
-      animation: slideUp 0.25s ease-out;
-    }
-
-    @keyframes slideUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
     }
 
     .sheet-header {
@@ -576,24 +686,11 @@
       margin-bottom: 16px;
     }
 
-    .sheet-header h3 {
-      font-size: 18px;
-      font-weight: 700;
-    }
-
-    .close-btn {
-      background: none;
-      border: none;
-      color: #a1a1aa;
-      font-size: 24px;
-      cursor: pointer;
-    }
-
     .plan-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .plan-card {
@@ -602,31 +699,13 @@
       border-radius: 12px;
       padding: 12px 8px;
       text-align: center;
-      cursor: pointer;
       color: #fff;
+      cursor: pointer;
     }
 
     .plan-card.selected {
       border-color: #e11d48;
-      background: rgba(225, 29, 72, 0.14);
-    }
-
-    .plan-duration {
-      font-size: 12px;
-      color: #d4d4d8;
-      margin-bottom: 4px;
-    }
-
-    .plan-price {
-      font-size: 18px;
-      font-weight: 800;
-      color: #fff;
-    }
-
-    .payment-options {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      background: rgba(225, 29, 72, 0.16);
     }
 
     .pay-option {
@@ -634,24 +713,15 @@
       align-items: center;
       justify-content: space-between;
       width: 100%;
-      padding: 15px 16px;
+      padding: 14px 16px;
       background: #27272a;
       border: 1px solid #3f3f46;
       border-radius: 12px;
       color: #fff;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
-    }
-
-    .pay-option:hover {
-      border-color: #e11d48;
-    }
-
-    .pay-tag {
-      font-size: 12px;
-      color: #a1a1aa;
-      font-weight: 400;
+      margin-bottom: 10px;
     }
 
     .sub-step {
@@ -662,41 +732,13 @@
       display: block;
     }
 
-    .back-link {
-      background: none;
-      border: none;
-      color: #a1a1aa;
-      font-size: 13px;
-      margin-bottom: 14px;
-      cursor: pointer;
-      display: inline-block;
-    }
-
-    .gcash-box {
-      text-align: center;
-      padding: 12px 4px;
-    }
-
-    .gcash-logo-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: #007dfe;
-      color: #fff;
-      font-weight: 800;
-      font-size: 18px;
-      padding: 10px 18px;
-      border-radius: 14px;
-      margin-bottom: 12px;
-    }
-
     .spinner {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       border: 4px solid #27272a;
       border-top-color: #007dfe;
       border-radius: 50%;
-      margin: 18px auto 14px;
+      margin: 16px auto 12px;
       animation: spin 0.9s linear infinite;
     }
 
@@ -704,35 +746,15 @@
       to { transform: rotate(360deg); }
     }
 
-    .gcash-wait-title {
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-      margin-bottom: 6px;
-    }
-
-    .gcash-link-btn {
-      display: inline-block;
-      margin-top: 14px;
-      width: 100%;
-      padding: 15px;
-      background: #007dfe;
-      color: #fff;
-      text-decoration: none;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 15px;
-    }
-
     .crypto-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .crypto-tab {
-      padding: 9px 6px;
+      padding: 8px 6px;
       background: #27272a;
       border: 1px solid #3f3f46;
       border-radius: 10px;
@@ -747,17 +769,9 @@
       background: rgba(245, 158, 11, 0.16);
     }
 
-    .crypto-card {
-      background: #121215;
-      border: 1px solid #27272a;
-      border-radius: 14px;
-      padding: 16px;
-      text-align: center;
-    }
-
     .qr-img {
-      width: 168px;
-      height: 168px;
+      width: 160px;
+      height: 160px;
       border-radius: 12px;
       background: #fff;
       padding: 8px;
@@ -766,37 +780,34 @@
     }
 
     .addr-box {
-      background: #18181b;
+      background: #121215;
       border: 1px solid #3f3f46;
       border-radius: 10px;
       padding: 10px;
       font-size: 12px;
       word-break: break-all;
-      color: #f4f4f5;
       margin: 10px 0;
     }
 
-    .copy-btn {
-      width: 100%;
-      padding: 12px;
-      border: none;
-      border-radius: 10px;
-      background: #e11d48;
-      color: #fff;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
+    .short-player-modal {
+      position: absolute;
+      inset: 0;
+      z-index: 55;
+      background: #000;
+      display: none;
+      flex-direction: column;
     }
 
-    .card-form-input {
+    .short-player-modal.active {
+      display: flex;
+    }
+
+    .short-player-modal video {
+      position: absolute;
+      inset: 0;
       width: 100%;
-      padding: 12px;
-      border-radius: 10px;
-      border: 1px solid #3f3f46;
-      background: #121215;
-      color: #fff;
-      font-size: 14px;
-      margin-bottom: 10px;
+      height: 100%;
+      object-fit: cover;
     }
   </style>
 </head>
@@ -804,422 +815,468 @@
 
   <div class="app-container">
 
-    <!-- 1. LIVE TAB -->
-    <div class="tab-view active" id="liveView">
-      <div class="top-bar">
-        <div class="live-badge">
-          <span class="dot"></span> LIVE
+    <!-- 1. 18+ AGE CHECK -->
+    <div class="screen gate-screen active" id="ageGateScreen">
+      <div class="badge-18">18+ ADULTS ONLY</div>
+      <div class="gate-title">Are you 18 years or older?</div>
+      <p class="gate-desc">You must confirm that you are at least 18 years of age to access this platform.</p>
+      <button class="btn-primary" id="ageYesBtn">Yes, I am 18 or above</button>
+      <button class="btn-secondary" id="ageNoBtn">No, Exit</button>
+    </div>
+
+    <!-- 2. HOME LANDING PAGE WITH DOWNLOAD APP -->
+    <div class="screen gate-screen" id="landingScreen">
+      <div class="download-box">
+        <div style="font-size: 32px; margin-bottom: 8px;">📲</div>
+        <div class="gate-title" style="font-size: 21px;">Get the Mobile App</div>
+        <p class="gate-desc" style="margin-bottom: 18px;">
+          Download and launch the app to create your account, browse model profiles, watch videos & live streams, and chat directly.
+        </p>
+        <button class="btn-primary" id="downloadAppBtn">Download App</button>
+        <div id="downloadHint" style="font-size: 12px; color: #a1a1aa; margin-top: 4px;"></div>
+      </div>
+    </div>
+
+    <!-- 3. FIRST SCREEN IN APP: LOGIN & CREATE ACCOUNT -->
+    <div class="screen auth-screen" id="authScreen">
+      <h2 style="font-size: 22px; font-weight: 800; margin-bottom: 6px;">Welcome to Live App</h2>
+      <p style="font-size: 13px; color: #a1a1aa; margin-bottom: 16px;">Create an account or log in to continue</p>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabRegisterBtn" onclick="switchAuthTab('register')">Create Account</button>
+        <button class="auth-tab" id="tabLoginBtn" onclick="switchAuthTab('login')">Login</button>
+      </div>
+
+      <!-- Create Account Form -->
+      <div id="registerForm">
+        <div class="field-row">
+          <input class="field-input" id="regFirstName" placeholder="First name" />
+          <input class="field-input" id="regLastName" placeholder="Last name" />
         </div>
-        <div class="viewers">👁 1,428 watching</div>
-      </div>
-
-      <video class="main-video" id="liveVideo" src="./clip.mp4" autoplay muted playsinline preload="auto"></video>
-
-      <div class="lock-overlay" id="lockOverlay">
-        <h2>Continue Watching Live</h2>
-        <p>Your free preview has ended. Subscribe now to unlock the full live stream.</p>
-        <button class="subscribe-btn" id="openSubscribeBtn">Subscribe</button>
-      </div>
-    </div>
-
-    <!-- 2. VIDEOS TAB (20 Short Clips) -->
-    <div class="tab-view" id="videosView">
-      <div class="section-title">Short Videos</div>
-      <div class="section-sub">Tap any clip to watch</div>
-      <div class="video-grid" id="videoGrid"></div>
-    </div>
-
-    <div class="short-player-modal" id="shortPlayerModal">
-      <div class="short-player-top">
-        <span id="shortPlayerTitle" style="font-weight: 700; font-size: 14px;">Video #1</span>
-        <button class="close-short-btn" id="closeShortBtn">✕ Close</button>
-      </div>
-      <video id="shortPlayerVideo" controls playsinline></video>
-    </div>
-
-    <!-- 3. CHAT TAB -->
-    <div class="tab-view" id="chatView">
-      <div class="chat-setup" id="chatSetup">
-        <h2 style="font-size: 20px; margin-bottom: 6px;">Chat With Admin</h2>
-        <p style="font-size: 13px; color: #a1a1aa; margin-bottom: 20px;">Choose a username and profile photo to start a private chat</p>
-
-        <label class="avatar-upload-label" for="avatarInput">
-          <img id="avatarPreview" src="" style="display: none;" />
-          <span id="avatarPlaceholder" style="font-size: 26px;">📷</span>
+        <div class="field-row">
+          <input class="field-input" id="regAge" type="number" min="18" placeholder="Age (18+)" />
+          <input class="field-input" id="regPin" type="password" placeholder="Create PIN" />
+        </div>
+        <input class="field-input" id="regPhone" type="tel" placeholder="Phone number" />
+        <label style="display:block; font-size:12px; color:#a1a1aa; margin-bottom:12px; cursor:pointer;">
+          Profile photo (optional): <input type="file" id="regAvatarInput" accept="image/*" style="margin-top:4px;" />
         </label>
-        <input type="file" id="avatarInput" accept="image/*" style="display: none;" />
-        <div class="avatar-hint">Tap circle to upload profile photo</div>
-
-        <input type="text" class="username-input" id="usernameInput" placeholder="Enter your username..." maxlength="20" />
-        <button class="join-chat-btn" id="saveProfileBtn">Start Chatting</button>
+        <button class="btn-primary" style="max-width:100%;" id="createAccountBtn">Create Account</button>
       </div>
 
-      <div class="chat-room" id="chatRoom">
-        <div class="chat-header">
-          <span style="font-weight: 700; font-size: 16px;">Private Chat · Admin</span>
-          <div class="profile-pill" id="editProfileBtn" title="Edit Profile">
-            <img id="headerAvatar" src="" />
-            <span id="headerUsername">User</span>
-            <span style="font-size: 11px; color: #a1a1aa;">✎</span>
-          </div>
+      <!-- Login Form -->
+      <div id="loginForm" style="display:none;">
+        <input class="field-input" id="loginPhone" type="tel" placeholder="Phone number" />
+        <input class="field-input" id="loginPin" type="password" placeholder="Your PIN" />
+        <button class="btn-primary" style="max-width:100%;" id="loginAccountBtn">Login</button>
+      </div>
+
+      <div id="authError" style="color:#f87171; font-size:12px; margin-top:8px;"></div>
+    </div>
+
+    <!-- 4. FACEBOOK-STYLE SUSPENDED ACCOUNT SCREEN -->
+    <div class="screen suspended-screen" id="suspendedScreen">
+      <div class="suspended-card">
+        <div class="suspended-icon">!</div>
+        <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 8px;" id="suspendedHeading">Account Suspended</h2>
+        <p style="font-size: 13px; color: #d4d4d8; line-height: 1.5; margin-bottom: 14px;" id="suspendedDetails">
+          Your account has been suspended due to a violation of our community guidelines.
+        </p>
+        <div style="font-size: 12px; color: #a1a1aa; margin-bottom: 16px;" id="reviewWindowInfo">
+          You can request a review within 24 hours.
         </div>
-
-        <div class="ban-banner" id="banBanner">
-          Your account has been banned from sending messages in chat.
-        </div>
-
-        <div class="chat-messages" id="chatMessages"></div>
-
-        <form class="chat-input-bar" id="chatForm">
-          <input type="text" id="chatInput" placeholder="Message admin..." autocomplete="off" />
-          <button type="submit" class="chat-send-btn" id="chatSendBtn">Send</button>
-        </form>
+        <button class="btn-primary" style="max-width:100%;" id="requestReviewBtn">Request Review (24h)</button>
+        <div id="reviewStatusMsg" style="font-size: 12px; color: #4ade80; margin-top: 8px;"></div>
       </div>
     </div>
 
-    <!-- BOTTOM NAV -->
-    <div class="bottom-nav">
-      <button class="nav-btn active" onclick="switchTab('live')">
-        <span class="nav-icon">🔴</span>
-        <span>Live</span>
-      </button>
-      <button class="nav-btn" onclick="switchTab('videos')">
-        <span class="nav-icon">🎬</span>
-        <span>Videos (20)</span>
-      </button>
-      <button class="nav-btn" onclick="switchTab('chat')">
-        <span class="nav-icon">💬</span>
-        <span>Chat</span>
-      </button>
-    </div>
-
-    <!-- SUBSCRIPTION & PAYMENT MODAL -->
-    <div class="payment-modal" id="paymentModal">
-      <div class="payment-sheet">
-        <div class="sheet-header">
-          <h3 id="modalTitle">Choose Subscription</h3>
-          <button class="close-btn" id="closeModalBtn">&times;</button>
+    <!-- 5. MAIN APP HOME FEED + LIVE + OWNER CHAT -->
+    <div class="screen" id="mainAppScreen">
+      <div class="app-top-greeting">
+        <div class="greeting-text" id="greetingText">Hi, Member</div>
+        <div class="corner-profile" id="cornerProfileBtn">
+          <img id="cornerAvatar" src="" />
+          <span style="font-size: 12px; font-weight: 600;" id="cornerName">Profile</span>
         </div>
+      </div>
 
-        <!-- Step 1: Plan + Payment Method -->
-        <div class="sub-step active" id="stepSelectPlan">
-          <div class="plan-grid">
-            <button type="button" class="plan-card selected" data-months="1 Month" data-price="$9" onclick="selectPlan(this)">
-              <div class="plan-duration">1 Month</div>
-              <div class="plan-price">$9</div>
-            </button>
-            <button type="button" class="plan-card" data-months="3 Months" data-price="$24" onclick="selectPlan(this)">
-              <div class="plan-duration">3 Months</div>
-              <div class="plan-price">$24</div>
-            </button>
-            <button type="button" class="plan-card" data-months="12 Months" data-price="$49" onclick="selectPlan(this)">
-              <div class="plan-duration">12 Months</div>
-              <div class="plan-price">$49</div>
-            </button>
+      <!-- HOME TAB: Search Models + Video + 20 Videos -->
+      <div class="tab-view active" id="homeTabView">
+        <div class="home-body">
+          <input class="search-box" id="modelSearchInput" placeholder="Search models..." />
+
+          <div class="models-list" id="modelsList"></div>
+
+          <div class="section-heading">Featured Video</div>
+          <div class="featured-video-wrap">
+            <video src="./clip.mp4" controls playsinline muted></video>
           </div>
 
-          <div class="payment-options">
+          <div class="section-heading">More Videos (20)</div>
+          <div class="video-grid" id="videoGrid"></div>
+        </div>
+      </div>
+
+      <!-- LIVE TAB -->
+      <div class="tab-view" id="liveTabView">
+        <div class="live-top-bar">
+          <div class="live-badge"><span class="dot"></span> LIVE</div>
+          <div class="viewers">👁 1,428 watching</div>
+        </div>
+        <video class="main-video" id="liveVideo" src="./clip.mp4" autoplay muted playsinline preload="auto"></video>
+        <div class="lock-overlay" id="lockOverlay">
+          <h2>Continue Watching Live</h2>
+          <p>Your free preview has ended. Subscribe now to unlock the full live stream.</p>
+          <button class="btn-primary" id="openSubscribeBtn">Subscribe</button>
+        </div>
+      </div>
+
+      <!-- CHAT / OWNER PAGE TAB -->
+      <div class="tab-view" id="chatTabView">
+        <div class="owner-hero">
+          <div class="owner-profile-row">
+            <div class="owner-avatar">O</div>
+            <div>
+              <div style="font-size: 16px; font-weight: 800; display:flex; align-items:center;">
+                <span>Account Owner</span>
+                <span class="verified-badge">✓</span>
+              </div>
+              <div style="font-size: 12px; color:#94a3b8;">Official Page · Active Now</div>
+            </div>
+          </div>
+          <div class="owner-meta">
+            Welcome to my official page. Tap Message to start a private chat with me directly.
+          </div>
+          <button class="message-owner-btn" id="openOwnerChatBtn">💬 Message</button>
+        </div>
+
+        <div class="private-chat-box" id="privateChatBox">
+          <div class="chat-messages" id="chatMessages"></div>
+          <form class="chat-input-bar" id="chatForm">
+            <input id="chatInput" placeholder="Message Account Owner..." autocomplete="off" />
+            <button type="submit" class="btn-primary" style="width:auto; max-width:none; margin-bottom:0; padding:10px 16px;">Send</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- BOTTOM NAV -->
+      <div class="bottom-nav">
+        <button class="nav-btn active" onclick="switchAppTab('home', this)">
+          <span>🏠</span>
+          <span>Home</span>
+        </button>
+        <button class="nav-btn" onclick="switchAppTab('live', this)">
+          <span>🔴</span>
+          <span>Live</span>
+        </button>
+        <button class="nav-btn" onclick="switchAppTab('chat', this)">
+          <span>💬</span>
+          <span>Chat</span>
+        </button>
+      </div>
+
+      <!-- SHORT VIDEO PLAYER -->
+      <div class="short-player-modal" id="shortPlayerModal">
+        <div style="position:relative; z-index:2; display:flex; justify-content:space-between; padding:14px; background:linear-gradient(to bottom, rgba(0,0,0,0.75), transparent);">
+          <span id="shortPlayerTitle" style="font-weight:700; font-size:14px;">Clip #1</span>
+          <button id="closeShortBtn" style="background:#18181b; color:#fff; border:1px solid #3f3f46; border-radius:16px; padding:6px 12px; cursor:pointer;">✕ Close</button>
+        </div>
+        <video id="shortPlayerVideo" controls playsinline></video>
+      </div>
+
+      <!-- SUBSCRIPTION & PAYMENT MODAL -->
+      <div class="modal-backdrop" id="paymentModal">
+        <div class="modal-sheet">
+          <div class="sheet-header">
+            <h3>Choose Subscription</h3>
+            <button id="closeModalBtn" style="background:none; border:none; color:#a1a1aa; font-size:24px; cursor:pointer;">&times;</button>
+          </div>
+
+          <div class="sub-step active" id="stepSelectPlan">
+            <div class="plan-grid">
+              <button type="button" class="plan-card selected" data-months="1 Month" data-price="$9" onclick="selectPlan(this)">
+                <div style="font-size:12px; color:#d4d4d8;">1 Month</div>
+                <div style="font-size:18px; font-weight:800;">$9</div>
+              </button>
+              <button type="button" class="plan-card" data-months="3 Months" data-price="$24" onclick="selectPlan(this)">
+                <div style="font-size:12px; color:#d4d4d8;">3 Months</div>
+                <div style="font-size:18px; font-weight:800;">$24</div>
+              </button>
+              <button type="button" class="plan-card" data-months="12 Months" data-price="$49" onclick="selectPlan(this)">
+                <div style="font-size:12px; color:#d4d4d8;">12 Months</div>
+                <div style="font-size:18px; font-weight:800;">$49</div>
+              </button>
+            </div>
+
             <button type="button" class="pay-option" onclick="openGCashFlow()">
               <span>📱 GCash</span>
-              <span class="pay-tag">Instant Link</span>
+              <span style="font-size:12px; color:#a1a1aa;">Instant Link</span>
             </button>
-
             <button type="button" class="pay-option" onclick="openCryptoFlow()">
               <span>🪙 Crypto</span>
-              <span class="pay-tag">BTC · TRC20 · BEP20</span>
+              <span style="font-size:12px; color:#a1a1aa;">BTC · TRC20 · BEP20</span>
             </button>
-
             <button type="button" class="pay-option" onclick="openCardFlow()">
               <span>💳 Card</span>
-              <span class="pay-tag">Visa · Mastercard</span>
+              <span style="font-size:12px; color:#a1a1aa;">Notify Admin</span>
             </button>
           </div>
-        </div>
 
-        <!-- Step 2: GCash Spinner & Admin Link -->
-        <div class="sub-step" id="stepGCash">
-          <button type="button" class="back-link" onclick="showStep('stepSelectPlan')">← Change plan or method</button>
-          <div class="gcash-box">
-            <div class="gcash-logo-badge">
-              <span>G</span>
-              <span>GCash</span>
-            </div>
-            <div style="font-size: 16px; font-weight: 700;" id="gcashPlanSummary">1 Month — $9</div>
-
-            <div id="gcashWaitingState">
-              <div class="spinner"></div>
-              <div class="gcash-wait-title">Connecting to GCash. PLEASE WAIT...</div>
-              <div style="font-size: 12px; color: #a1a1aa; margin-top: 4px;">
-                Waiting for payment link to be sent...
+          <div class="sub-step" id="stepGCash">
+            <button type="button" onclick="showStep('stepSelectPlan')" style="background:none; border:none; color:#a1a1aa; margin-bottom:12px; cursor:pointer;">← Back</button>
+            <div style="text-align:center;">
+              <div style="display:inline-block; background:#007dfe; color:#fff; font-weight:800; padding:8px 16px; border-radius:12px; margin-bottom:10px;">GCash</div>
+              <div id="gcashPlanSummary" style="font-weight:700; font-size:15px;">1 Month — $9</div>
+              <div id="gcashWaitingState">
+                <div class="spinner"></div>
+                <div style="font-weight:700; font-size:14px;">Connecting to GCash. PLEASE WAIT...</div>
+              </div>
+              <div id="gcashReadyState" style="display:none; margin-top:14px;">
+                <a id="gcashPaymentLinkBtn" href="#" target="_blank" rel="noopener noreferrer" style="display:block; background:#007dfe; color:#fff; padding:14px; border-radius:12px; font-weight:700; text-decoration:none;">
+                  Open GCash Payment Link
+                </a>
               </div>
             </div>
+          </div>
 
-            <div id="gcashReadyState" style="display: none; margin-top: 14px;">
-              <div style="font-size: 14px; color: #4ade80; font-weight: 700;">Payment link ready!</div>
-              <a id="gcashPaymentLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="gcash-link-btn">
-                Open GCash Payment Link
-              </a>
+          <div class="sub-step" id="stepCrypto">
+            <button type="button" onclick="showStep('stepSelectPlan')" style="background:none; border:none; color:#a1a1aa; margin-bottom:12px; cursor:pointer;">← Back</button>
+            <div id="cryptoPlanSummary" style="font-weight:700; font-size:14px; margin-bottom:10px;">Pay $9 for 1 Month</div>
+            <div class="crypto-tabs">
+              <button type="button" class="crypto-tab active" onclick="switchCrypto('btc', this)">BTC</button>
+              <button type="button" class="crypto-tab" onclick="switchCrypto('trx', this)">Tron (TRC20)</button>
+              <button type="button" class="crypto-tab" onclick="switchCrypto('bsc', this)">BSC (BEP20)</button>
+            </div>
+            <div style="background:#121215; border:1px solid #27272a; border-radius:14px; padding:14px; text-align:center;">
+              <div id="cryptoNetLabel" style="font-size:13px; font-weight:700;">Network: BTC Bitcoin</div>
+              <img id="cryptoQrImg" class="qr-img" alt="QR Code" />
+              <div class="addr-box" id="cryptoAddrText"></div>
+              <button type="button" class="btn-primary" style="max-width:100%; margin-bottom:0;" id="copyAddrBtn" onclick="copyCryptoAddr()">Copy Address</button>
             </div>
           </div>
-        </div>
 
-        <!-- Step 3: Crypto Details -->
-        <div class="sub-step" id="stepCrypto">
-          <button type="button" class="back-link" onclick="showStep('stepSelectPlan')">← Change plan or method</button>
-          <div style="font-size: 14px; font-weight: 700; margin-bottom: 10px;" id="cryptoPlanSummary">
-            Pay $9 for 1 Month
-          </div>
-
-          <div class="crypto-tabs">
-            <button type="button" class="crypto-tab active" onclick="switchCrypto('btc', this)">BTC</button>
-            <button type="button" class="crypto-tab" onclick="switchCrypto('trx', this)">Tron (TRC20)</button>
-            <button type="button" class="crypto-tab" onclick="switchCrypto('bsc', this)">BSC (BEP20)</button>
-          </div>
-
-          <div class="crypto-card">
-            <div style="font-size: 13px; font-weight: 700;" id="cryptoNetLabel">Network: BTC Bitcoin</div>
-            <img id="cryptoQrImg" class="qr-img" alt="Crypto Deposit QR Code" />
-            <div style="font-size: 11px; color: #a1a1aa;">Deposit Address</div>
-            <div class="addr-box" id="cryptoAddrText"></div>
-            <button type="button" class="copy-btn" id="copyAddrBtn" onclick="copyCryptoAddr()">Copy Address</button>
+          <div class="sub-step" id="stepCard">
+            <button type="button" onclick="showStep('stepSelectPlan')" style="background:none; border:none; color:#a1a1aa; margin-bottom:12px; cursor:pointer;">← Back</button>
+            <div id="cardPlanSummary" style="font-weight:700; font-size:15px; margin-bottom:10px;">Card Checkout</div>
+            <input class="field-input" id="cardHolderInput" placeholder="Cardholder name" />
+            <input class="field-input" id="cardLast4Input" placeholder="Last 4 digits (optional)" maxlength="4" />
+            <button type="button" class="btn-primary" style="max-width:100%;" onclick="submitCardRequest()">Notify Admin</button>
+            <div id="cardStatusText" style="font-size:12px; color:#4ade80;"></div>
           </div>
         </div>
-
-        <!-- Step 4: Card Request -->
-        <div class="sub-step" id="stepCard">
-          <button type="button" class="back-link" onclick="showStep('stepSelectPlan')">← Change plan or method</button>
-          <div style="font-size: 15px; font-weight: 700; margin-bottom: 6px;" id="cardPlanSummary">
-            Card Checkout — $9 (1 Month)
-          </div>
-          <p style="font-size: 12px; color: #a1a1aa; margin-bottom: 12px;">
-            Submit your details to notify the admin for card checkout.
-          </p>
-          <input type="text" class="card-form-input" id="cardHolderInput" placeholder="Cardholder name" />
-          <input type="text" class="card-form-input" id="cardLast4Input" placeholder="Last 4 digits (optional)" maxlength="4" />
-          <button type="button" class="copy-btn" id="submitCardBtn" onclick="submitCardRequest()">Notify Admin & Continue</button>
-          <div id="cardStatusText" style="font-size: 12px; color: #4ade80; margin-top: 10px;"></div>
-        </div>
-
       </div>
     </div>
 
   </div>
 
   <script>
-    /* ================= 1. LIVE STREAM ================= */
-    const video = document.getElementById("liveVideo");
-    const lockOverlay = document.getElementById("lockOverlay");
-    const paymentModal = document.getElementById("paymentModal");
-    const openSubscribeBtn = document.getElementById("openSubscribeBtn");
-    const closeModalBtn = document.getElementById("closeModalBtn");
+    const defaultAvatar = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%2327272a'/><circle cx='50' cy='38' r='18' fill='%23a1a1aa'/><path d='M20 88c0-17 13-30 30-30s30 13 30 30' fill='%23a1a1aa'/></svg>";
 
-    let hasLocked = false;
+    const MODELS = [
+      { name: "Elena Vance", tag: "VIP Model · Live & Clips", img: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=200&q=80" },
+      { name: "Sophia Laurent", tag: "Featured Creator · HD", img: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=200&q=80" },
+      { name: "Camila Reyes", tag: "Short Clips · 18+ Channel", img: "https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?w=200&q=80" },
+      { name: "Aria Montgomery", tag: "Live Streamer · Private", img: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=200&q=80" }
+    ];
 
-    function triggerLock() {
-      if (!hasLocked) {
-        hasLocked = true;
-        video.pause();
-        video.classList.add("blurred");
-        lockOverlay.classList.add("active");
-      }
+    let deferredPrompt = null;
+    let currentUser = JSON.parse(localStorage.getItem("liveAppUser") || "null");
+    let regAvatarBase64 = "";
+    let chatSource = null;
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    function showScreen(screenId) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(screenId).classList.add("active");
     }
 
-    video.addEventListener("timeupdate", () => {
-      if (video.currentTime >= 4) triggerLock();
-    });
-    video.addEventListener("ended", triggerLock);
-
-    video.play().catch(() => {
-      document.body.addEventListener("touchstart", () => {
-        if (!hasLocked) video.play();
-      }, { once: true });
+    // 18+ check
+    document.getElementById("ageYesBtn").addEventListener("click", () => {
+      localStorage.setItem("age18Confirmed", "1");
+      showScreen("landingScreen");
     });
 
-    /* ================= 2. PLANS, GCASH, CRYPTO & CARD ================= */
-    let selectedPlan = { months: "1 Month", price: "$9" };
-    let gcashPollTimer = null;
+    document.getElementById("ageNoBtn").addEventListener("click", () => {
+      window.close();
+      document.body.innerHTML = "<div style='color:#fff;padding:40px;text-align:center;font-family:sans-serif;'>Access restricted to 18+ users.</div>";
+    });
 
-    const CRYPTO_WALLETS = {
-      btc: {
-        label: "Network: BTC Bitcoin",
-        address: "16GZmP9ybu1m1wYvzG5D4Q6aCrxn3ebYgU"
-      },
-      trx: {
-        label: "Network: TRX Tron (TRC20)",
-        address: "TJKxnXkwhH8fC9qY9g8YXvCoHSqyZ1oR12"
-      },
-      bsc: {
-        label: "Network: BSC BNB Smart Chain (BEP20)",
-        address: "0x4f8179631d4af8e05ae09b1182813ee65d421918"
+    // Download App on Home Landing Page -> enters app (Login / Create Account)
+    document.getElementById("downloadAppBtn").addEventListener("click", async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
       }
-    };
-    let currentCryptoKey = "btc";
+      localStorage.setItem("appDownloaded", "1");
+      document.getElementById("downloadHint").textContent = "App ready! Opening sign-in...";
+      setTimeout(() => {
+        if (currentUser) {
+          enterMainApp(currentUser);
+        } else {
+          showScreen("authScreen");
+        }
+      }, 450);
+    });
 
-    function currentUsername() {
-      const p = JSON.parse(localStorage.getItem("liveChatProfile") || "null");
-      return p && p.username ? p.username : "Guest";
+    function switchAuthTab(mode) {
+      document.getElementById("tabRegisterBtn").classList.toggle("active", mode === "register");
+      document.getElementById("tabLoginBtn").classList.toggle("active", mode === "login");
+      document.getElementById("registerForm").style.display = mode === "register" ? "block" : "none";
+      document.getElementById("loginForm").style.display = mode === "login" ? "block" : "none";
+      document.getElementById("authError").textContent = "";
     }
 
-    function showStep(stepId) {
-      document.querySelectorAll(".sub-step").forEach(s => s.classList.remove("active"));
-      document.getElementById(stepId).classList.add("active");
-      if (stepId !== "stepGCash" && gcashPollTimer) {
-        clearInterval(gcashPollTimer);
-        gcashPollTimer = null;
-      }
-    }
-
-    openSubscribeBtn.addEventListener("click", () => {
-      showStep("stepSelectPlan");
-      paymentModal.classList.add("active");
-    });
-
-    closeModalBtn.addEventListener("click", () => {
-      paymentModal.classList.remove("active");
-      if (gcashPollTimer) {
-        clearInterval(gcashPollTimer);
-        gcashPollTimer = null;
-      }
-    });
-
-    function selectPlan(el) {
-      document.querySelectorAll(".plan-card").forEach(c => c.classList.remove("selected"));
-      el.classList.add("selected");
-      selectedPlan = {
-        months: el.dataset.months,
-        price: el.dataset.price
+    document.getElementById("regAvatarInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = 120;
+          canvas.height = 120;
+          canvas.getContext("2d").drawImage(img, 0, 0, 120, 120);
+          regAvatarBase64 = canvas.toDataURL("image/jpeg", 0.8);
+        };
+        img.src = ev.target.result;
       };
-    }
+      reader.readAsDataURL(file);
+    });
 
-    async function openGCashFlow() {
-      showStep("stepGCash");
-      document.getElementById("gcashPlanSummary").textContent =
-        `${selectedPlan.months} — ${selectedPlan.price}`;
-      document.getElementById("gcashWaitingState").style.display = "block";
-      document.getElementById("gcashReadyState").style.display = "none";
+    document.getElementById("createAccountBtn").addEventListener("click", async () => {
+      const firstName = document.getElementById("regFirstName").value.trim();
+      const lastName = document.getElementById("regLastName").value.trim();
+      const age = document.getElementById("regAge").value.trim();
+      const phone = document.getElementById("regPhone").value.trim();
+      const pin = document.getElementById("regPin").value.trim();
+      const authError = document.getElementById("authError");
 
-      if (gcashPollTimer) clearInterval(gcashPollTimer);
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ firstName, lastName, age, phone, pin, avatar: regAvatarBase64 || defaultAvatar })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        authError.textContent = data.error || "Could not create account.";
+        return;
+      }
+      currentUser = data.user;
+      localStorage.setItem("liveAppUser", JSON.stringify(currentUser));
+      handleModerationState(data.mod);
+    });
 
-      try {
-        const res = await fetch("/api/gcash/request", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            planLabel: selectedPlan.months,
-            amount: selectedPlan.price,
-            username: currentUsername()
-          })
-        });
-        const data = await res.json();
-        if (!data.id) return;
+    document.getElementById("loginAccountBtn").addEventListener("click", async () => {
+      const phone = document.getElementById("loginPhone").value.trim();
+      const pin = document.getElementById("loginPin").value.trim();
+      const authError = document.getElementById("authError");
 
-        gcashPollTimer = setInterval(async () => {
-          const stRes = await fetch("/api/gcash/status/" + encodeURIComponent(data.id));
-          const st = await stRes.json();
-          if (st.status === "approved" && st.paymentLink) {
-            clearInterval(gcashPollTimer);
-            gcashPollTimer = null;
-            document.getElementById("gcashWaitingState").style.display = "none";
-            document.getElementById("gcashReadyState").style.display = "block";
-            const linkBtn = document.getElementById("gcashPaymentLinkBtn");
-            linkBtn.href = st.paymentLink;
-            window.open(st.paymentLink, "_blank", "noopener,noreferrer");
-          }
-        }, 2000);
-      } catch (e) {
-        console.error(e);
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone, pin })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        authError.textContent = data.error || "Login failed.";
+        return;
+      }
+      currentUser = data.user;
+      localStorage.setItem("liveAppUser", JSON.stringify(currentUser));
+      handleModerationState(data.mod);
+    });
+
+    function handleModerationState(mod) {
+      if (mod && (mod.status === "suspended" || mod.status === "permanent")) {
+        showScreen("suspendedScreen");
+        const isPerm = mod.status === "permanent";
+        document.getElementById("suspendedHeading").textContent = isPerm
+          ? "Account Permanently Banned"
+          : "Account Suspended";
+        document.getElementById("suspendedDetails").textContent =
+          mod.reason || "Your account has been suspended by the administrator.";
+        document.getElementById("reviewWindowInfo").textContent = isPerm
+          ? "This decision is permanent and cannot be appealed."
+          : mod.reviewRequestedAt
+            ? "Review submitted. Admin will review within 24 hours."
+            : "You can request a review within 24 hours.";
+        document.getElementById("requestReviewBtn").style.display =
+          isPerm || mod.reviewRequestedAt ? "none" : "block";
+      } else {
+        enterMainApp(currentUser);
       }
     }
 
-    function renderCryptoWallet() {
-      const w = CRYPTO_WALLETS[currentCryptoKey];
-      document.getElementById("cryptoPlanSummary").textContent =
-        `Pay ${selectedPlan.price} for ${selectedPlan.months}`;
-      document.getElementById("cryptoNetLabel").textContent = w.label;
-      document.getElementById("cryptoAddrText").textContent = w.address;
-      document.getElementById("cryptoQrImg").src =
-        "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" + encodeURIComponent(w.address);
-      document.getElementById("copyAddrBtn").textContent = "Copy Address";
-    }
-
-    function openCryptoFlow() {
-      showStep("stepCrypto");
-      renderCryptoWallet();
-      const w = CRYPTO_WALLETS[currentCryptoKey];
-      fetch("/api/payment/notify", {
+    document.getElementById("requestReviewBtn").addEventListener("click", async () => {
+      if (!currentUser) return;
+      const res = await fetch("/api/account/request-review", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          method: "Crypto",
-          planLabel: selectedPlan.months,
-          amount: selectedPlan.price,
-          network: w.label,
-          address: w.address,
-          username: currentUsername()
-        })
-      }).catch(() => {});
+        body: JSON.stringify({ userKey: currentUser.userKey, userLabel: currentUser.fullName })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        document.getElementById("reviewStatusMsg").textContent = "Review request sent (24-hour window).";
+        document.getElementById("requestReviewBtn").style.display = "none";
+        handleModerationState(data.mod);
+      }
+    });
+
+    function enterMainApp(user) {
+      document.getElementById("greetingText").textContent = `Hi, ${user.firstName}`;
+      document.getElementById("cornerName").textContent = user.firstName;
+      document.getElementById("cornerAvatar").src = user.avatar || defaultAvatar;
+      showScreen("mainAppScreen");
+      renderModels("");
+      connectPrivateChatStream();
     }
 
-    function switchCrypto(key, btnEl) {
-      currentCryptoKey = key;
-      document.querySelectorAll(".crypto-tab").forEach(t => t.classList.remove("active"));
-      btnEl.classList.add("active");
-      renderCryptoWallet();
+    // Models search
+    function renderModels(query) {
+      const q = (query || "").trim().toLowerCase();
+      const filtered = MODELS.filter(m => !q || m.name.toLowerCase().includes(q) || m.tag.toLowerCase().includes(q));
+      document.getElementById("modelsList").innerHTML = filtered.map(m => `
+        <div class="model-card">
+          <div class="model-left">
+            <img class="model-avatar" src="${m.img}" alt="${m.name}" />
+            <div>
+              <div class="model-name">${m.name} <span class="verified-badge">✓</span></div>
+              <div class="model-meta">${m.tag}</div>
+            </div>
+          </div>
+          <button class="model-watch-btn" onclick="switchToLiveTab()">Watch</button>
+        </div>
+      `).join("");
     }
 
-    function copyCryptoAddr() {
-      const addr = CRYPTO_WALLETS[currentCryptoKey].address;
-      navigator.clipboard?.writeText(addr);
-      document.getElementById("copyAddrBtn").textContent = "Copied!";
+    document.getElementById("modelSearchInput").addEventListener("input", (e) => {
+      renderModels(e.target.value);
+    });
+
+    function switchToLiveTab() {
+      const liveBtn = document.querySelectorAll(".nav-btn")[1];
+      switchAppTab("live", liveBtn);
     }
 
-    function openCardFlow() {
-      showStep("stepCard");
-      document.getElementById("cardStatusText").textContent = "";
-      document.getElementById("cardPlanSummary").textContent =
-        `Card Checkout — ${selectedPlan.price} (${selectedPlan.months})`;
-    }
-
-    async function submitCardRequest() {
-      const holder = document.getElementById("cardHolderInput").value.trim();
-      const last4 = document.getElementById("cardLast4Input").value.trim();
-      await fetch("/api/payment/notify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          method: "Card",
-          planLabel: selectedPlan.months,
-          amount: selectedPlan.price,
-          username: holder || currentUsername(),
-          cardLast4: last4 || "Not provided"
-        })
-      }).catch(() => {});
-      document.getElementById("cardStatusText").textContent =
-        "Admin notified via email. Check back shortly for checkout instructions.";
-    }
-
-    /* ================= 3. TABS & 20 VIDEOS ================= */
-    function switchTab(tab) {
-      document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
+    function switchAppTab(tab, btnEl) {
+      document.querySelectorAll("#mainAppScreen .tab-view").forEach(v => v.classList.remove("active"));
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-
-      if (tab === "live") {
-        document.getElementById("liveView").classList.add("active");
-        document.querySelectorAll(".nav-btn")[0].classList.add("active");
-      } else if (tab === "videos") {
-        document.getElementById("videosView").classList.add("active");
-        document.querySelectorAll(".nav-btn")[1].classList.add("active");
-      } else if (tab === "chat") {
-        document.getElementById("chatView").classList.add("active");
-        document.querySelectorAll(".nav-btn")[2].classList.add("active");
-      }
+      if (btnEl) btnEl.classList.add("active");
+      if (tab === "home") document.getElementById("homeTabView").classList.add("active");
+      if (tab === "live") document.getElementById("liveTabView").classList.add("active");
+      if (tab === "chat") document.getElementById("chatTabView").classList.add("active");
     }
 
+    // 20 short clips
     const videoGrid = document.getElementById("videoGrid");
     const shortPlayerModal = document.getElementById("shortPlayerModal");
     const shortPlayerVideo = document.getElementById("shortPlayerVideo");
-    const shortPlayerTitle = document.getElementById("shortPlayerTitle");
-    const closeShortBtn = document.getElementById("closeShortBtn");
 
     for (let i = 1; i <= 20; i++) {
       const fileName = `./clip${i}.mp4`;
@@ -1251,7 +1308,7 @@
       card.appendChild(info);
 
       card.addEventListener("click", () => {
-        shortPlayerTitle.textContent = `Short Clip #${i}`;
+        document.getElementById("shortPlayerTitle").textContent = `Short Clip #${i}`;
         shortPlayerVideo.dataset.fallback = "";
         shortPlayerVideo.src = fileName;
         shortPlayerVideo.onerror = () => {
@@ -1268,175 +1325,233 @@
       videoGrid.appendChild(card);
     }
 
-    closeShortBtn.addEventListener("click", () => {
+    document.getElementById("closeShortBtn").addEventListener("click", () => {
       shortPlayerVideo.pause();
       shortPlayerVideo.src = "";
       shortPlayerModal.classList.remove("active");
     });
 
-    /* ================= 4. PRIVATE CHAT WITH ADMIN ================= */
-    const defaultAvatar = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%2327272a'/><circle cx='50' cy='38' r='18' fill='%23a1a1aa'/><path d='M20 88c0-17 13-30 30-30s30 13 30 30' fill='%23a1a1aa'/></svg>";
+    // Live 4s lock
+    const liveVideo = document.getElementById("liveVideo");
+    const lockOverlay = document.getElementById("lockOverlay");
+    let hasLocked = false;
 
-    let userProfile = JSON.parse(localStorage.getItem("liveChatProfile") || "null");
-    let tempAvatarData = userProfile ? userProfile.avatar : defaultAvatar;
-    let isBanned = false;
-    let chatSource = null;
-
-    const chatSetup = document.getElementById("chatSetup");
-    const chatRoom = document.getElementById("chatRoom");
-    const avatarInput = document.getElementById("avatarInput");
-    const avatarPreview = document.getElementById("avatarPreview");
-    const avatarPlaceholder = document.getElementById("avatarPlaceholder");
-    const usernameInput = document.getElementById("usernameInput");
-    const saveProfileBtn = document.getElementById("saveProfileBtn");
-    const headerAvatar = document.getElementById("headerAvatar");
-    const headerUsername = document.getElementById("headerUsername");
-    const editProfileBtn = document.getElementById("editProfileBtn");
-    const banBanner = document.getElementById("banBanner");
-    const chatMessages = document.getElementById("chatMessages");
-    const chatForm = document.getElementById("chatForm");
-    const chatInput = document.getElementById("chatInput");
-    const chatSendBtn = document.getElementById("chatSendBtn");
-
-    function applyBanState(banned) {
-      isBanned = Boolean(banned);
-      banBanner.classList.toggle("active", isBanned);
-      chatInput.disabled = isBanned;
-      chatSendBtn.disabled = isBanned;
-      chatInput.placeholder = isBanned ? "Account banned from chat" : "Message admin...";
+    function triggerLock() {
+      if (!hasLocked) {
+        hasLocked = true;
+        liveVideo.pause();
+        liveVideo.classList.add("blurred");
+        lockOverlay.classList.add("active");
+      }
     }
 
-    function clearEmptyHint() {
-      const emptyEl = chatMessages.querySelector(".chat-empty");
-      if (emptyEl) emptyEl.remove();
-    }
+    liveVideo.addEventListener("timeupdate", () => {
+      if (liveVideo.currentTime >= 4) triggerLock();
+    });
+    liveVideo.addEventListener("ended", triggerLock);
+    liveVideo.play().catch(() => {
+      document.body.addEventListener("touchstart", () => {
+        if (!hasLocked) liveVideo.play();
+      }, { once: true });
+    });
 
-    function appendMessage(msg) {
-      clearEmptyHint();
+    // Owner page + Private Chat
+    document.getElementById("openOwnerChatBtn").addEventListener("click", () => {
+      if (!currentUser) {
+        showScreen("authScreen");
+        return;
+      }
+      document.getElementById("privateChatBox").classList.add("active");
+      connectPrivateChatStream();
+    });
+
+    function appendPrivateMessage(msg) {
+      const box = document.getElementById("chatMessages");
       const row = document.createElement("div");
       row.className = "chat-msg";
       const bubbleClass = msg.isAdmin ? "chat-bubble admin-bubble" : "chat-bubble";
-      const msgAvatar = msg.isAdmin ? defaultAvatar : (msg.avatar || defaultAvatar);
+      const avatarSrc = msg.isAdmin ? defaultAvatar : (msg.avatar || defaultAvatar);
       row.innerHTML = `
-        <img src="${msgAvatar}" />
+        <img src="${avatarSrc}" />
         <div class="${bubbleClass}">
           <div class="chat-user"></div>
           <div class="chat-text"></div>
         </div>
       `;
-      row.querySelector(".chat-user").textContent = msg.isAdmin ? "Admin ✓" : msg.username;
+      row.querySelector(".chat-user").textContent = msg.isAdmin ? "Account Owner ✓" : msg.username;
       row.querySelector(".chat-text").textContent = msg.text;
-      chatMessages.appendChild(row);
-      chatMessages.scrollTop = chatMessages.scrollHeight;
+      box.appendChild(row);
+      box.scrollTop = box.scrollHeight;
     }
 
-    function connectChatStream() {
-      if (!userProfile) return;
+    function connectPrivateChatStream() {
+      if (!currentUser) return;
       if (chatSource) chatSource.close();
-      chatMessages.innerHTML = `<div class="chat-empty">Only you and the admin can see this chat.</div>`;
+      document.getElementById("chatMessages").innerHTML = "";
 
-      const url = "/api/chat/stream?username=" + encodeURIComponent(userProfile.username);
-      chatSource = new EventSource(url);
-
+      chatSource = new EventSource("/api/chat/stream?userKey=" + encodeURIComponent(currentUser.userKey));
       chatSource.addEventListener("init", (e) => {
-        const data = JSON.parse(e.data);
-        applyBanState(data.banned);
-        if (data.messages && data.messages.length) {
-          chatMessages.innerHTML = "";
-          data.messages.forEach(appendMessage);
-        }
+        const d = JSON.parse(e.data);
+        handleModerationState(d.mod);
+        (d.messages || []).forEach(appendPrivateMessage);
       });
-
       chatSource.addEventListener("message", (e) => {
-        const payload = JSON.parse(e.data);
-        if (payload && payload.message) {
-          appendMessage(payload.message);
-        }
+        const p = JSON.parse(e.data);
+        if (p && p.message) appendPrivateMessage(p.message);
       });
-
-      chatSource.addEventListener("banned", (e) => {
-        const data = JSON.parse(e.data);
-        applyBanState(data.banned);
+      chatSource.addEventListener("status_update", (e) => {
+        const p = JSON.parse(e.data);
+        if (p && p.mod) handleModerationState(p.mod);
       });
     }
 
-    function renderChatRoom() {
-      if (!userProfile) return;
-      chatSetup.style.display = "none";
-      chatRoom.classList.add("active");
-      headerAvatar.src = userProfile.avatar || defaultAvatar;
-      headerUsername.textContent = userProfile.username;
-      connectChatStream();
-    }
-
-    avatarInput.addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement("canvas");
-          canvas.width = 120;
-          canvas.height = 120;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, 120, 120);
-          tempAvatarData = canvas.toDataURL("image/jpeg", 0.8);
-          avatarPreview.src = tempAvatarData;
-          avatarPreview.style.display = "block";
-          avatarPlaceholder.style.display = "none";
-        };
-        img.src = event.target.result;
-      };
-      reader.readAsDataURL(file);
-    });
-
-    saveProfileBtn.addEventListener("click", () => {
-      const name = usernameInput.value.trim();
-      if (!name) {
-        alert("Please enter a username first.");
-        return;
-      }
-      userProfile = { username: name, avatar: tempAvatarData || defaultAvatar };
-      localStorage.setItem("liveChatProfile", JSON.stringify(userProfile));
-      renderChatRoom();
-    });
-
-    editProfileBtn.addEventListener("click", () => {
-      chatRoom.classList.remove("active");
-      chatSetup.style.display = "flex";
-      usernameInput.value = userProfile.username;
-      if (userProfile.avatar && userProfile.avatar !== defaultAvatar) {
-        avatarPreview.src = userProfile.avatar;
-        avatarPreview.style.display = "block";
-        avatarPlaceholder.style.display = "none";
-      }
-    });
-
-    chatForm.addEventListener("submit", async (e) => {
+    document.getElementById("chatForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (isBanned) return;
-      const text = chatInput.value.trim();
-      if (!text || !userProfile) return;
-      chatInput.value = "";
+      if (!currentUser) return;
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
 
       const res = await fetch("/api/chat/send", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          username: userProfile.username,
-          avatar: userProfile.avatar,
+          userKey: currentUser.userKey,
+          username: currentUser.fullName,
+          avatar: currentUser.avatar,
           text,
           isAdmin: false
         })
       });
-      if (res.status === 403) {
-        applyBanState(true);
+      const data = await res.json();
+      if (res.status === 403 && data.mod) {
+        handleModerationState(data.mod);
       }
     });
 
-    if (userProfile) {
-      renderChatRoom();
+    // Subscriptions, GCash, Crypto & Card
+    let selectedPlan = { months: "1 Month", price: "$9" };
+    let gcashPollTimer = null;
+    let currentCryptoKey = "btc";
+    const CRYPTO_WALLETS = {
+      btc: { label: "Network: BTC Bitcoin", address: "16GZmP9ybu1m1wYvzG5D4Q6aCrxn3ebYgU" },
+      trx: { label: "Network: TRX Tron (TRC20)", address: "TJKxnXkwhH8fC9qY9g8YXvCoHSqyZ1oR12" },
+      bsc: { label: "Network: BSC BNB Smart Chain (BEP20)", address: "0x4f8179631d4af8e05ae09b1182813ee65d421918" }
+    };
+
+    function showStep(stepId) {
+      document.querySelectorAll(".sub-step").forEach(s => s.classList.remove("active"));
+      document.getElementById(stepId).classList.add("active");
+    }
+
+    document.getElementById("openSubscribeBtn").addEventListener("click", () => {
+      showStep("stepSelectPlan");
+      document.getElementById("paymentModal").classList.add("active");
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      document.getElementById("paymentModal").classList.remove("active");
+      if (gcashPollTimer) clearInterval(gcashPollTimer);
+    });
+
+    function selectPlan(el) {
+      document.querySelectorAll(".plan-card").forEach(c => c.classList.remove("selected"));
+      el.classList.add("selected");
+      selectedPlan = { months: el.dataset.months, price: el.dataset.price };
+    }
+
+    async function openGCashFlow() {
+      showStep("stepGCash");
+      document.getElementById("gcashPlanSummary").textContent = `${selectedPlan.months} — ${selectedPlan.price}`;
+      document.getElementById("gcashWaitingState").style.display = "block";
+      document.getElementById("gcashReadyState").style.display = "none";
+
+      const res = await fetch("/api/gcash/request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          planLabel: selectedPlan.months,
+          amount: selectedPlan.price,
+          username: currentUser ? currentUser.fullName : "Guest"
+        })
+      });
+      const data = await res.json();
+      if (!data.id) return;
+
+      if (gcashPollTimer) clearInterval(gcashPollTimer);
+      gcashPollTimer = setInterval(async () => {
+        const stRes = await fetch("/api/gcash/status/" + encodeURIComponent(data.id));
+        const st = await stRes.json();
+        if (st.status === "approved" && st.paymentLink) {
+          clearInterval(gcashPollTimer);
+          document.getElementById("gcashWaitingState").style.display = "none";
+          document.getElementById("gcashReadyState").style.display = "block";
+          document.getElementById("gcashPaymentLinkBtn").href = st.paymentLink;
+          window.open(st.paymentLink, "_blank", "noopener,noreferrer");
+        }
+      }, 2000);
+    }
+
+    function renderCryptoWallet() {
+      const w = CRYPTO_WALLETS[currentCryptoKey];
+      document.getElementById("cryptoPlanSummary").textContent = `Pay ${selectedPlan.price} for ${selectedPlan.months}`;
+      document.getElementById("cryptoNetLabel").textContent = w.label;
+      document.getElementById("cryptoAddrText").textContent = w.address;
+      document.getElementById("cryptoQrImg").src =
+        "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" + encodeURIComponent(w.address);
+    }
+
+    function openCryptoFlow() {
+      showStep("stepCrypto");
+      renderCryptoWallet();
+      const w = CRYPTO_WALLETS[currentCryptoKey];
+      fetch("/api/payment/notify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          method: "Crypto",
+          planLabel: selectedPlan.months,
+          amount: selectedPlan.price,
+          network: w.label,
+          address: w.address,
+          username: currentUser ? currentUser.fullName : "Guest"
+        })
+      }).catch(() => {});
+    }
+
+    function switchCrypto(key, btnEl) {
+      currentCryptoKey = key;
+      document.querySelectorAll(".crypto-tab").forEach(t => t.classList.remove("active"));
+      btnEl.classList.add("active");
+      renderCryptoWallet();
+    }
+
+    function copyCryptoAddr() {
+      navigator.clipboard?.writeText(CRYPTO_WALLETS[currentCryptoKey].address);
+      document.getElementById("copyAddrBtn").textContent = "Copied!";
+    }
+
+    function openCardFlow() {
+      showStep("stepCard");
+      document.getElementById("cardPlanSummary").textContent = `Card Checkout — ${selectedPlan.price} (${selectedPlan.months})`;
+    }
+
+    async function submitCardRequest() {
+      const holder = document.getElementById("cardHolderInput").value.trim();
+      const last4 = document.getElementById("cardLast4Input").value.trim();
+      await fetch("/api/payment/notify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          method: "Card",
+          planLabel: selectedPlan.months,
+          amount: selectedPlan.price,
+          username: holder || (currentUser ? currentUser.fullName : "Guest"),
+          cardLast4: last4 || "Not provided"
+        })
+      }).catch(() => {});
+      document.getElementById("cardStatusText").textContent = "Admin notified via email.";
     }
   </script>
 
