@@ -99,7 +99,7 @@
       position: absolute;
       inset: 0;
       z-index: 20;
-      display: none; /* Hidden during first 4 seconds */
+      display: none;
       flex-direction: column;
       justify-content: flex-end;
       align-items: center;
@@ -239,10 +239,8 @@
       <div class="viewers">👁 1,428 watching</div>
     </div>
 
-    <!-- Video Clip (Replace src with your own video file or link) -->
-    <video id="liveVideo" autoplay muted playsinline>
-      <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" type="video/mp4" />
-    </video>
+    <!-- Video Clip -->
+    <video id="liveVideo" src="./Clip.mp4" autoplay muted playsinline preload="auto"></video>
 
     <!-- 4-Second Lock Screen -->
     <div class="lock-overlay" id="lockOverlay">
@@ -288,14 +286,28 @@
 
     let hasLocked = false;
 
-    // Trigger lock after 4 seconds of playback
-    video.addEventListener("timeupdate", () => {
-      if (video.currentTime >= 4 && !hasLocked) {
+    function triggerLock() {
+      if (!hasLocked) {
         hasLocked = true;
         video.pause();
         video.classList.add("blurred");
         lockOverlay.classList.add("active");
       }
+    }
+
+    // Trigger lock after 4 seconds of playback
+    video.addEventListener("timeupdate", () => {
+      if (video.currentTime >= 4) {
+        triggerLock();
+      }
+    });
+
+    // Also lock if the clip ends earlier than 4 seconds
+    video.addEventListener("ended", triggerLock);
+
+    // Ensure playback starts on mobile browsers
+    video.play().catch(() => {
+      document.body.addEventListener("touchstart", () => video.play(), { once: true });
     });
 
     // Open payment choices when Subscribe is clicked
