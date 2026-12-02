@@ -410,6 +410,13 @@
       gap: 12px;
     }
 
+    .chat-empty {
+      color: #71717a;
+      font-size: 13px;
+      text-align: center;
+      margin-top: 24px;
+    }
+
     .chat-msg {
       display: flex;
       align-items: flex-start;
@@ -833,8 +840,8 @@
     <!-- 3. CHAT TAB -->
     <div class="tab-view" id="chatView">
       <div class="chat-setup" id="chatSetup">
-        <h2 style="font-size: 20px; margin-bottom: 6px;">Join Live Chat</h2>
-        <p style="font-size: 13px; color: #a1a1aa; margin-bottom: 20px;">Choose a username and profile photo to start chatting</p>
+        <h2 style="font-size: 20px; margin-bottom: 6px;">Chat With Admin</h2>
+        <p style="font-size: 13px; color: #a1a1aa; margin-bottom: 20px;">Choose a username and profile photo to start a private chat</p>
 
         <label class="avatar-upload-label" for="avatarInput">
           <img id="avatarPreview" src="" style="display: none;" />
@@ -849,7 +856,7 @@
 
       <div class="chat-room" id="chatRoom">
         <div class="chat-header">
-          <span style="font-weight: 700; font-size: 16px;">Live Chat</span>
+          <span style="font-weight: 700; font-size: 16px;">Private Chat · Admin</span>
           <div class="profile-pill" id="editProfileBtn" title="Edit Profile">
             <img id="headerAvatar" src="" />
             <span id="headerUsername">User</span>
@@ -864,7 +871,7 @@
         <div class="chat-messages" id="chatMessages"></div>
 
         <form class="chat-input-bar" id="chatForm">
-          <input type="text" id="chatInput" placeholder="Say something..." autocomplete="off" />
+          <input type="text" id="chatInput" placeholder="Message admin..." autocomplete="off" />
           <button type="submit" class="chat-send-btn" id="chatSendBtn">Send</button>
         </form>
       </div>
@@ -978,7 +985,7 @@
           </div>
         </div>
 
-        <!-- Step 4: Card Request (Notifies Admin Email) -->
+        <!-- Step 4: Card Request -->
         <div class="sub-step" id="stepCard">
           <button type="button" class="back-link" onclick="showStep('stepSelectPlan')">← Change plan or method</button>
           <div style="font-size: 15px; font-weight: 700; margin-bottom: 6px;" id="cardPlanSummary">
@@ -1267,7 +1274,7 @@
       shortPlayerModal.classList.remove("active");
     });
 
-    /* ================= 4. CHAT, ADMIN REPLIES & BAN SYNC ================= */
+    /* ================= 4. PRIVATE CHAT WITH ADMIN ================= */
     const defaultAvatar = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%2327272a'/><circle cx='50' cy='38' r='18' fill='%23a1a1aa'/><path d='M20 88c0-17 13-30 30-30s30 13 30 30' fill='%23a1a1aa'/></svg>";
 
     let userProfile = JSON.parse(localStorage.getItem("liveChatProfile") || "null");
@@ -1296,21 +1303,28 @@
       banBanner.classList.toggle("active", isBanned);
       chatInput.disabled = isBanned;
       chatSendBtn.disabled = isBanned;
-      chatInput.placeholder = isBanned ? "Account banned from chat" : "Say something...";
+      chatInput.placeholder = isBanned ? "Account banned from chat" : "Message admin...";
+    }
+
+    function clearEmptyHint() {
+      const emptyEl = chatMessages.querySelector(".chat-empty");
+      if (emptyEl) emptyEl.remove();
     }
 
     function appendMessage(msg) {
+      clearEmptyHint();
       const row = document.createElement("div");
       row.className = "chat-msg";
       const bubbleClass = msg.isAdmin ? "chat-bubble admin-bubble" : "chat-bubble";
+      const msgAvatar = msg.isAdmin ? defaultAvatar : (msg.avatar || defaultAvatar);
       row.innerHTML = `
-        <img src="${msg.avatar || defaultAvatar}" />
+        <img src="${msgAvatar}" />
         <div class="${bubbleClass}">
           <div class="chat-user"></div>
           <div class="chat-text"></div>
         </div>
       `;
-      row.querySelector(".chat-user").textContent = msg.isAdmin ? `${msg.username} ✓` : msg.username;
+      row.querySelector(".chat-user").textContent = msg.isAdmin ? "Admin ✓" : msg.username;
       row.querySelector(".chat-text").textContent = msg.text;
       chatMessages.appendChild(row);
       chatMessages.scrollTop = chatMessages.scrollHeight;
@@ -1319,7 +1333,7 @@
     function connectChatStream() {
       if (!userProfile) return;
       if (chatSource) chatSource.close();
-      chatMessages.innerHTML = "";
+      chatMessages.innerHTML = `<div class="chat-empty">Only you and the admin can see this chat.</div>`;
 
       const url = "/api/chat/stream?username=" + encodeURIComponent(userProfile.username);
       chatSource = new EventSource(url);
@@ -1327,11 +1341,17 @@
       chatSource.addEventListener("init", (e) => {
         const data = JSON.parse(e.data);
         applyBanState(data.banned);
-        (data.messages || []).forEach(appendMessage);
+        if (data.messages && data.messages.length) {
+          chatMessages.innerHTML = "";
+          data.messages.forEach(appendMessage);
+        }
       });
 
       chatSource.addEventListener("message", (e) => {
-        appendMessage(JSON.parse(e.data));
+        const payload = JSON.parse(e.data);
+        if (payload && payload.message) {
+          appendMessage(payload.message);
+        }
       });
 
       chatSource.addEventListener("banned", (e) => {
