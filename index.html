@@ -107,6 +107,18 @@
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    .back-btn {
+      background: none;
+      border: none;
+      color: #a1a1aa;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 16px;
+      align-self: flex-start;
     }
 
     .download-box {
@@ -119,34 +131,10 @@
       margin-bottom: 16px;
     }
 
-    /* ================= AUTH SCREEN (FIRST IN APP) ================= */
-    .auth-screen {
+    /* ================= WELCOME / AUTH / PHOTO SCREENS ================= */
+    .flow-screen {
       padding: 24px 20px;
       justify-content: center;
-    }
-
-    .auth-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 18px;
-    }
-
-    .auth-tab {
-      padding: 11px;
-      border-radius: 10px;
-      border: 1px solid #3f3f46;
-      background: #18181b;
-      color: #a1a1aa;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    .auth-tab.active {
-      background: #e11d48;
-      border-color: #e11d48;
-      color: #fff;
     }
 
     .field-input {
@@ -161,13 +149,80 @@
       outline: none;
     }
 
+    .field-input:focus {
+      border-color: #e11d48;
+    }
+
     .field-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
 
-    /* ================= SUSPENDED SCREEN (FACEBOOK STYLE) ================= */
+    /* 4-Box PIN arranged 2 + 2 */
+    .pin-label {
+      font-size: 13px;
+      color: #d4d4d8;
+      margin-bottom: 10px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .pin-grid-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, 64px);
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+
+    .pin-box {
+      width: 64px;
+      height: 54px;
+      border-radius: 12px;
+      border: 1.5px solid #3f3f46;
+      background: #18181b;
+      color: #fff;
+      font-size: 22px;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+    }
+
+    .pin-box:focus {
+      border-color: #e11d48;
+      background: #201218;
+    }
+
+    /* Post-Signup Profile Picture Picker */
+    .photo-picker-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .avatar-circle-btn {
+      width: 106px;
+      height: 106px;
+      border-radius: 50%;
+      background: #18181b;
+      border: 2px dashed #52525b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+      margin: 14px auto 10px;
+    }
+
+    .avatar-circle-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* ================= SUSPENDED SCREEN ================= */
     .suspended-screen {
       padding: 24px 20px;
       justify-content: center;
@@ -249,7 +304,6 @@
       flex-direction: column;
     }
 
-    /* Home Feed */
     .home-body {
       padding: 14px 16px 24px;
     }
@@ -627,7 +681,6 @@
       outline: none;
     }
 
-    /* Bottom Nav */
     .bottom-nav {
       height: 60px;
       background: #121215;
@@ -658,7 +711,6 @@
       color: #fff;
     }
 
-    /* Payment & Short Player Modals */
     .modal-backdrop {
       position: absolute;
       inset: 0;
@@ -840,44 +892,76 @@
       </div>
     </div>
 
-    <!-- 3. FIRST SCREEN IN APP: LOGIN & CREATE ACCOUNT -->
-    <div class="screen auth-screen" id="authScreen">
-      <h2 style="font-size: 22px; font-weight: 800; margin-bottom: 6px;">Welcome to Live App</h2>
-      <p style="font-size: 13px; color: #a1a1aa; margin-bottom: 16px;">Create an account or log in to continue</p>
-
-      <div class="auth-tabs">
-        <button class="auth-tab active" id="tabRegisterBtn" onclick="switchAuthTab('register')">Create Account</button>
-        <button class="auth-tab" id="tabLoginBtn" onclick="switchAuthTab('login')">Login</button>
-      </div>
-
-      <!-- Create Account Form -->
-      <div id="registerForm">
-        <div class="field-row">
-          <input class="field-input" id="regFirstName" placeholder="First name" />
-          <input class="field-input" id="regLastName" placeholder="Last name" />
-        </div>
-        <div class="field-row">
-          <input class="field-input" id="regAge" type="number" min="18" placeholder="Age (18+)" />
-          <input class="field-input" id="regPin" type="password" placeholder="Create PIN" />
-        </div>
-        <input class="field-input" id="regPhone" type="tel" placeholder="Phone number" />
-        <label style="display:block; font-size:12px; color:#a1a1aa; margin-bottom:12px; cursor:pointer;">
-          Profile photo (optional): <input type="file" id="regAvatarInput" accept="image/*" style="margin-top:4px;" />
-        </label>
-        <button class="btn-primary" style="max-width:100%;" id="createAccountBtn">Create Account</button>
-      </div>
-
-      <!-- Login Form -->
-      <div id="loginForm" style="display:none;">
-        <input class="field-input" id="loginPhone" type="tel" placeholder="Phone number" />
-        <input class="field-input" id="loginPin" type="password" placeholder="Your PIN" />
-        <button class="btn-primary" style="max-width:100%;" id="loginAccountBtn">Login</button>
-      </div>
-
-      <div id="authError" style="color:#f87171; font-size:12px; margin-top:8px;"></div>
+    <!-- 3. WELCOME TO LIVE APP (TWO SEPARATE BUTTONS -> NEXT PAGE) -->
+    <div class="screen flow-screen" id="welcomeScreen" style="align-items:center; text-align:center;">
+      <img src="./icon.png" alt="Live App" style="width: 74px; height: 74px; border-radius: 18px; object-fit: cover; margin-bottom: 14px; background:#fff;" />
+      <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 8px;">Welcome to Live App</h2>
+      <p style="font-size: 13px; color: #a1a1aa; max-width: 280px; margin-bottom: 24px;">
+        Choose an option below to continue to the next page.
+      </p>
+      <button class="btn-primary" id="goCreateAccountBtn">Create Account</button>
+      <button class="btn-secondary" id="goLoginBtn">Login</button>
     </div>
 
-    <!-- 4. FACEBOOK-STYLE SUSPENDED ACCOUNT SCREEN -->
+    <!-- 4. CREATE ACCOUNT PAGE -->
+    <div class="screen flow-screen" id="createAccountScreen">
+      <button type="button" class="back-btn" onclick="showScreen('welcomeScreen')">← Back</button>
+      <h2 style="font-size: 22px; font-weight: 800; margin-bottom: 6px;">Create Account</h2>
+      <p style="font-size: 13px; color: #a1a1aa; margin-bottom: 16px;">Enter your details to get started</p>
+
+      <div class="field-row">
+        <input class="field-input" id="regFirstName" placeholder="First name" />
+        <input class="field-input" id="regLastName" placeholder="Last name" />
+      </div>
+      <div class="field-row">
+        <input class="field-input" id="regAge" type="number" min="18" placeholder="Age (18+)" />
+        <input class="field-input" id="regPin" type="password" maxlength="4" inputmode="numeric" placeholder="4-digit PIN" />
+      </div>
+      <input class="field-input" id="regPhone" type="tel" placeholder="Phone number" />
+
+      <button class="btn-primary" style="max-width:100%; margin-top:6px;" id="createAccountBtn">Next</button>
+      <div id="registerError" style="color:#f87171; font-size:12px; margin-top:6px;"></div>
+    </div>
+
+    <!-- 5. ADD PROFILE PICTURE PAGE (AFTER ACCOUNT IS CREATED) -->
+    <div class="screen flow-screen" id="profilePhotoScreen">
+      <div class="photo-picker-wrap">
+        <h2 style="font-size: 22px; font-weight: 800; margin-bottom: 6px;">Add Profile Picture</h2>
+        <p style="font-size: 13px; color: #a1a1aa; margin-bottom: 8px;">Your account is ready! Upload a photo for your profile.</p>
+
+        <label class="avatar-circle-btn" for="postSignupAvatarInput">
+          <img id="postSignupAvatarPreview" src="" style="display:none;" />
+          <span id="postSignupAvatarIcon" style="font-size: 32px;">📷</span>
+        </label>
+        <input type="file" id="postSignupAvatarInput" accept="image/*" style="display:none;" />
+        <div style="font-size:12px; color:#a1a1aa; margin-bottom:20px;">Tap circle to choose photo</div>
+
+        <button class="btn-primary" id="savePhotoAndEnterBtn">Save &amp; Continue</button>
+        <button class="btn-secondary" id="skipPhotoBtn">Skip for now</button>
+      </div>
+    </div>
+
+    <!-- 6. LOGIN PAGE (WITH 4-BOX PIN IN 2 + 2 GRID) -->
+    <div class="screen flow-screen" id="loginScreen">
+      <button type="button" class="back-btn" onclick="showScreen('welcomeScreen')">← Back</button>
+      <h2 style="font-size: 22px; font-weight: 800; margin-bottom: 6px;">Login</h2>
+      <p style="font-size: 13px; color: #a1a1aa; margin-bottom: 16px;">Enter your phone number and 4-digit PIN</p>
+
+      <input class="field-input" id="loginPhone" type="tel" placeholder="Phone number" />
+
+      <div class="pin-label">Enter 4-Digit PIN</div>
+      <div class="pin-grid-2x2">
+        <input type="password" inputmode="numeric" maxlength="1" class="pin-box" id="pinBox1" />
+        <input type="password" inputmode="numeric" maxlength="1" class="pin-box" id="pinBox2" />
+        <input type="password" inputmode="numeric" maxlength="1" class="pin-box" id="pinBox3" />
+        <input type="password" inputmode="numeric" maxlength="1" class="pin-box" id="pinBox4" />
+      </div>
+
+      <button class="btn-primary" style="max-width:100%;" id="loginAccountBtn">Login</button>
+      <div id="loginError" style="color:#f87171; font-size:12px; margin-top:6px;"></div>
+    </div>
+
+    <!-- 7. FACEBOOK-STYLE SUSPENDED ACCOUNT SCREEN -->
     <div class="screen suspended-screen" id="suspendedScreen">
       <div class="suspended-card">
         <div class="suspended-icon">!</div>
@@ -893,7 +977,7 @@
       </div>
     </div>
 
-    <!-- 5. MAIN APP HOME FEED + LIVE + OWNER CHAT -->
+    <!-- 8. MAIN APP HOME FEED + LIVE + OWNER CHAT -->
     <div class="screen" id="mainAppScreen">
       <div class="app-top-greeting">
         <div class="greeting-text" id="greetingText">Hi, Member</div>
@@ -903,7 +987,7 @@
         </div>
       </div>
 
-      <!-- HOME TAB: Search Models + Video + 20 Videos -->
+      <!-- HOME TAB -->
       <div class="tab-view active" id="homeTabView">
         <div class="home-body">
           <input class="search-box" id="modelSearchInput" placeholder="Search models..." />
@@ -1093,7 +1177,8 @@
 
     let deferredPrompt = null;
     let currentUser = JSON.parse(localStorage.getItem("liveAppUser") || "null");
-    let regAvatarBase64 = "";
+    let pendingMod = null;
+    let chosenAvatarBase64 = "";
     let chatSource = null;
 
     window.addEventListener("beforeinstallprompt", (e) => {
@@ -1106,15 +1191,11 @@
       document.getElementById(screenId).classList.add("active");
     }
 
-    // 18+ check
+    // 18+ gate -> Landing (or straight to Welcome if already installed PWA)
     document.getElementById("ageYesBtn").addEventListener("click", () => {
       localStorage.setItem("age18Confirmed", "1");
       if (isInstalledApp) {
-        if (currentUser) {
-          enterMainApp(currentUser);
-        } else {
-          showScreen("authScreen");
-        }
+        showScreen("welcomeScreen");
       } else {
         showScreen("landingScreen");
       }
@@ -1125,7 +1206,7 @@
       document.body.innerHTML = "<div style='color:#fff;padding:40px;text-align:center;font-family:sans-serif;'>Access restricted to 18+ users.</div>";
     });
 
-    // Trigger real phone app install when Download App is tapped
+    // Download App button on Home Landing Page
     document.getElementById("downloadAppBtn").addEventListener("click", async () => {
       const hint = document.getElementById("downloadHint");
       if (deferredPrompt) {
@@ -1133,22 +1214,55 @@
         const choice = await deferredPrompt.userChoice;
         deferredPrompt = null;
         if (choice.outcome === "accepted") {
-          hint.textContent = "Installing Live App to your phone... Open it from your home screen once finished.";
+          hint.textContent = "Installing Live App... Open it from your home screen when done.";
           return;
         }
       }
       hint.textContent = "Tap your browser menu (⋮) and select 'Install app' or 'Add to Home screen' to install Live App.";
     });
 
-    function switchAuthTab(mode) {
-      document.getElementById("tabRegisterBtn").classList.toggle("active", mode === "register");
-      document.getElementById("tabLoginBtn").classList.toggle("active", mode === "login");
-      document.getElementById("registerForm").style.display = mode === "register" ? "block" : "none";
-      document.getElementById("loginForm").style.display = mode === "login" ? "block" : "none";
-      document.getElementById("authError").textContent = "";
-    }
+    // Welcome buttons -> go to Create Account page or Login page
+    document.getElementById("goCreateAccountBtn").addEventListener("click", () => {
+      document.getElementById("registerError").textContent = "";
+      showScreen("createAccountScreen");
+    });
 
-    document.getElementById("regAvatarInput").addEventListener("change", (e) => {
+    document.getElementById("goLoginBtn").addEventListener("click", () => {
+      document.getElementById("loginError").textContent = "";
+      showScreen("loginScreen");
+      document.getElementById("pinBox1").focus();
+    });
+
+    // Create Account -> goes to Add Profile Picture page
+    document.getElementById("createAccountBtn").addEventListener("click", async () => {
+      const firstName = document.getElementById("regFirstName").value.trim();
+      const lastName = document.getElementById("regLastName").value.trim();
+      const age = document.getElementById("regAge").value.trim();
+      const phone = document.getElementById("regPhone").value.trim();
+      const pin = document.getElementById("regPin").value.trim();
+      const errEl = document.getElementById("registerError");
+
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ firstName, lastName, age, phone, pin, avatar: defaultAvatar })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        errEl.textContent = data.error || "Could not create account.";
+        return;
+      }
+
+      currentUser = data.user;
+      pendingMod = data.mod;
+      chosenAvatarBase64 = "";
+      document.getElementById("postSignupAvatarPreview").style.display = "none";
+      document.getElementById("postSignupAvatarIcon").style.display = "block";
+      showScreen("profilePhotoScreen");
+    });
+
+    // Profile picture picker after account created
+    document.getElementById("postSignupAvatarInput").addEventListener("change", (e) => {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -1159,40 +1273,63 @@
           canvas.width = 120;
           canvas.height = 120;
           canvas.getContext("2d").drawImage(img, 0, 0, 120, 120);
-          regAvatarBase64 = canvas.toDataURL("image/jpeg", 0.8);
+          chosenAvatarBase64 = canvas.toDataURL("image/jpeg", 0.8);
+          const preview = document.getElementById("postSignupAvatarPreview");
+          preview.src = chosenAvatarBase64;
+          preview.style.display = "block";
+          document.getElementById("postSignupAvatarIcon").style.display = "none";
         };
         img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
     });
 
-    document.getElementById("createAccountBtn").addEventListener("click", async () => {
-      const firstName = document.getElementById("regFirstName").value.trim();
-      const lastName = document.getElementById("regLastName").value.trim();
-      const age = document.getElementById("regAge").value.trim();
-      const phone = document.getElementById("regPhone").value.trim();
-      const pin = document.getElementById("regPin").value.trim();
-      const authError = document.getElementById("authError");
-
-      const res = await fetch("/api/auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ firstName, lastName, age, phone, pin, avatar: regAvatarBase64 || defaultAvatar })
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        authError.textContent = data.error || "Could not create account.";
-        return;
+    function finishPhotoStep(useChosen) {
+      if (currentUser) {
+        currentUser.avatar = (useChosen && chosenAvatarBase64) ? chosenAvatarBase64 : defaultAvatar;
+        localStorage.setItem("liveAppUser", JSON.stringify(currentUser));
+        handleModerationState(pendingMod);
       }
-      currentUser = data.user;
-      localStorage.setItem("liveAppUser", JSON.stringify(currentUser));
-      handleModerationState(data.mod);
+    }
+
+    document.getElementById("savePhotoAndEnterBtn").addEventListener("click", () => finishPhotoStep(true));
+    document.getElementById("skipPhotoBtn").addEventListener("click", () => finishPhotoStep(false));
+
+    // 4-box PIN auto-advance (2 + 2 layout)
+    const pinBoxes = [
+      document.getElementById("pinBox1"),
+      document.getElementById("pinBox2"),
+      document.getElementById("pinBox3"),
+      document.getElementById("pinBox4")
+    ];
+
+    pinBoxes.forEach((box, idx) => {
+      box.addEventListener("input", () => {
+        box.value = box.value.replace(/\D/g, "").slice(0, 1);
+        if (box.value && idx < pinBoxes.length - 1) {
+          pinBoxes[idx + 1].focus();
+        }
+      });
+      box.addEventListener("keydown", (e) => {
+        if (e.key === "Backspace" && !box.value && idx > 0) {
+          pinBoxes[idx - 1].focus();
+        }
+      });
     });
+
+    function getFourDigitPin() {
+      return pinBoxes.map(b => b.value).join("");
+    }
 
     document.getElementById("loginAccountBtn").addEventListener("click", async () => {
       const phone = document.getElementById("loginPhone").value.trim();
-      const pin = document.getElementById("loginPin").value.trim();
-      const authError = document.getElementById("authError");
+      const pin = getFourDigitPin();
+      const errEl = document.getElementById("loginError");
+
+      if (pin.length < 4) {
+        errEl.textContent = "Please enter all 4 PIN digits.";
+        return;
+      }
 
       const res = await fetch("/api/auth/login", {
         method: "POST",
@@ -1201,9 +1338,10 @@
       });
       const data = await res.json();
       if (!res.ok) {
-        authError.textContent = data.error || "Login failed.";
+        errEl.textContent = data.error || "Login failed.";
         return;
       }
+
       currentUser = data.user;
       localStorage.setItem("liveAppUser", JSON.stringify(currentUser));
       handleModerationState(data.mod);
@@ -1225,7 +1363,7 @@
             : "You can request a review within 24 hours.";
         document.getElementById("requestReviewBtn").style.display =
           isPerm || mod.reviewRequestedAt ? "none" : "block";
-      } else {
+      } else if (currentUser) {
         enterMainApp(currentUser);
       }
     }
@@ -1254,7 +1392,6 @@
       connectPrivateChatStream();
     }
 
-    // Models search
     function renderModels(query) {
       const q = (query || "").trim().toLowerCase();
       const filtered = MODELS.filter(m => !q || m.name.toLowerCase().includes(q) || m.tag.toLowerCase().includes(q));
@@ -1290,7 +1427,6 @@
       if (tab === "chat") document.getElementById("chatTabView").classList.add("active");
     }
 
-    // 20 short clips
     const videoGrid = document.getElementById("videoGrid");
     const shortPlayerModal = document.getElementById("shortPlayerModal");
     const shortPlayerVideo = document.getElementById("shortPlayerVideo");
@@ -1348,7 +1484,6 @@
       shortPlayerModal.classList.remove("active");
     });
 
-    // Live 4s lock
     const liveVideo = document.getElementById("liveVideo");
     const lockOverlay = document.getElementById("lockOverlay");
     let hasLocked = false;
@@ -1372,10 +1507,9 @@
       }, { once: true });
     });
 
-    // Owner page + Private Chat
     document.getElementById("openOwnerChatBtn").addEventListener("click", () => {
       if (!currentUser) {
-        showScreen("authScreen");
+        showScreen("welcomeScreen");
         return;
       }
       document.getElementById("privateChatBox").classList.add("active");
@@ -1447,7 +1581,6 @@
       }
     });
 
-    // Subscriptions, GCash, Crypto & Card
     let selectedPlan = { months: "1 Month", price: "$9" };
     let gcashPollTimer = null;
     let currentCryptoKey = "btc";
