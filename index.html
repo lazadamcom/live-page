@@ -110,17 +110,6 @@
       margin-bottom: 10px;
     }
 
-    .back-btn {
-      background: none;
-      border: none;
-      color: #a1a1aa;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      margin-bottom: 16px;
-      align-self: flex-start;
-    }
-
     .download-box {
       width: 100%;
       max-width: 330px;
@@ -131,13 +120,27 @@
       margin-bottom: 16px;
     }
 
-    /* ================= WELCOME / AUTH / PHOTO SCREENS ================= */
-    .flow-screen {
-      padding: 24px 20px;
-      justify-content: center;
+    /* ================= TOP-ALIGNED ONBOARDING & AUTH ================= */
+    .top-flow-screen {
+      padding: 36px 20px 24px;
+      justify-content: flex-start;
     }
 
-    .field-input {
+    .signup-step {
+      display: none;
+    }
+
+    .signup-step.active {
+      display: block;
+    }
+
+    .page-heading {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+
+    .field-input, .field-select {
       width: 100%;
       padding: 13px 14px;
       border-radius: 11px;
@@ -145,12 +148,12 @@
       background: #18181b;
       color: #fff;
       font-size: 14px;
-      margin-bottom: 11px;
+      margin-bottom: 12px;
       outline: none;
     }
 
-    .field-input:focus {
-      border-color: #e11d48;
+    .field-input:focus, .field-select:focus {
+      border-color: #1877f2;
     }
 
     .field-row {
@@ -159,26 +162,50 @@
       gap: 10px;
     }
 
-    /* 4-Box PIN arranged 2 + 2 */
-    .pin-label {
-      font-size: 13px;
-      color: #d4d4d8;
+    .dob-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr 1.1fr;
+      gap: 8px;
       margin-bottom: 10px;
-      text-align: center;
-      font-weight: 600;
     }
 
+    .age-readout {
+      background: #121215;
+      border: 1px solid #27272a;
+      border-radius: 11px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: #e4e4e7;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .phone-code-row {
+      display: grid;
+      grid-template-columns: 116px 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .phone-code-row .field-select,
+    .phone-code-row .field-input {
+      margin-bottom: 0;
+    }
+
+    /* 4-Box PIN arranged 2 + 2 */
     .pin-grid-2x2 {
       display: grid;
-      grid-template-columns: repeat(2, 64px);
+      grid-template-columns: repeat(2, 68px);
       gap: 12px;
       justify-content: center;
-      margin-bottom: 18px;
+      margin: 8px 0 20px;
     }
 
     .pin-box {
-      width: 64px;
-      height: 54px;
+      width: 68px;
+      height: 56px;
       border-radius: 12px;
       border: 1.5px solid #3f3f46;
       background: #18181b;
@@ -190,8 +217,14 @@
     }
 
     .pin-box:focus {
-      border-color: #e11d48;
-      background: #201218;
+      border-color: #1877f2;
+      background: #111827;
+    }
+
+    .err-text {
+      color: #f87171;
+      font-size: 12px;
+      margin-top: 6px;
     }
 
     /* Post-Signup Profile Picture Picker */
@@ -200,11 +233,12 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
+      padding-top: 20px;
     }
 
     .avatar-circle-btn {
-      width: 106px;
-      height: 106px;
+      width: 108px;
+      height: 108px;
       border-radius: 50%;
       background: #18181b;
       border: 2px dashed #52525b;
@@ -213,7 +247,7 @@
       justify-content: center;
       overflow: hidden;
       cursor: pointer;
-      margin: 14px auto 10px;
+      margin: 10px auto 10px;
     }
 
     .avatar-circle-btn img {
@@ -893,72 +927,115 @@
     </div>
 
     <!-- 3. WELCOME TO LIVE APP (TWO SEPARATE BUTTONS -> NEXT PAGE) -->
-    <div class="screen flow-screen" id="welcomeScreen" style="align-items:center; text-align:center;">
+    <div class="screen top-flow-screen" id="welcomeScreen" style="align-items:center; text-align:center; justify-content:center;">
       <img src="./icon.png" alt="Live App" style="width: 74px; height: 74px; border-radius: 18px; object-fit: cover; margin-bottom: 14px; background:#fff;" />
-      <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 8px;">Welcome to Live App</h2>
-      <p style="font-size: 13px; color: #a1a1aa; max-width: 280px; margin-bottom: 24px;">
-        Choose an option below to continue to the next page.
-      </p>
+      <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 22px;">Welcome to Live App</h2>
       <button class="btn-primary" id="goCreateAccountBtn">Create Account</button>
       <button class="btn-secondary" id="goLoginBtn">Login</button>
     </div>
 
-    <!-- 4. CREATE ACCOUNT PAGE -->
-    <div class="screen flow-screen" id="createAccountScreen">
-      <button type="button" class="back-btn" onclick="showScreen('welcomeScreen')">← Back</button>
-      <h2 style="font-size: 22px; font-weight: 800; margin-bottom: 6px;">Create Account</h2>
-      <p style="font-size: 13px; color: #a1a1aa; margin-bottom: 16px;">Enter your details to get started</p>
-
-      <div class="field-row">
-        <input class="field-input" id="regFirstName" placeholder="First name" />
-        <input class="field-input" id="regLastName" placeholder="Last name" />
+    <!-- 4. CREATE ACCOUNT FLOW (TOP-ALIGNED, NO BACK ARROW, NO SUBTITLE) -->
+    <div class="screen top-flow-screen" id="createAccountScreen">
+      <!-- Step 1: First name & Last name -->
+      <div class="signup-step active" id="signupStepName">
+        <div class="page-heading">What's your name?</div>
+        <div class="field-row">
+          <input class="field-input" id="regFirstName" placeholder="First name" />
+          <input class="field-input" id="regLastName" placeholder="Last name" />
+        </div>
+        <button class="btn-primary" style="max-width:100%;" id="stepNameNextBtn">Next</button>
+        <div class="err-text" id="stepNameErr"></div>
       </div>
-      <div class="field-row">
-        <input class="field-input" id="regAge" type="number" min="18" placeholder="Age (18+)" />
-        <input class="field-input" id="regPin" type="password" maxlength="4" inputmode="numeric" placeholder="4-digit PIN" />
-      </div>
-      <input class="field-input" id="regPhone" type="tel" placeholder="Phone number" />
 
-      <button class="btn-primary" style="max-width:100%; margin-top:6px;" id="createAccountBtn">Next</button>
-      <div id="registerError" style="color:#f87171; font-size:12px; margin-top:6px;"></div>
+      <!-- Step 2: Facebook-style Customized Age Selector -->
+      <div class="signup-step" id="signupStepAge">
+        <div class="page-heading">What's your birthday?</div>
+        <div class="dob-grid">
+          <select class="field-select" id="dobMonth" onchange="updateCalculatedAge()">
+            <option value="0">Jan</option>
+            <option value="1">Feb</option>
+            <option value="2">Mar</option>
+            <option value="3">Apr</option>
+            <option value="4">May</option>
+            <option value="5">Jun</option>
+            <option value="6">Jul</option>
+            <option value="7">Aug</option>
+            <option value="8">Sep</option>
+            <option value="9">Oct</option>
+            <option value="10">Nov</option>
+            <option value="11">Dec</option>
+          </select>
+          <select class="field-select" id="dobDay" onchange="updateCalculatedAge()"></select>
+          <select class="field-select" id="dobYear" onchange="updateCalculatedAge()"></select>
+        </div>
+        <div class="age-readout">
+          <span>Your age</span>
+          <strong id="calculatedAgeLabel" style="font-size:15px; color:#38bdf8;">24 years old</strong>
+        </div>
+        <button class="btn-primary" style="max-width:100%;" id="stepAgeNextBtn">Next</button>
+        <div class="err-text" id="stepAgeErr"></div>
+      </div>
+
+      <!-- Step 3: Phone number with country code (Philippines default) -->
+      <div class="signup-step" id="signupStepPhone">
+        <div class="page-heading">What's your mobile number?</div>
+        <div class="phone-code-row">
+          <select class="field-select" id="regCountryCode">
+            <option value="+63" selected>🇵🇭 +63</option>
+            <option value="+1">🇺🇸 +1</option>
+            <option value="+44">🇬🇧 +44</option>
+            <option value="+60">🇲🇾 +60</option>
+            <option value="+65">🇸🇬 +65</option>
+            <option value="+234">🇳🇬 +234</option>
+            <option value="+233">🇬🇭 +233</option>
+          </select>
+          <input class="field-input" id="regPhoneLocal" type="tel" placeholder="912 345 6789" />
+        </div>
+        <button class="btn-primary" style="max-width:100%;" id="stepPhoneNextBtn">Next</button>
+        <div class="err-text" id="stepPhoneErr"></div>
+      </div>
+
+      <!-- Step 4: Create 4-Box PIN (2 + 2) -->
+      <div class="signup-step" id="signupStepPin">
+        <div class="page-heading">Create your 4-digit PIN</div>
+        <div class="pin-grid-2x2">
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-box" id="regPinBox1" />
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-box" id="regPinBox2" />
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-box" id="regPinBox3" />
+          <input type="password" inputmode="numeric" maxlength="1" class="pin-box" id="regPinBox4" />
+        </div>
+        <button class="btn-primary" style="max-width:100%;" id="createAccountBtn">Next</button>
+        <div class="err-text" id="stepPinErr"></div>
+      </div>
     </div>
 
     <!-- 5. ADD PROFILE PICTURE PAGE (AFTER ACCOUNT IS CREATED) -->
-    <div class="screen flow-screen" id="profilePhotoScreen">
+    <div class="screen top-flow-screen" id="profilePhotoScreen">
       <div class="photo-picker-wrap">
-        <h2 style="font-size: 22px; font-weight: 800; margin-bottom: 6px;">Add Profile Picture</h2>
-        <p style="font-size: 13px; color: #a1a1aa; margin-bottom: 8px;">Your account is ready! Upload a photo for your profile.</p>
-
+        <div class="page-heading" style="margin-bottom:8px;">Add profile picture</div>
         <label class="avatar-circle-btn" for="postSignupAvatarInput">
           <img id="postSignupAvatarPreview" src="" style="display:none;" />
           <span id="postSignupAvatarIcon" style="font-size: 32px;">📷</span>
         </label>
         <input type="file" id="postSignupAvatarInput" accept="image/*" style="display:none;" />
-        <div style="font-size:12px; color:#a1a1aa; margin-bottom:20px;">Tap circle to choose photo</div>
-
+        <div style="font-size:12px; color:#a1a1aa; margin-bottom:22px;">Tap to upload photo</div>
         <button class="btn-primary" id="savePhotoAndEnterBtn">Save &amp; Continue</button>
-        <button class="btn-secondary" id="skipPhotoBtn">Skip for now</button>
+        <button class="btn-secondary" id="skipPhotoBtn">Skip</button>
       </div>
     </div>
 
-    <!-- 6. LOGIN PAGE (WITH 4-BOX PIN IN 2 + 2 GRID) -->
-    <div class="screen flow-screen" id="loginScreen">
-      <button type="button" class="back-btn" onclick="showScreen('welcomeScreen')">← Back</button>
-      <h2 style="font-size: 22px; font-weight: 800; margin-bottom: 6px;">Login</h2>
-      <p style="font-size: 13px; color: #a1a1aa; margin-bottom: 16px;">Enter your phone number and 4-digit PIN</p>
-
+    <!-- 6. LOGIN PAGE (TOP-ALIGNED, PHONE ALREADY DISPLAYED, NO BACK ARROW, NO SUBTITLE) -->
+    <div class="screen top-flow-screen" id="loginScreen">
+      <div class="page-heading">Login</div>
       <input class="field-input" id="loginPhone" type="tel" placeholder="Phone number" />
-
-      <div class="pin-label">Enter 4-Digit PIN</div>
       <div class="pin-grid-2x2">
         <input type="password" inputmode="numeric" maxlength="1" class="pin-box" id="pinBox1" />
         <input type="password" inputmode="numeric" maxlength="1" class="pin-box" id="pinBox2" />
         <input type="password" inputmode="numeric" maxlength="1" class="pin-box" id="pinBox3" />
         <input type="password" inputmode="numeric" maxlength="1" class="pin-box" id="pinBox4" />
       </div>
-
       <button class="btn-primary" style="max-width:100%;" id="loginAccountBtn">Login</button>
-      <div id="loginError" style="color:#f87171; font-size:12px; margin-top:6px;"></div>
+      <div class="err-text" id="loginError"></div>
     </div>
 
     <!-- 7. FACEBOOK-STYLE SUSPENDED ACCOUNT SCREEN -->
@@ -1177,9 +1254,50 @@
 
     let deferredPrompt = null;
     let currentUser = JSON.parse(localStorage.getItem("liveAppUser") || "null");
+    let savedPhone = localStorage.getItem("liveAppSavedPhone") || (currentUser ? currentUser.phone : "");
     let pendingMod = null;
     let chosenAvatarBase64 = "";
     let chatSource = null;
+
+    // Populate Facebook-style birthday selectors
+    const dobDaySelect = document.getElementById("dobDay");
+    const dobYearSelect = document.getElementById("dobYear");
+    for (let d = 1; d <= 31; d++) {
+      const opt = document.createElement("option");
+      opt.value = d;
+      opt.textContent = d;
+      if (d === 15) opt.selected = true;
+      dobDaySelect.appendChild(opt);
+    }
+    const nowYear = new Date().getFullYear();
+    for (let y = nowYear - 18; y >= 1940; y--) {
+      const opt = document.createElement("option");
+      opt.value = y;
+      opt.textContent = y;
+      if (y === 2002) opt.selected = true;
+      dobYearSelect.appendChild(opt);
+    }
+
+    function getCalculatedAge() {
+      const m = Number(document.getElementById("dobMonth").value);
+      const d = Number(document.getElementById("dobDay").value);
+      const y = Number(document.getElementById("dobYear").value);
+      const today = new Date();
+      let age = today.getFullYear() - y;
+      const monthDiff = today.getMonth() - m;
+      if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < d)) {
+        age--;
+      }
+      return age;
+    }
+
+    function updateCalculatedAge() {
+      const age = getCalculatedAge();
+      const label = document.getElementById("calculatedAgeLabel");
+      label.textContent = `${age} years old`;
+      label.style.color = age >= 18 ? "#38bdf8" : "#f87171";
+    }
+    updateCalculatedAge();
 
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
@@ -1191,7 +1309,12 @@
       document.getElementById(screenId).classList.add("active");
     }
 
-    // 18+ gate -> Landing (or straight to Welcome if already installed PWA)
+    function showSignupStep(stepId) {
+      document.querySelectorAll(".signup-step").forEach(s => s.classList.remove("active"));
+      document.getElementById(stepId).classList.add("active");
+    }
+
+    // 18+ gate -> Landing (or straight to Welcome if installed PWA)
     document.getElementById("ageYesBtn").addEventListener("click", () => {
       localStorage.setItem("age18Confirmed", "1");
       if (isInstalledApp) {
@@ -1221,26 +1344,113 @@
       hint.textContent = "Tap your browser menu (⋮) and select 'Install app' or 'Add to Home screen' to install Live App.";
     });
 
-    // Welcome buttons -> go to Create Account page or Login page
+    // Welcome -> Create Account (starts at Step 1: Name)
     document.getElementById("goCreateAccountBtn").addEventListener("click", () => {
-      document.getElementById("registerError").textContent = "";
+      document.getElementById("stepNameErr").textContent = "";
+      document.getElementById("stepAgeErr").textContent = "";
+      document.getElementById("stepPhoneErr").textContent = "";
+      document.getElementById("stepPinErr").textContent = "";
+      showSignupStep("signupStepName");
       showScreen("createAccountScreen");
     });
 
+    // Welcome -> Login (pre-fills saved phone number, focuses first PIN box)
     document.getElementById("goLoginBtn").addEventListener("click", () => {
       document.getElementById("loginError").textContent = "";
+      const phoneInput = document.getElementById("loginPhone");
+      phoneInput.value = savedPhone || (currentUser ? currentUser.phone : "") || "";
+      pinBoxes.forEach(b => (b.value = ""));
       showScreen("loginScreen");
-      document.getElementById("pinBox1").focus();
+      pinBoxes[0].focus();
     });
 
-    // Create Account -> goes to Add Profile Picture page
+    // Signup Step 1 -> Step 2 (Age)
+    document.getElementById("stepNameNextBtn").addEventListener("click", () => {
+      const fn = document.getElementById("regFirstName").value.trim();
+      const ln = document.getElementById("regLastName").value.trim();
+      const err = document.getElementById("stepNameErr");
+      if (!fn || !ln) {
+        err.textContent = "Please enter both first name and last name.";
+        return;
+      }
+      err.textContent = "";
+      showSignupStep("signupStepAge");
+    });
+
+    // Signup Step 2 -> Step 3 (Phone with country code)
+    document.getElementById("stepAgeNextBtn").addEventListener("click", () => {
+      const age = getCalculatedAge();
+      const err = document.getElementById("stepAgeErr");
+      if (age < 18) {
+        err.textContent = "You must be at least 18 years old.";
+        return;
+      }
+      err.textContent = "";
+      showSignupStep("signupStepPhone");
+    });
+
+    // Signup Step 3 -> Step 4 (4-box PIN creation)
+    document.getElementById("stepPhoneNextBtn").addEventListener("click", () => {
+      const localPhone = document.getElementById("regPhoneLocal").value.trim();
+      const err = document.getElementById("stepPhoneErr");
+      if (!localPhone || localPhone.replace(/\D/g, "").length < 6) {
+        err.textContent = "Please enter a valid mobile number.";
+        return;
+      }
+      err.textContent = "";
+      regPinBoxes.forEach(b => (b.value = ""));
+      showSignupStep("signupStepPin");
+      regPinBoxes[0].focus();
+    });
+
+    // Helper for 2x2 PIN boxes
+    function wireFourBoxes(boxes) {
+      boxes.forEach((box, idx) => {
+        box.addEventListener("input", () => {
+          box.value = box.value.replace(/\D/g, "").slice(0, 1);
+          if (box.value && idx < boxes.length - 1) {
+            boxes[idx + 1].focus();
+          }
+        });
+        box.addEventListener("keydown", (e) => {
+          if (e.key === "Backspace" && !box.value && idx > 0) {
+            boxes[idx - 1].focus();
+          }
+        });
+      });
+    }
+
+    const regPinBoxes = [
+      document.getElementById("regPinBox1"),
+      document.getElementById("regPinBox2"),
+      document.getElementById("regPinBox3"),
+      document.getElementById("regPinBox4")
+    ];
+    wireFourBoxes(regPinBoxes);
+
+    const pinBoxes = [
+      document.getElementById("pinBox1"),
+      document.getElementById("pinBox2"),
+      document.getElementById("pinBox3"),
+      document.getElementById("pinBox4")
+    ];
+    wireFourBoxes(pinBoxes);
+
+    // Signup Step 4 -> Create Account -> Profile Photo page
     document.getElementById("createAccountBtn").addEventListener("click", async () => {
       const firstName = document.getElementById("regFirstName").value.trim();
       const lastName = document.getElementById("regLastName").value.trim();
-      const age = document.getElementById("regAge").value.trim();
-      const phone = document.getElementById("regPhone").value.trim();
-      const pin = document.getElementById("regPin").value.trim();
-      const errEl = document.getElementById("registerError");
+      const age = getCalculatedAge();
+      const code = document.getElementById("regCountryCode").value;
+      const localPhone = document.getElementById("regPhoneLocal").value.trim().replace(/^0+/, "");
+      const phone = `${code} ${localPhone}`.trim();
+      const pin = regPinBoxes.map(b => b.value).join("");
+      const errEl = document.getElementById("stepPinErr");
+
+      if (pin.length < 4) {
+        errEl.textContent = "Please enter all 4 PIN digits.";
+        return;
+      }
 
       const res = await fetch("/api/auth/register", {
         method: "POST",
@@ -1254,6 +1464,8 @@
       }
 
       currentUser = data.user;
+      savedPhone = phone;
+      localStorage.setItem("liveAppSavedPhone", savedPhone);
       pendingMod = data.mod;
       chosenAvatarBase64 = "";
       document.getElementById("postSignupAvatarPreview").style.display = "none";
@@ -1295,37 +1507,16 @@
     document.getElementById("savePhotoAndEnterBtn").addEventListener("click", () => finishPhotoStep(true));
     document.getElementById("skipPhotoBtn").addEventListener("click", () => finishPhotoStep(false));
 
-    // 4-box PIN auto-advance (2 + 2 layout)
-    const pinBoxes = [
-      document.getElementById("pinBox1"),
-      document.getElementById("pinBox2"),
-      document.getElementById("pinBox3"),
-      document.getElementById("pinBox4")
-    ];
-
-    pinBoxes.forEach((box, idx) => {
-      box.addEventListener("input", () => {
-        box.value = box.value.replace(/\D/g, "").slice(0, 1);
-        if (box.value && idx < pinBoxes.length - 1) {
-          pinBoxes[idx + 1].focus();
-        }
-      });
-      box.addEventListener("keydown", (e) => {
-        if (e.key === "Backspace" && !box.value && idx > 0) {
-          pinBoxes[idx - 1].focus();
-        }
-      });
-    });
-
-    function getFourDigitPin() {
-      return pinBoxes.map(b => b.value).join("");
-    }
-
+    // Login with pre-filled phone + 4-box PIN
     document.getElementById("loginAccountBtn").addEventListener("click", async () => {
       const phone = document.getElementById("loginPhone").value.trim();
-      const pin = getFourDigitPin();
+      const pin = pinBoxes.map(b => b.value).join("");
       const errEl = document.getElementById("loginError");
 
+      if (!phone) {
+        errEl.textContent = "Please enter your phone number.";
+        return;
+      }
       if (pin.length < 4) {
         errEl.textContent = "Please enter all 4 PIN digits.";
         return;
@@ -1343,6 +1534,8 @@
       }
 
       currentUser = data.user;
+      savedPhone = phone;
+      localStorage.setItem("liveAppSavedPhone", savedPhone);
       localStorage.setItem("liveAppUser", JSON.stringify(currentUser));
       handleModerationState(data.mod);
     });
