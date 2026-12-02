@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Stream</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #0b0b0f;
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* Main Stream Container (Phone/Player Frame) */
+    .stream-container {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      height: 100vh;
+      max-height: 850px;
+      background: #000;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Video Element */
+    video {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: filter 0.4s ease;
+    }
+
+    video.blurred {
+      filter: blur(18px) brightness(0.45);
+    }
+
+    /* Top Live Bar */
+    .top-bar {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 16px;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.7), transparent);
+    }
+
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #e11d48;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      background: #fff;
+      border-radius: 50%;
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .viewers {
+      background: rgba(0, 0, 0, 0.55);
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      color: #e4e4e7;
+    }
+
+    /* Paywall / Continue Watching Overlay */
+    .lock-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: none; /* Hidden during first 4 seconds */
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      text-align: center;
+      padding: 32px 24px 44px;
+      background: linear-gradient(to top, rgba(0,0,0,0.95) 25%, rgba(0,0,0,0.4) 70%, transparent);
+    }
+
+    .lock-overlay.active {
+      display: flex;
+    }
+
+    .lock-overlay h2 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .lock-overlay p {
+      font-size: 14px;
+      color: #a1a1aa;
+      margin-bottom: 24px;
+      max-width: 280px;
+    }
+
+    .subscribe-btn {
+      width: 100%;
+      padding: 16px;
+      background: #e11d48;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s;
+    }
+
+    .subscribe-btn:hover {
+      background: #be123c;
+    }
+
+    .subscribe-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Payment Selection Bottom Sheet */
+    .payment-modal {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: flex-end;
+    }
+
+    .payment-modal.active {
+      display: flex;
+    }
+
+    .payment-sheet {
+      width: 100%;
+      background: #18181b;
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      padding: 24px 20px 36px;
+      animation: slideUp 0.25s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .sheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .sheet-header h3 {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      color: #a1a1aa;
+      font-size: 22px;
+      cursor: pointer;
+    }
+
+    .payment-options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pay-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 16px;
+      background: #27272a;
+      border: 1px solid #3f3f46;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .pay-option:hover {
+      border-color: #e11d48;
+      background: #2e2e32;
+    }
+
+    .pay-tag {
+      font-size: 12px;
+      color: #a1a1aa;
+      font-weight: 400;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="stream-container">
+    <!-- Top Live Indicator -->
+    <div class="top-bar">
+      <div class="live-badge">
+        <span class="dot"></span> LIVE
+      </div>
+      <div class="viewers">👁 1,428 watching</div>
+    </div>
+
+    <!-- Video Clip (Replace src with your own video file or link) -->
+    <video id="liveVideo" autoplay muted playsinline>
+      <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" type="video/mp4" />
+    </video>
+
+    <!-- 4-Second Lock Screen -->
+    <div class="lock-overlay" id="lockOverlay">
+      <h2>Continue Watching Live</h2>
+      <p>Your free preview has ended. Subscribe now to unlock the full live stream.</p>
+      <button class="subscribe-btn" id="openSubscribeBtn">Subscribe</button>
+    </div>
+
+    <!-- Payment Method Selector -->
+    <div class="payment-modal" id="paymentModal">
+      <div class="payment-sheet">
+        <div class="sheet-header">
+          <h3>Select Payment Method</h3>
+          <button class="close-btn" id="closeModalBtn">&times;</button>
+        </div>
+
+        <div class="payment-options">
+          <button class="pay-option" onclick="selectPayment('Card')">
+            <span>💳 Credit / Debit Card</span>
+            <span class="pay-tag">Visa, Mastercard</span>
+          </button>
+
+          <button class="pay-option" onclick="selectPayment('GCash')">
+            <span>📱 GCash</span>
+            <span class="pay-tag">Instant E-Wallet</span>
+          </button>
+
+          <button class="pay-option" onclick="selectPayment('Crypto')">
+            <span>🪙 Crypto</span>
+            <span class="pay-tag">USDT / BTC</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const video = document.getElementById("liveVideo");
+    const lockOverlay = document.getElementById("lockOverlay");
+    const paymentModal = document.getElementById("paymentModal");
+    const openSubscribeBtn = document.getElementById("openSubscribeBtn");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+
+    let hasLocked = false;
+
+    // Trigger lock after 4 seconds of playback
+    video.addEventListener("timeupdate", () => {
+      if (video.currentTime >= 4 && !hasLocked) {
+        hasLocked = true;
+        video.pause();
+        video.classList.add("blurred");
+        lockOverlay.classList.add("active");
+      }
+    });
+
+    // Open payment choices when Subscribe is clicked
+    openSubscribeBtn.addEventListener("click", () => {
+      paymentModal.classList.add("active");
+    });
+
+    // Close payment modal
+    closeModalBtn.addEventListener("click", () => {
+      paymentModal.classList.remove("active");
+    });
+
+    // Placeholder for next step
+    function selectPayment(method) {
+      alert("You selected: " + method + "\n(Tell me how you want " + method + " to work next!)");
+    }
+  </script>
+
+</body>
+</html>
