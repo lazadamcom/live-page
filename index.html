@@ -21,7 +21,6 @@
       min-height: 100vh;
     }
 
-    /* Main App Frame */
     .app-container {
       position: relative;
       width: 100%;
@@ -34,7 +33,6 @@
       flex-direction: column;
     }
 
-    /* Tab Content Area */
     .tab-view {
       position: relative;
       flex: 1;
@@ -111,7 +109,6 @@
       color: #e4e4e7;
     }
 
-    /* Moved Higher Up From Bottom */
     .lock-overlay {
       position: absolute;
       inset: 0;
@@ -121,7 +118,7 @@
       justify-content: center;
       align-items: center;
       text-align: center;
-      padding: 24px 24px 70px;
+      padding: 24px 24px 72px;
       background: radial-gradient(circle at center, rgba(0,0,0,0.65) 0%, rgba(0,0,0,0.88) 100%);
     }
 
@@ -155,11 +152,6 @@
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 8px 24px rgba(225, 29, 72, 0.4);
-      transition: transform 0.15s ease, background 0.2s;
-    }
-
-    .subscribe-btn:active {
-      transform: scale(0.98);
     }
 
     /* ================= VIDEOS TAB ================= */
@@ -235,7 +227,6 @@
       font-weight: 600;
     }
 
-    /* Fullscreen Short Video Modal */
     .short-player-modal {
       position: absolute;
       inset: 0;
@@ -284,7 +275,6 @@
       background: #09090b;
     }
 
-    /* Account Setup Screen inside Chat */
     .chat-setup {
       flex: 1;
       display: flex;
@@ -308,7 +298,6 @@
       cursor: pointer;
       overflow: hidden;
       margin-bottom: 10px;
-      position: relative;
     }
 
     .avatar-upload-label img {
@@ -336,10 +325,6 @@
       outline: none;
     }
 
-    .username-input:focus {
-      border-color: #e11d48;
-    }
-
     .join-chat-btn {
       width: 100%;
       max-width: 290px;
@@ -353,7 +338,6 @@
       cursor: pointer;
     }
 
-    /* Active Chat Room */
     .chat-room {
       flex: 1;
       display: none;
@@ -474,7 +458,7 @@
       cursor: pointer;
     }
 
-    /* ================= BOTTOM NAVIGATION ================= */
+    /* ================= BOTTOM NAV ================= */
     .bottom-nav {
       height: 62px;
       background: #121215;
@@ -514,12 +498,12 @@
       font-size: 18px;
     }
 
-    /* ================= PAYMENT MODAL ================= */
+    /* ================= SUBSCRIPTION & PAYMENT MODAL ================= */
     .payment-modal {
       position: absolute;
       inset: 0;
       z-index: 50;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(0, 0, 0, 0.82);
       display: none;
       align-items: flex-end;
     }
@@ -530,10 +514,12 @@
 
     .payment-sheet {
       width: 100%;
+      max-height: 90%;
+      overflow-y: auto;
       background: #18181b;
       border-top-left-radius: 20px;
       border-top-right-radius: 20px;
-      padding: 24px 20px 36px;
+      padding: 22px 20px 34px;
       animation: slideUp 0.25s ease-out;
     }
 
@@ -546,12 +532,12 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .sheet-header h3 {
       font-size: 18px;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .close-btn {
@@ -562,10 +548,44 @@
       cursor: pointer;
     }
 
+    .plan-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .plan-card {
+      background: #27272a;
+      border: 1.5px solid #3f3f46;
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      color: #fff;
+    }
+
+    .plan-card.selected {
+      border-color: #e11d48;
+      background: rgba(225, 29, 72, 0.14);
+    }
+
+    .plan-duration {
+      font-size: 12px;
+      color: #d4d4d8;
+      margin-bottom: 4px;
+    }
+
+    .plan-price {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+    }
+
     .payment-options {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .pay-option {
@@ -573,7 +593,7 @@
       align-items: center;
       justify-content: space-between;
       width: 100%;
-      padding: 16px;
+      padding: 15px 16px;
       background: #27272a;
       border: 1px solid #3f3f46;
       border-radius: 12px;
@@ -592,6 +612,142 @@
       color: #a1a1aa;
       font-weight: 400;
     }
+
+    .sub-step {
+      display: none;
+    }
+
+    .sub-step.active {
+      display: block;
+    }
+
+    .back-link {
+      background: none;
+      border: none;
+      color: #a1a1aa;
+      font-size: 13px;
+      margin-bottom: 14px;
+      cursor: pointer;
+      display: inline-block;
+    }
+
+    /* GCash Waiting Screen */
+    .gcash-box {
+      text-align: center;
+      padding: 12px 4px;
+    }
+
+    .gcash-logo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #007dfe;
+      color: #fff;
+      font-weight: 800;
+      font-size: 18px;
+      padding: 10px 18px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+    }
+
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 4px solid #27272a;
+      border-top-color: #007dfe;
+      border-radius: 50%;
+      margin: 18px auto 14px;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .gcash-wait-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      margin-bottom: 6px;
+    }
+
+    .gcash-link-btn {
+      display: inline-block;
+      margin-top: 14px;
+      width: 100%;
+      padding: 15px;
+      background: #007dfe;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    /* Crypto Screen */
+    .crypto-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .crypto-tab {
+      padding: 9px 6px;
+      background: #27272a;
+      border: 1px solid #3f3f46;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .crypto-tab.active {
+      border-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.16);
+    }
+
+    .crypto-card {
+      background: #121215;
+      border: 1px solid #27272a;
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .qr-img {
+      width: 168px;
+      height: 168px;
+      border-radius: 12px;
+      background: #fff;
+      padding: 8px;
+      margin: 10px auto;
+      display: block;
+    }
+
+    .addr-box {
+      background: #18181b;
+      border: 1px solid #3f3f46;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+      word-break: break-all;
+      color: #f4f4f5;
+      margin: 10px 0;
+    }
+
+    .copy-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #e11d48;
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -609,7 +765,6 @@
 
       <video class="main-video" id="liveVideo" src="./clip.mp4" autoplay muted playsinline preload="auto"></video>
 
-      <!-- Higher Lock Screen -->
       <div class="lock-overlay" id="lockOverlay">
         <h2>Continue Watching Live</h2>
         <p>Your free preview has ended. Subscribe now to unlock the full live stream.</p>
@@ -624,7 +779,6 @@
       <div class="video-grid" id="videoGrid"></div>
     </div>
 
-    <!-- Fullscreen Video Player for Short Clips -->
     <div class="short-player-modal" id="shortPlayerModal">
       <div class="short-player-top">
         <span id="shortPlayerTitle" style="font-weight: 700; font-size: 14px;">Video #1</span>
@@ -635,7 +789,6 @@
 
     <!-- 3. CHAT TAB -->
     <div class="tab-view" id="chatView">
-      <!-- Account Creation (Username + Profile Image) -->
       <div class="chat-setup" id="chatSetup">
         <h2 style="font-size: 20px; margin-bottom: 6px;">Join Live Chat</h2>
         <p style="font-size: 13px; color: #a1a1aa; margin-bottom: 20px;">Choose a username and profile photo to start chatting</p>
@@ -651,7 +804,6 @@
         <button class="join-chat-btn" id="saveProfileBtn">Start Chatting</button>
       </div>
 
-      <!-- Active Chat Room -->
       <div class="chat-room" id="chatRoom">
         <div class="chat-header">
           <span style="font-weight: 700; font-size: 16px;">Live Chat</span>
@@ -671,7 +823,7 @@
       </div>
     </div>
 
-    <!-- BOTTOM NAVIGATION BAR -->
+    <!-- BOTTOM NAV -->
     <div class="bottom-nav">
       <button class="nav-btn active" onclick="switchTab('live')">
         <span class="nav-icon">🔴</span>
@@ -687,37 +839,105 @@
       </button>
     </div>
 
-    <!-- PAYMENT MODAL -->
+    <!-- SUBSCRIPTION & PAYMENT MODAL -->
     <div class="payment-modal" id="paymentModal">
       <div class="payment-sheet">
         <div class="sheet-header">
-          <h3>Select Payment Method</h3>
+          <h3 id="modalTitle">Choose Subscription</h3>
           <button class="close-btn" id="closeModalBtn">&times;</button>
         </div>
 
-        <div class="payment-options">
-          <button class="pay-option" onclick="selectPayment('Card')">
-            <span>💳 Credit / Debit Card</span>
-            <span class="pay-tag">Visa, Mastercard</span>
-          </button>
+        <!-- Step 1: Plan + Payment Method -->
+        <div class="sub-step active" id="stepSelectPlan">
+          <div class="plan-grid">
+            <button type="button" class="plan-card selected" data-months="1 Month" data-price="$9" onclick="selectPlan(this)">
+              <div class="plan-duration">1 Month</div>
+              <div class="plan-price">$9</div>
+            </button>
+            <button type="button" class="plan-card" data-months="3 Months" data-price="$24" onclick="selectPlan(this)">
+              <div class="plan-duration">3 Months</div>
+              <div class="plan-price">$24</div>
+            </button>
+            <button type="button" class="plan-card" data-months="12 Months" data-price="$49" onclick="selectPlan(this)">
+              <div class="plan-duration">12 Months</div>
+              <div class="plan-price">$49</div>
+            </button>
+          </div>
 
-          <button class="pay-option" onclick="selectPayment('GCash')">
-            <span>📱 GCash</span>
-            <span class="pay-tag">Instant E-Wallet</span>
-          </button>
+          <div class="payment-options">
+            <button type="button" class="pay-option" onclick="openGCashFlow()">
+              <span>📱 GCash</span>
+              <span class="pay-tag">Instant Link</span>
+            </button>
 
-          <button class="pay-option" onclick="selectPayment('Crypto')">
-            <span>🪙 Crypto</span>
-            <span class="pay-tag">USDT / BTC</span>
-          </button>
+            <button type="button" class="pay-option" onclick="openCryptoFlow()">
+              <span>🪙 Crypto</span>
+              <span class="pay-tag">BTC · TRC20 · BEP20</span>
+            </button>
+
+            <button type="button" class="pay-option" onclick="openCardSoon()">
+              <span>💳 Card</span>
+              <span class="pay-tag">Coming Soon</span>
+            </button>
+          </div>
         </div>
+
+        <!-- Step 2: GCash Spinner & Admin Link -->
+        <div class="sub-step" id="stepGCash">
+          <button type="button" class="back-link" onclick="showStep('stepSelectPlan')">← Change plan or method</button>
+          <div class="gcash-box">
+            <div class="gcash-logo-badge">
+              <span>G</span>
+              <span>GCash</span>
+            </div>
+            <div style="font-size: 16px; font-weight: 700;" id="gcashPlanSummary">1 Month — $9</div>
+
+            <div id="gcashWaitingState">
+              <div class="spinner"></div>
+              <div class="gcash-wait-title">Connecting to GCash. PLEASE WAIT...</div>
+              <div style="font-size: 12px; color: #a1a1aa; margin-top: 4px;">
+                Waiting for payment link to be sent...
+              </div>
+            </div>
+
+            <div id="gcashReadyState" style="display: none; margin-top: 14px;">
+              <div style="font-size: 14px; color: #4ade80; font-weight: 700;">Payment link ready!</div>
+              <a id="gcashPaymentLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="gcash-link-btn">
+                Open GCash Payment Link
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Crypto Details -->
+        <div class="sub-step" id="stepCrypto">
+          <button type="button" class="back-link" onclick="showStep('stepSelectPlan')">← Change plan or method</button>
+          <div style="font-size: 14px; font-weight: 700; margin-bottom: 10px;" id="cryptoPlanSummary">
+            Pay $9 for 1 Month
+          </div>
+
+          <div class="crypto-tabs">
+            <button type="button" class="crypto-tab active" onclick="switchCrypto('btc', this)">BTC</button>
+            <button type="button" class="crypto-tab" onclick="switchCrypto('trx', this)">Tron (TRC20)</button>
+            <button type="button" class="crypto-tab" onclick="switchCrypto('bsc', this)">BSC (BEP20)</button>
+          </div>
+
+          <div class="crypto-card">
+            <div style="font-size: 13px; font-weight: 700;" id="cryptoNetLabel">Network: BTC Bitcoin</div>
+            <img id="cryptoQrImg" class="qr-img" alt="Crypto Deposit QR Code" />
+            <div style="font-size: 11px; color: #a1a1aa;">Deposit Address</div>
+            <div class="addr-box" id="cryptoAddrText"></div>
+            <button type="button" class="copy-btn" id="copyAddrBtn" onclick="copyCryptoAddr()">Copy Address</button>
+          </div>
+        </div>
+
       </div>
     </div>
 
   </div>
 
   <script>
-    /* ================= 1. LIVE STREAM LOGIC ================= */
+    /* ================= 1. LIVE STREAM ================= */
     const video = document.getElementById("liveVideo");
     const lockOverlay = document.getElementById("lockOverlay");
     const paymentModal = document.getElementById("paymentModal");
@@ -746,19 +966,130 @@
       }, { once: true });
     });
 
+    /* ================= 2. PLANS, GCASH & CRYPTO ================= */
+    let selectedPlan = { months: "1 Month", price: "$9" };
+    let gcashPollTimer = null;
+
+    const CRYPTO_WALLETS = {
+      btc: {
+        label: "Network: BTC Bitcoin",
+        address: "16GZmP9ybu1m1wYvzG5D4Q6aCrxn3ebYgU"
+      },
+      trx: {
+        label: "Network: TRX Tron (TRC20)",
+        address: "TJKxnXkwhH8fC9qY9g8YXvCoHSqyZ1oR12"
+      },
+      bsc: {
+        label: "Network: BSC BNB Smart Chain (BEP20)",
+        address: "0x4f8179631d4af8e05ae09b1182813ee65d421918"
+      }
+    };
+    let currentCryptoKey = "btc";
+
+    function showStep(stepId) {
+      document.querySelectorAll(".sub-step").forEach(s => s.classList.remove("active"));
+      document.getElementById(stepId).classList.add("active");
+      if (stepId !== "stepGCash" && gcashPollTimer) {
+        clearInterval(gcashPollTimer);
+        gcashPollTimer = null;
+      }
+    }
+
     openSubscribeBtn.addEventListener("click", () => {
+      showStep("stepSelectPlan");
       paymentModal.classList.add("active");
     });
 
     closeModalBtn.addEventListener("click", () => {
       paymentModal.classList.remove("active");
+      if (gcashPollTimer) {
+        clearInterval(gcashPollTimer);
+        gcashPollTimer = null;
+      }
     });
 
-    function selectPayment(method) {
-      alert("You selected: " + method + "\n(Tell me how you want " + method + " to work next!)");
+    function selectPlan(el) {
+      document.querySelectorAll(".plan-card").forEach(c => c.classList.remove("selected"));
+      el.classList.add("selected");
+      selectedPlan = {
+        months: el.dataset.months,
+        price: el.dataset.price
+      };
     }
 
-    /* ================= 2. TAB SWITCHING ================= */
+    async function openGCashFlow() {
+      showStep("stepGCash");
+      document.getElementById("gcashPlanSummary").textContent =
+        `${selectedPlan.months} — ${selectedPlan.price}`;
+      document.getElementById("gcashWaitingState").style.display = "block";
+      document.getElementById("gcashReadyState").style.display = "none";
+
+      if (gcashPollTimer) clearInterval(gcashPollTimer);
+
+      try {
+        const res = await fetch("/api/gcash/request", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            planLabel: selectedPlan.months,
+            amount: selectedPlan.price
+          })
+        });
+        const data = await res.json();
+        if (!data.id) return;
+
+        gcashPollTimer = setInterval(async () => {
+          const stRes = await fetch("/api/gcash/status/" + encodeURIComponent(data.id));
+          const st = await stRes.json();
+          if (st.status === "approved" && st.paymentLink) {
+            clearInterval(gcashPollTimer);
+            gcashPollTimer = null;
+            document.getElementById("gcashWaitingState").style.display = "none";
+            document.getElementById("gcashReadyState").style.display = "block";
+            const linkBtn = document.getElementById("gcashPaymentLinkBtn");
+            linkBtn.href = st.paymentLink;
+            window.open(st.paymentLink, "_blank", "noopener,noreferrer");
+          }
+        }, 2000);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function renderCryptoWallet() {
+      const w = CRYPTO_WALLETS[currentCryptoKey];
+      document.getElementById("cryptoPlanSummary").textContent =
+        `Pay ${selectedPlan.price} for ${selectedPlan.months}`;
+      document.getElementById("cryptoNetLabel").textContent = w.label;
+      document.getElementById("cryptoAddrText").textContent = w.address;
+      document.getElementById("cryptoQrImg").src =
+        "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" + encodeURIComponent(w.address);
+      document.getElementById("copyAddrBtn").textContent = "Copy Address";
+    }
+
+    function openCryptoFlow() {
+      showStep("stepCrypto");
+      renderCryptoWallet();
+    }
+
+    function switchCrypto(key, btnEl) {
+      currentCryptoKey = key;
+      document.querySelectorAll(".crypto-tab").forEach(t => t.classList.remove("active"));
+      btnEl.classList.add("active");
+      renderCryptoWallet();
+    }
+
+    function copyCryptoAddr() {
+      const addr = CRYPTO_WALLETS[currentCryptoKey].address;
+      navigator.clipboard?.writeText(addr);
+      document.getElementById("copyAddrBtn").textContent = "Copied!";
+    }
+
+    function openCardSoon() {
+      alert("Card option will be added soon.");
+    }
+
+    /* ================= 3. TABS & 20 VIDEOS ================= */
     function switchTab(tab) {
       document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
@@ -775,14 +1106,12 @@
       }
     }
 
-    /* ================= 3. 20 VIDEOS GRID & PLAYER ================= */
     const videoGrid = document.getElementById("videoGrid");
     const shortPlayerModal = document.getElementById("shortPlayerModal");
     const shortPlayerVideo = document.getElementById("shortPlayerVideo");
     const shortPlayerTitle = document.getElementById("shortPlayerTitle");
     const closeShortBtn = document.getElementById("closeShortBtn");
 
-    // Builds 20 short video items: clip1.mp4 to clip20.mp4 (falls back to clip.mp4 if not uploaded yet)
     for (let i = 1; i <= 20; i++) {
       const fileName = `./clip${i}.mp4`;
       const card = document.createElement("div");
@@ -836,7 +1165,7 @@
       shortPlayerModal.classList.remove("active");
     });
 
-    /* ================= 4. CHAT & PROFILE SYSTEM ================= */
+    /* ================= 4. CHAT & PROFILE ================= */
     const defaultAvatar = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%2327272a'/><circle cx='50' cy='38' r='18' fill='%23a1a1aa'/><path d='M20 88c0-17 13-30 30-30s30 13 30 30' fill='%23a1a1aa'/></svg>";
 
     let userProfile = JSON.parse(localStorage.getItem("liveChatProfile") || "null");
@@ -856,21 +1185,12 @@
     const chatForm = document.getElementById("chatForm");
     const chatInput = document.getElementById("chatInput");
 
-    const sampleMessages = [
-      { user: "Alex_PH", avatar: defaultAvatar, text: "Waiting for the full stream! 🔥" },
-      { user: "Mika99", avatar: defaultAvatar, text: "Hey everyone 👋" }
-    ];
-
     function renderChatRoom() {
       if (!userProfile) return;
       chatSetup.style.display = "none";
       chatRoom.classList.add("active");
       headerAvatar.src = userProfile.avatar || defaultAvatar;
       headerUsername.textContent = userProfile.username;
-
-      if (chatMessages.children.length === 0) {
-        sampleMessages.forEach(m => appendMessage(m.user, m.avatar, m.text));
-      }
     }
 
     function appendMessage(user, avatar, text) {
@@ -889,7 +1209,6 @@
       chatMessages.scrollTop = chatMessages.scrollHeight;
     }
 
-    // Handle Profile Picture Upload & Resize
     avatarInput.addEventListener("change", (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -918,10 +1237,7 @@
         alert("Please enter a username first.");
         return;
       }
-      userProfile = {
-        username: name,
-        avatar: tempAvatarData || defaultAvatar
-      };
+      userProfile = { username: name, avatar: tempAvatarData || defaultAvatar };
       localStorage.setItem("liveChatProfile", JSON.stringify(userProfile));
       renderChatRoom();
     });
@@ -945,7 +1261,6 @@
       chatInput.value = "";
     });
 
-    // Load saved profile if returning user
     if (userProfile) {
       renderChatRoom();
     }
