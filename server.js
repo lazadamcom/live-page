@@ -6,22 +6,34 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const ADMIN_EMAIL = "Idaempowered@gmail.com";
 
-app.use(express.json());
+app.use(express.json({ limit: "2mb" }));
 app.use(express.static(__dirname));
 
+const usersByPhone = new Map(); // phone -> user object
+const userStatuses = new Map(); // userKey -> { status: "active" | "suspended" | "permanent", reason, reviewRequestedAt, reviewWindowEndsAt }
 const gcashRequests = new Map();
-const bannedUsers = new Set();
-// Map of lowercase username -> array of private messages between that user and Admin
 const userConversations = new Map();
 const sseClients = new Set();
 
-function normalizeUser(name) {
-  return String(name || "").trim().slice(0, 20);
+function makeUserKey(firstName, lastName, phone) {
+  const cleanPhone = String(phone || "").replace(/\D/g, "");
+  const full = `${firstName || ""} ${lastName || ""}`.trim().toLowerCase();
+  return cleanPhone || full;
 }
 
-function getConversation(username) {
-  const key = normalizeUser(username).toLowerCase();
-  if (!key) return [];
+function getOrCreateModStatus(key) {
+  if (!userStatuses.has(key)) {
+    userStatuses.set(key, {
+      status: "active",
+      reason: "Policy violation detected by administrator.",
+      reviewRequestedAt: null,
+      reviewWindowEndsAt: null
+    });
+  }
+  return userStatuses.get(key);
+}
+
+function getConversation(key) {
   if (!userConversations.has(key)) {
     userConversations.set(key, []);
   }
@@ -61,21 +73,124 @@ async function sendAdminEmail(subject, textBody) {
       })
     });
     if (!response.ok) {
-      const errText = await response.text();
-      console.error("Resend API error:", errText);
+      console.error("Resend API error:", await response.text());
     }
   } catch (err) {
     console.error("Resend fetch error:", err.message);
   }
 }
 
-// GCash request -> emails admin + returns request ID
+// Create account (First Name, Last Name, Age 18+, Phone, PIN)
+app.post("/api/auth/register", async (req, res) => {
+  const { firstName, lastName, age, phone, pin, avatar } = req.body || {};
+  const cleanFirst = String(firstName || "").trim();
+  const cleanLast = String(lastName || "").trim();
+  const numericAge = Number(age);
+  const cleanPhone = String(phone || "").trim();
+  const cleanPin = String(pin || "").trim();
+
+  if (!cleanFirst || !cleanLast || !cleanPhone || !cleanPin) {
+    return res.status(400).json({ error: "First name, last name, phone, and PIN are required." });
+  }
+  if (!Number.isFinite(numericAge) || numericAge < 18) {
+    return res.status(400).json({ error: "You must be 18 years or older to create an account." });
+  }
+  if (cleanPin.length < 4) {
+    return res.status(400).json({ error: "PIN must be at least 4 digits/characters." });
+  }
+
+  const userKey = makeUserKey(cleanFirst, cleanLast, cleanPhone);
+  const user = {
+    userKey,
+    firstName: cleanFirst,
+    lastName: cleanLast,
+    fullName: `${cleanFirst} ${cleanLast}`,
+    age: numericAge,
+    phone: cleanPhone,
+    pin: cleanPin,
+    avatar: avatar || ""
+  };
+
+  usersByPhone.set(cleanPhone, user);
+  const mod = getOrCreateModStatus(userKey);
+
+  await sendAdminEmail(
+    `New Member Registered: ${user.fullName}`,
+    `New account created\n\nName: ${user.fullName}\nAge: ${user.age}\nPhone: ${user.phone}`
+  );
+
+  res.json({
+    ok: true,
+    user: {
+      userKey: user.userKey,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      fullName: user.fullName,
+      age: user.age,
+      phone: user.phone,
+      avatar: user.avatar
+    },
+    mod
+  });
+});
+
+// Login with Phone + PIN
+app.post("/api/auth/login", (req, res) => {
+  const cleanPhone = String((req.body && req.body.phone) || "").trim();
+  const cleanPin = String((req.body && req.body.pin) || "").trim();
+
+  const user = usersByPhone.get(cleanPhone);
+  if (!user || user.pin !== cleanPin) {
+    return res.status(401).json({ error: "Invalid phone number or PIN." });
+  }
+
+  const mod = getOrCreateModStatus(user.userKey);
+  res.json({
+    ok: true,
+    user: {
+      userKey: user.userKey,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      fullName: user.fullName,
+      age: user.age,
+      phone: user.phone,
+      avatar: user.avatar
+    },
+    mod
+  });
+});
+
+// User requests 24-hour review when suspended
+app.post("/api/account/request-review", async (req, res) => {
+  const userKey = String((req.body && req.body.userKey) || "").trim();
+  const userLabel = String((req.body && req.body.userLabel) || userKey).trim();
+  if (!userKey) return res.status(400).json({ error: "Missing userKey" });
+
+  const mod = getOrCreateModStatus(userKey);
+  if (mod.status === "permanent") {
+    return res.status(403).json({ error: "This account is permanently banned and not eligible for review.", mod });
+  }
+
+  const now = Date.now();
+  mod.reviewRequestedAt = now;
+  mod.reviewWindowEndsAt = now + 24 * 60 * 60 * 1000;
+
+  await sendAdminEmail(
+    `24h Ban Review Requested: ${userLabel}`,
+    `A suspended user requested a review within the 24-hour window.\n\nUser: ${userLabel}\nKey: ${userKey}\nReview from /admin.`
+  );
+
+  sendToUserAndAdmins(userKey, "status_update", { userKey, mod });
+  res.json({ ok: true, mod });
+});
+
+// GCash request
 app.post("/api/gcash/request", async (req, res) => {
   const { planLabel, amount, username } = req.body || {};
   const id = crypto.randomBytes(4).toString("hex");
   const record = {
     id,
-    username: normalizeUser(username) || "Guest",
+    username: String(username || "Guest").trim(),
     planLabel: planLabel || "1 Month",
     amount: amount || "$9",
     status: "waiting",
@@ -90,12 +205,7 @@ app.post("/api/gcash/request", async (req, res) => {
 
   await sendAdminEmail(
     `GCash Request: ${record.planLabel} (${record.amount})`,
-    `New GCash subscription request\n\n` +
-      `User: ${record.username}\n` +
-      `Plan: ${record.planLabel}\n` +
-      `Amount: ${record.amount}\n` +
-      `Request ID: ${record.id}\n\n` +
-      `Paste payment link & activate:\n${adminUrl}`
+    `New GCash subscription request\n\nUser: ${record.username}\nPlan: ${record.planLabel}\nAmount: ${record.amount}\nRequest ID: ${record.id}\n\nAdmin link:\n${adminUrl}`
   );
 
   res.json({ id, adminUrl });
@@ -133,11 +243,11 @@ app.get("/api/gcash/list", (req, res) => {
   res.json({ requests: list });
 });
 
-// Card & Crypto payment notifications -> emails admin
+// Card & Crypto email alerts
 app.post("/api/payment/notify", async (req, res) => {
   const { method, planLabel, amount, network, address, username, cardLast4 } = req.body || {};
   const safeMethod = String(method || "Payment").toUpperCase();
-  const safeUser = normalizeUser(username) || "Guest";
+  const safeUser = String(username || "Guest").trim();
   const safePlan = planLabel || "1 Month";
   const safeAmount = amount || "$9";
 
@@ -154,11 +264,10 @@ app.post("/api/payment/notify", async (req, res) => {
   res.json({ ok: true });
 });
 
-// Real-time private chat stream (each user only gets their own thread with Admin)
+// Real-time private chat + account status stream
 app.get("/api/chat/stream", (req, res) => {
   const isAdmin = req.query.admin === "1";
-  const rawUser = normalizeUser(req.query.username);
-  const userKey = rawUser.toLowerCase();
+  const userKey = String(req.query.userKey || "").trim();
 
   res.set({
     "Content-Type": "text/event-stream",
@@ -172,16 +281,20 @@ app.get("/api/chat/stream", (req, res) => {
     for (const [k, msgs] of userConversations.entries()) {
       conversationsObj[k] = msgs;
     }
+    const statusesObj = {};
+    for (const [k, st] of userStatuses.entries()) {
+      statusesObj[k] = st;
+    }
     res.write(
       `event: admin_init\ndata: ${JSON.stringify({
         conversations: conversationsObj,
-        bannedList: Array.from(bannedUsers)
+        statuses: statusesObj
       })}\n\n`
     );
   } else {
-    const messages = userKey ? getConversation(rawUser).slice(-50) : [];
-    const banned = userKey ? bannedUsers.has(userKey) : false;
-    res.write(`event: init\ndata: ${JSON.stringify({ messages, banned })}\n\n`);
+    const messages = userKey ? getConversation(userKey).slice(-50) : [];
+    const mod = userKey ? getOrCreateModStatus(userKey) : { status: "active" };
+    res.write(`event: init\ndata: ${JSON.stringify({ messages, mod })}\n\n`);
   }
 
   const client = { res, userKey, isAdmin };
@@ -197,33 +310,26 @@ app.get("/api/chat/stream", (req, res) => {
   });
 });
 
-// User sends private message to Admin, OR Admin replies to a specific user
+// Send private message between user and owner/admin
 app.post("/api/chat/send", (req, res) => {
   const text = String((req.body && req.body.text) || "").trim();
   const isAdmin = Boolean(req.body && req.body.isAdmin);
-
-  if (!text) {
-    return res.status(400).json({ error: "Message is required." });
-  }
+  if (!text) return res.status(400).json({ error: "Message is required." });
 
   if (isAdmin) {
-    const targetUser = normalizeUser(req.body && req.body.targetUser);
-    const targetKey = targetUser.toLowerCase();
-    if (!targetKey) {
-      return res.status(400).json({ error: "Select a user to reply to." });
-    }
+    const targetKey = String((req.body && req.body.targetUser) || "").trim();
+    if (!targetKey) return res.status(400).json({ error: "Select a user first." });
 
     const msg = {
       id: crypto.randomBytes(4).toString("hex"),
-      username: "Admin",
-      targetUser,
+      username: "Account Owner",
       avatar: "",
       text: text.slice(0, 500),
       isAdmin: true,
       time: Date.now()
     };
 
-    const convo = getConversation(targetUser);
+    const convo = getConversation(targetKey);
     convo.push(msg);
     if (convo.length > 100) convo.shift();
 
@@ -231,29 +337,27 @@ app.post("/api/chat/send", (req, res) => {
     return res.json({ ok: true, message: msg });
   }
 
-  const username = normalizeUser(req.body && req.body.username);
-  const userKey = username.toLowerCase();
+  const userKey = String((req.body && req.body.userKey) || "").trim();
+  const username = String((req.body && req.body.username) || "Member").trim().slice(0, 30);
   const avatar = String((req.body && req.body.avatar) || "");
 
-  if (!username) {
-    return res.status(400).json({ error: "Username is required." });
-  }
+  if (!userKey) return res.status(401).json({ error: "Please log in first." });
 
-  if (bannedUsers.has(userKey)) {
-    return res.status(403).json({ error: "Your account has been banned from chat.", banned: true });
+  const mod = getOrCreateModStatus(userKey);
+  if (mod.status !== "active") {
+    return res.status(403).json({ error: "Account restricted.", mod });
   }
 
   const msg = {
     id: crypto.randomBytes(4).toString("hex"),
     username,
-    targetUser: username,
     avatar: avatar.slice(0, 250000),
     text: text.slice(0, 500),
     isAdmin: false,
     time: Date.now()
   };
 
-  const convo = getConversation(username);
+  const convo = getConversation(userKey);
   convo.push(msg);
   if (convo.length > 100) convo.shift();
 
@@ -261,38 +365,61 @@ app.post("/api/chat/send", (req, res) => {
   res.json({ ok: true, message: msg });
 });
 
-// Admin ban / unban endpoints
-app.post("/api/admin/ban", (req, res) => {
-  const target = normalizeUser(req.body && req.body.username).toLowerCase();
-  if (!target) return res.status(400).json({ error: "Username required" });
+// Admin actions: suspend (with 24h review), permanent ban, or unban
+app.post("/api/admin/moderate", (req, res) => {
+  const targetKey = String((req.body && req.body.userKey) || "").trim();
+  const action = String((req.body && req.body.action) || "").trim(); // "suspend" | "permanent" | "unban"
+  const reason = String((req.body && req.body.reason) || "").trim();
 
-  bannedUsers.add(target);
-  sendToUserAndAdmins(target, "banned", { banned: true, username: target });
-  res.json({ ok: true, bannedList: Array.from(bannedUsers) });
-});
+  if (!targetKey || !["suspend", "permanent", "unban"].includes(action)) {
+    return res.status(400).json({ error: "Invalid moderation request." });
+  }
 
-app.post("/api/admin/unban", (req, res) => {
-  const target = normalizeUser(req.body && req.body.username).toLowerCase();
-  if (!target) return res.status(400).json({ error: "Username required" });
+  const mod = getOrCreateModStatus(targetKey);
+  if (action === "unban") {
+    mod.status = "active";
+    mod.reviewRequestedAt = null;
+    mod.reviewWindowEndsAt = null;
+  } else if (action === "suspend") {
+    mod.status = "suspended";
+    if (reason) mod.reason = reason;
+    if (!mod.reviewWindowEndsAt) {
+      mod.reviewWindowEndsAt = Date.now() + 24 * 60 * 60 * 1000;
+    }
+  } else if (action === "permanent") {
+    mod.status = "permanent";
+    if (reason) mod.reason = reason;
+  }
 
-  bannedUsers.delete(target);
-  sendToUserAndAdmins(target, "banned", { banned: false, username: target });
-  res.json({ ok: true, bannedList: Array.from(bannedUsers) });
+  sendToUserAndAdmins(targetKey, "status_update", { userKey: targetKey, mod });
+  res.json({ ok: true, mod });
 });
 
 app.get("/api/admin/state", (req, res) => {
-  const knownUsers = Array.from(
-    new Set(
-      Array.from(userConversations.keys()).concat(Array.from(bannedUsers))
-    )
-  );
-  res.json({
-    bannedList: Array.from(bannedUsers),
-    knownUsers
-  });
+  const users = [];
+  for (const [phone, u] of usersByPhone.entries()) {
+    users.push({
+      userKey: u.userKey,
+      fullName: u.fullName,
+      phone: u.phone,
+      age: u.age,
+      mod: getOrCreateModStatus(u.userKey)
+    });
+  }
+  for (const [k, mod] of userStatuses.entries()) {
+    if (!users.some(item => item.userKey === k)) {
+      users.push({
+        userKey: k,
+        fullName: k,
+        phone: "",
+        age: "",
+        mod
+      });
+    }
+  }
+  res.json({ users });
 });
 
-// Admin Control Panel (/admin)
 app.get("/admin", (req, res) => {
   const prefillId = (req.query.id || "").replace(/[^a-zA-Z0-9]/g, "");
   res.send(`<!DOCTYPE html>
@@ -300,113 +427,89 @@ app.get("/admin", (req, res) => {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Live Page Admin</title>
+  <title>Owner & Admin Panel</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #0b0b0f; color: #fff; padding: 18px; max-width: 480px; margin: 0 auto; }
+    body { background: #0b0b0f; color: #fff; padding: 18px; max-width: 500px; margin: 0 auto; }
     h2 { margin-bottom: 4px; font-size: 20px; }
     .sub { color: #a1a1aa; font-size: 12px; margin-bottom: 16px; }
     .card { background: #18181b; border: 1px solid #27272a; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
     .card-title { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
-    label { display: block; font-size: 12px; color: #a1a1aa; margin-bottom: 5px; }
-    input { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #3f3f46; background: #09090b; color: #fff; font-size: 14px; margin-bottom: 10px; }
-    button { padding: 10px 13px; border: none; border-radius: 10px; color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; }
-    .btn-blue { width: 100%; background: #007dfe; }
+    input { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #3f3f46; background: #09090b; color: #fff; font-size: 13px; margin-bottom: 10px; }
+    button { padding: 8px 11px; border: none; border-radius: 8px; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-blue { background: #007dfe; }
+    .btn-amber { background: #d97706; }
     .btn-red { background: #e11d48; }
     .btn-green { background: #16a34a; }
-    .status-msg { margin-top: 8px; font-size: 12px; color: #4ade80; min-height: 16px; }
-    .req-item { background: #121215; border: 1px solid #27272a; border-radius: 10px; padding: 10px; margin-bottom: 8px; font-size: 12px; }
-    .pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 700; margin-left: 6px; }
-    .waiting { background: #422006; color: #facc15; }
-    .approved { background: #052e16; color: #4ade80; }
-    .tap-id { color: #60a5fa; text-decoration: underline; cursor: pointer; font-weight: 700; }
     .user-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .user-tab { background: #27272a; border: 1px solid #3f3f46; padding: 6px 10px; border-radius: 8px; font-size: 12px; }
-    .user-tab.active { background: #0284c7; border-color: #38bdf8; }
-    .chat-box { max-height: 220px; overflow-y: auto; background: #121215; border: 1px solid #27272a; border-radius: 10px; padding: 10px; margin-bottom: 10px; font-size: 13px; }
-    .chat-row { margin-bottom: 8px; line-height: 1.35; }
-    .user-chip { display: flex; justify-content: space-between; align-items: center; background: #121215; border: 1px solid #27272a; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; font-size: 13px; }
+    .user-tab { background: #27272a; border: 1px solid #3f3f46; }
+    .user-tab.active { background: #0284c7; }
+    .chat-box { max-height: 210px; overflow-y: auto; background: #121215; border: 1px solid #27272a; border-radius: 10px; padding: 10px; margin-bottom: 10px; font-size: 13px; }
+    .chat-row { margin-bottom: 8px; }
+    .acct-card { background: #121215; border: 1px solid #27272a; border-radius: 10px; padding: 10px; margin-bottom: 10px; font-size: 12px; }
+    .acct-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .req-item { background: #121215; border: 1px solid #27272a; border-radius: 10px; padding: 10px; margin-bottom: 8px; font-size: 12px; }
+    .tap-id { color: #60a5fa; text-decoration: underline; cursor: pointer; font-weight: 700; }
   </style>
 </head>
 <body>
-  <h2>Admin Control Panel</h2>
-  <div class="sub">Alerts sent to: ${ADMIN_EMAIL}</div>
+  <h2>Account Owner & Admin Panel</h2>
+  <div class="sub">Notifications: ${ADMIN_EMAIL}</div>
 
   <div class="card">
-    <div class="card-title">1. GCash Payment Link</div>
-    <label for="reqId">Request ID</label>
-    <input id="reqId" placeholder="Tap a request ID below" value="${prefillId}" />
-    <label for="payLink">GCash Payment Link</label>
-    <input id="payLink" type="url" placeholder="https://..." />
-    <button class="btn-blue" id="sendLinkBtn">Send Payment Link & Continue</button>
-    <div class="status-msg" id="linkStatus"></div>
-    <div id="reqList" style="margin-top:10px;"></div>
-  </div>
-
-  <div class="card">
-    <div class="card-title">2. Private User Chats (1-on-1 with Admin)</div>
+    <div class="card-title">1. Private Chat With Users</div>
     <div class="user-tabs" id="userTabs"></div>
-    <div class="chat-box" id="adminChatBox">Select a user who sent a message.</div>
+    <div class="chat-box" id="adminChatBox">No messages yet.</div>
     <form id="adminChatForm" style="display:flex; gap:8px;">
       <input id="adminChatInput" style="margin-bottom:0; flex:1;" placeholder="Reply privately to selected user..." autocomplete="off" />
-      <button type="submit" class="btn-blue" style="width:auto;">Reply</button>
+      <button type="submit" class="btn-blue">Send</button>
     </form>
   </div>
 
   <div class="card">
-    <div class="card-title">3. Ban / Unban Chat Accounts</div>
-    <div style="display:flex; gap:8px; margin-bottom:10px;">
-      <input id="banUsernameInput" style="margin-bottom:0; flex:1;" placeholder="Username to ban..." />
-      <button type="button" class="btn-red" id="banManualBtn">Ban</button>
-    </div>
-    <div id="userModList"></div>
+    <div class="card-title">2. Accounts, Suspensions & 24h Review Requests</div>
+    <div id="accountsList">Loading accounts...</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">3. GCash Payment Link Sender</div>
+    <input id="reqId" placeholder="Request ID" value="${prefillId}" />
+    <input id="payLink" type="url" placeholder="https://gcash-payment-link..." />
+    <button class="btn-blue" style="width:100%;" id="sendLinkBtn">Send Payment Link</button>
+    <div id="linkStatus" style="margin-top:8px; font-size:12px; color:#4ade80;"></div>
+    <div id="reqList" style="margin-top:10px;"></div>
   </div>
 
   <script>
-    const reqIdInput = document.getElementById("reqId");
-    const payLinkInput = document.getElementById("payLink");
-    const sendLinkBtn = document.getElementById("sendLinkBtn");
-    const linkStatus = document.getElementById("linkStatus");
-    const reqList = document.getElementById("reqList");
+    let conversations = {};
+    let selectedUserKey = "";
+
     const userTabs = document.getElementById("userTabs");
     const adminChatBox = document.getElementById("adminChatBox");
     const adminChatForm = document.getElementById("adminChatForm");
     const adminChatInput = document.getElementById("adminChatInput");
-    const banUsernameInput = document.getElementById("banUsernameInput");
-    const banManualBtn = document.getElementById("banManualBtn");
-    const userModList = document.getElementById("userModList");
-
-    let conversations = {};
-    let selectedUserKey = "";
-
-    window.pickId = function(id) {
-      reqIdInput.value = id;
-      payLinkInput.focus();
-    };
+    const accountsList = document.getElementById("accountsList");
 
     window.selectChatUser = function(key) {
       selectedUserKey = key;
       renderUserTabs();
-      renderSelectedConversation();
+      renderConversation();
     };
 
     function renderUserTabs() {
       const keys = Object.keys(conversations);
       if (!keys.length) {
-        userTabs.innerHTML = "<div style='color:#71717a; font-size:12px;'>No private user chats yet.</div>";
+        userTabs.innerHTML = "<span style='color:#71717a; font-size:12px;'>No active chats yet.</span>";
         return;
       }
-      if (!selectedUserKey || !conversations[selectedUserKey]) {
-        selectedUserKey = keys[0];
-      }
+      if (!selectedUserKey || !conversations[selectedUserKey]) selectedUserKey = keys[0];
       userTabs.innerHTML = keys.map(k => {
-        const displayName = (conversations[k][0] && conversations[k][0].username) || k;
-        const activeClass = k === selectedUserKey ? "user-tab active" : "user-tab";
-        return \`<button type="button" class="\${activeClass}" onclick="selectChatUser('\${k.replace(/'/g, '')}')">\${displayName}</button>\`;
+        const active = k === selectedUserKey ? "user-tab active" : "user-tab";
+        return \`<button type="button" class="\${active}" onclick="selectChatUser('\${k.replace(/'/g, '')}')">\${k}</button>\`;
       }).join("");
     }
 
-    function renderSelectedConversation() {
+    function renderConversation() {
       const msgs = conversations[selectedUserKey] || [];
       if (!msgs.length) {
         adminChatBox.innerHTML = "<div style='color:#71717a;'>No messages in this thread.</div>";
@@ -414,54 +517,12 @@ app.get("/admin", (req, res) => {
       }
       adminChatBox.innerHTML = msgs.map(m => \`
         <div class="chat-row">
-          <strong style="color:\${m.isAdmin ? '#38bdf8' : '#f43f5e'};">\${m.isAdmin ? 'Admin' : m.username}:</strong>
+          <strong style="color:\${m.isAdmin ? '#38bdf8' : '#f43f5e'};">\${m.isAdmin ? 'You (Owner)' : m.username}:</strong>
           <span>\${m.text}</span>
         </div>
       \`).join("");
       adminChatBox.scrollTop = adminChatBox.scrollHeight;
     }
-
-    async function loadGcash() {
-      const res = await fetch("/api/gcash/list");
-      const data = await res.json();
-      if (!data.requests.length) {
-        reqList.innerHTML = "<div style='color:#71717a; font-size:12px;'>No GCash requests yet.</div>";
-        return;
-      }
-      reqList.innerHTML = data.requests.map(r => \`
-        <div class="req-item">
-          <strong>\${r.planLabel} (\${r.amount})</strong> — \${r.username}
-          <span class="pill \${r.status}">\${r.status.toUpperCase()}</span>
-          <div style="margin-top:4px; color:#a1a1aa;">
-            ID: <span class="tap-id" onclick="pickId('\${r.id}')">\${r.id}</span>
-          </div>
-        </div>
-      \`).join("");
-    }
-
-    sendLinkBtn.addEventListener("click", async () => {
-      const id = reqIdInput.value.trim();
-      const paymentLink = payLinkInput.value.trim();
-      if (!id || !paymentLink) {
-        linkStatus.style.color = "#f87171";
-        linkStatus.textContent = "Enter Request ID and payment link.";
-        return;
-      }
-      const res = await fetch("/api/gcash/approve/" + encodeURIComponent(id), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ paymentLink })
-      });
-      const data = await res.json();
-      if (res.ok) {
-        linkStatus.style.color = "#4ade80";
-        linkStatus.textContent = "Payment link sent!";
-        loadGcash();
-      } else {
-        linkStatus.style.color = "#f87171";
-        linkStatus.textContent = data.error || "Error sending link.";
-      }
-    });
 
     adminChatForm.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -475,70 +536,98 @@ app.get("/admin", (req, res) => {
       adminChatInput.value = "";
     });
 
-    window.setBanStatus = async function(username, shouldBan) {
-      const clean = String(username || "").trim();
-      if (!clean) return;
-      await fetch(shouldBan ? "/api/admin/ban" : "/api/admin/unban", {
+    window.moderateUser = async function(userKey, action) {
+      await fetch("/api/admin/moderate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: clean })
+        body: JSON.stringify({ userKey, action })
       });
-      loadModeration();
+      loadAccounts();
     };
 
-    banManualBtn.addEventListener("click", () => {
-      const name = banUsernameInput.value.trim();
-      if (!name) return;
-      setBanStatus(name, true);
-      banUsernameInput.value = "";
-    });
-
-    async function loadModeration() {
+    async function loadAccounts() {
       const res = await fetch("/api/admin/state");
       const data = await res.json();
-      const bannedSet = new Set((data.bannedList || []).map(u => u.toLowerCase()));
-      const users = Array.from(new Set([...(data.knownUsers || []), ...Object.keys(conversations)]));
+      const users = data.users || [];
       if (!users.length) {
-        userModList.innerHTML = "<div style='color:#71717a; font-size:12px;'>No chat users yet.</div>";
+        accountsList.innerHTML = "<div style='color:#71717a;'>No user accounts registered yet.</div>";
         return;
       }
-      userModList.innerHTML = users.map(u => {
-        const isBanned = bannedSet.has(u.toLowerCase());
+      accountsList.innerHTML = users.map(u => {
+        const st = (u.mod && u.mod.status) || "active";
+        const reviewNote = u.mod && u.mod.reviewRequestedAt
+          ? "<div style='color:#facc15; margin-top:4px;'>Review requested within 24h window</div>"
+          : "";
         return \`
-          <div class="user-chip">
-            <span><strong>\${u}</strong> \${isBanned ? '<span style="color:#f87171; font-size:11px;">(BANNED)</span>' : ''}</span>
-            <button type="button" class="\${isBanned ? 'btn-green' : 'btn-red'}" onclick="setBanStatus('\${u.replace(/'/g, '')}', \${!isBanned})">
-              \${isBanned ? 'Unban' : 'Ban'}
-            </button>
+          <div class="acct-card">
+            <div><strong>\${u.fullName}</strong> \${u.phone ? "(" + u.phone + ")" : ""}</div>
+            <div style="color:#a1a1aa; margin-top:2px;">Status: <strong>\${st.toUpperCase()}</strong></div>
+            \${reviewNote}
+            <div class="acct-actions">
+              <button class="btn-amber" onclick="moderateUser('\${u.userKey.replace(/'/g, '')}', 'suspend')">Suspend (24h Review)</button>
+              <button class="btn-red" onclick="moderateUser('\${u.userKey.replace(/'/g, '')}', 'permanent')">Permanent Ban</button>
+              <button class="btn-green" onclick="moderateUser('\${u.userKey.replace(/'/g, '')}', 'unban')">Unban</button>
+            </div>
           </div>
         \`;
       }).join("");
     }
+
+    async function loadGcash() {
+      const res = await fetch("/api/gcash/list");
+      const data = await res.json();
+      const reqList = document.getElementById("reqList");
+      if (!data.requests.length) {
+        reqList.innerHTML = "<div style='color:#71717a;'>No GCash requests yet.</div>";
+        return;
+      }
+      reqList.innerHTML = data.requests.map(r => \`
+        <div class="req-item">
+          <strong>\${r.planLabel} (\${r.amount})</strong> — \${r.username} (\${r.status})
+          <div>ID: <span class="tap-id" onclick="document.getElementById('reqId').value='\${r.id}'">\${r.id}</span></div>
+        </div>
+      \`).join("");
+    }
+
+    document.getElementById("sendLinkBtn").addEventListener("click", async () => {
+      const id = document.getElementById("reqId").value.trim();
+      const paymentLink = document.getElementById("payLink").value.trim();
+      if (!id || !paymentLink) return;
+      const res = await fetch("/api/gcash/approve/" + encodeURIComponent(id), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ paymentLink })
+      });
+      if (res.ok) {
+        document.getElementById("linkStatus").textContent = "Payment link sent!";
+        loadGcash();
+      }
+    });
 
     const evtSource = new EventSource("/api/chat/stream?admin=1");
     evtSource.addEventListener("admin_init", (e) => {
       const d = JSON.parse(e.data);
       conversations = d.conversations || {};
       renderUserTabs();
-      renderSelectedConversation();
-      loadModeration();
+      renderConversation();
+      loadAccounts();
     });
     evtSource.addEventListener("message", (e) => {
-      const payload = JSON.parse(e.data);
-      const k = payload.userKey;
-      if (!conversations[k]) conversations[k] = [];
-      conversations[k].push(payload.message);
-      if (!selectedUserKey) selectedUserKey = k;
+      const p = JSON.parse(e.data);
+      if (!conversations[p.userKey]) conversations[p.userKey] = [];
+      conversations[p.userKey].push(p.message);
+      if (!selectedUserKey) selectedUserKey = p.userKey;
       renderUserTabs();
-      if (k === selectedUserKey) {
-        renderSelectedConversation();
-      }
-      loadModeration();
+      if (p.userKey === selectedUserKey) renderConversation();
+      loadAccounts();
+    });
+    evtSource.addEventListener("status_update", () => {
+      loadAccounts();
     });
 
+    loadAccounts();
     loadGcash();
-    loadModeration();
-    setInterval(loadGcash, 3000);
+    setInterval(() => { loadAccounts(); loadGcash(); }, 4000);
   </script>
 </body>
 </html>`);
