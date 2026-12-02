@@ -399,7 +399,7 @@
       background: #18181b;
       color: #fff;
       font-size: 14px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       outline: none;
     }
 
@@ -1090,7 +1090,7 @@
       </div>
     </div>
 
-    <!-- 6. LOGIN PAGE (NO LOGIN HEADER TEXT, FRAMELESS BIG BOLD PHONE, LARGER 2x2 PIN + SHOW/HIDE) -->
+    <!-- 6. LOGIN PAGE -->
     <div class="screen top-flow-screen" id="loginScreen">
       <div class="login-phone-display" id="loginPhoneDisplay">+63 912 345 6789</div>
       <input class="field-input" id="loginPhoneEditInput" type="tel" placeholder="Enter phone number" style="display:none; text-align:center; font-weight:700; margin-top:8px;" />
@@ -1143,7 +1143,7 @@
       <!-- HOME TAB -->
       <div class="tab-view active" id="homeTabView">
         <div class="home-body">
-          <input class="search-box" id="modelSearchInput" placeholder="Search models..." />
+          <input class="search-box" id="modelSearchInput" placeholder="Search models..." autocomplete="off" />
           <div style="font-size:11px; color:#a1a1aa; margin-bottom:10px;" id="countrySuggestionNote"></div>
 
           <div class="models-list" id="modelsList"></div>
@@ -1202,15 +1202,15 @@
 
       <!-- BOTTOM NAV -->
       <div class="bottom-nav">
-        <button class="nav-btn active" onclick="switchAppTab('home', this)">
+        <button type="button" class="nav-btn active" onclick="switchAppTab('home', this)">
           <span>🏠</span>
           <span>Home</span>
         </button>
-        <button class="nav-btn" onclick="switchAppTab('live', this)">
+        <button type="button" class="nav-btn" onclick="switchAppTab('live', this)">
           <span>🔴</span>
           <span>Live</span>
         </button>
-        <button class="nav-btn" onclick="switchAppTab('chat', this)">
+        <button type="button" class="nav-btn" onclick="switchAppTab('chat', this)">
           <span>💬</span>
           <span>Chat</span>
         </button>
@@ -1220,7 +1220,7 @@
       <div class="short-player-modal" id="shortPlayerModal">
         <div style="position:relative; z-index:2; display:flex; justify-content:space-between; padding:14px; background:linear-gradient(to bottom, rgba(0,0,0,0.75), transparent);">
           <span id="shortPlayerTitle" style="font-weight:700; font-size:14px;">Clip #1</span>
-          <button id="closeShortBtn" style="background:#18181b; color:#fff; border:1px solid #3f3f46; border-radius:16px; padding:6px 12px; cursor:pointer;">✕ Close</button>
+          <button type="button" id="closeShortBtn" style="background:#18181b; color:#fff; border:1px solid #3f3f46; border-radius:16px; padding:6px 12px; cursor:pointer;">✕ Close</button>
         </div>
         <video id="shortPlayerVideo" controls playsinline></video>
       </div>
@@ -1230,7 +1230,7 @@
         <div class="modal-sheet">
           <div class="sheet-header">
             <h3>Choose Subscription</h3>
-            <button id="closeModalBtn" style="background:none; border:none; color:#a1a1aa; font-size:24px; cursor:pointer;">&times;</button>
+            <button type="button" id="closeModalBtn" style="background:none; border:none; color:#a1a1aa; font-size:24px; cursor:pointer;">&times;</button>
           </div>
 
           <div class="sub-step active" id="stepSelectPlan">
@@ -1327,46 +1327,83 @@
     }
 
     const MODELS = [
-      { name: "QC Bae", country: "Philippines", tag: "Live Profile · Featured", img: "./qc-bae.jpg", isLiveProfile: true },
-      { name: "Liza Soberano", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Liza Soberano") },
-      { name: "Marian Rivera", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Marian Rivera") },
-      { name: "Kathryn Bernardo", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Kathryn Bernardo") },
-      { name: "Anne Curtis", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Anne Curtis") },
-      { name: "Nadine Lustre", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Nadine Lustre") },
-      { name: "Andrea Brillantes", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Andrea Brillantes") },
-      { name: "Julia Barretto", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Julia Barretto") },
-      { name: "Kim Chiu", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Kim Chiu") },
-      { name: "Ivana Alawi", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Ivana Alawi") },
-      { name: "Bea Alonzo", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Bea Alonzo") },
-      { name: "Sue Ramirez", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Sue Ramirez") },
-      { name: "Janine Gutierrez", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Janine Gutierrez") },
-      { name: "Maja Salvador", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Maja Salvador") },
-      { name: "Jane De Leon", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Jane De Leon") },
-      { name: "Belle Mariano", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Belle Mariano") },
-      { name: "Gabbi Garcia", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Gabbi Garcia") },
-      { name: "Sanya Lopez", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Sanya Lopez") },
-      { name: "Catriona Gray", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Catriona Gray") },
-      { name: "Pia Wurtzbach", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Pia Wurtzbach") },
-      { name: "Aiah Arceta", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Aiah Arceta") },
-
-      { name: "Kiara Advani", country: "India", tag: "India · Featured Model", img: makeFaceAvatar("Kiara Advani") },
-      { name: "Alia Bhatt", country: "India", tag: "India · Featured Model", img: makeFaceAvatar("Alia Bhatt") },
-      { name: "Deepika Padukone", country: "India", tag: "India · Featured Model", img: makeFaceAvatar("Deepika Padukone") },
-      { name: "Samantha Ruth Prabhu", country: "India", tag: "India · Featured Model", img: makeFaceAvatar("Samantha Ruth") },
-      { name: "Rashmika Mandanna", country: "India", tag: "India · Featured Model", img: makeFaceAvatar("Rashmika Mandanna") },
-
-      { name: "Jisoo Kim", country: "South Korea", tag: "South Korea · Featured Model", img: makeFaceAvatar("Jisoo Kim") },
-      { name: "Jennie Kim", country: "South Korea", tag: "South Korea · Featured Model", img: makeFaceAvatar("Jennie Kim") },
-      { name: "Roseanne Park", country: "South Korea", tag: "South Korea · Featured Model", img: makeFaceAvatar("Roseanne Park") },
-      { name: "Lalisa Manobal", country: "Thailand", tag: "Thailand · Featured Model", img: makeFaceAvatar("Lalisa Manobal") },
-      { name: "Bruna Marquezine", country: "Brazil", tag: "Brazil · Featured Model", img: makeFaceAvatar("Bruna Marquezine") },
-      { name: "Camila Mendes", country: "United States", tag: "United States · Featured Model", img: makeFaceAvatar("Camila Mendes") },
-      { name: "Emily Blunt", country: "United Kingdom", tag: "United Kingdom · Featured Model", img: makeFaceAvatar("Emily Blunt") },
-      { name: "Mirabella Tan", country: "Malaysia", tag: "Malaysia · Featured Model", img: makeFaceAvatar("Mirabella Tan") },
-      { name: "Chloe Lim", country: "Singapore", tag: "Singapore · Featured Model", img: makeFaceAvatar("Chloe Lim") },
-      { name: "Tiara Kusuma", country: "Indonesia", tag: "Indonesia · Featured Model", img: makeFaceAvatar("Tiara Kusuma") },
-      { name: "Amara Okafor", country: "Nigeria", tag: "Nigeria · Featured Model", img: makeFaceAvatar("Amara Okafor") },
-      { name: "Efia Mensah", country: "Ghana", tag: "Ghana · Featured Model", img: makeFaceAvatar("Efia Mensah") }
+      {
+        name: "QC Bae",
+        country: "Philippines",
+        tag: "Philippines · Live Creator",
+        img: "./qc-bae.jpg",
+        viewers: "1,428 watching"
+      },
+      {
+        name: "Ivana Alawi",
+        country: "Philippines",
+        tag: "Philippines · Top Creator",
+        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Ivana_Alawi.jpg",
+        viewers: "2,000,520 watching"
+      },
+      {
+        name: "Kathryn Bernardo",
+        country: "Philippines",
+        tag: "Philippines · Popular Star",
+        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Kathryn_Bernardo_in_2025_(cropped).jpg",
+        viewers: "1,784,310 watching"
+      },
+      {
+        name: "Liza Soberano",
+        country: "Philippines",
+        tag: "Philippines · Popular Star",
+        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Liza_Soberano_in_2026.jpg",
+        viewers: "1,540,920 watching"
+      },
+      {
+        name: "Anne Curtis",
+        country: "Philippines",
+        tag: "Philippines · Popular Star",
+        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Anne_Curtis,_2009_(cropped).jpg",
+        viewers: "1,392,840 watching"
+      },
+      {
+        name: "Nadine Lustre",
+        country: "Philippines",
+        tag: "Philippines · Popular Star",
+        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Nadine_Lustre_-_2016_(cropped).jpg",
+        viewers: "1,265,410 watching"
+      },
+      {
+        name: "Catriona Gray",
+        country: "Philippines",
+        tag: "Philippines · Popular Star",
+        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Catriona_Gray_in_January_2026_(cropped).jpg",
+        viewers: "1,180,600 watching"
+      },
+      {
+        name: "Alia Bhatt",
+        country: "India",
+        tag: "India · Popular Star",
+        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Alia_Bhatt_in_2023.jpg",
+        viewers: "2,450,190 watching"
+      },
+      {
+        name: "Deepika Padukone",
+        country: "India",
+        tag: "India · Popular Star",
+        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Deepika_Padukone_in_2012_(cropped).jpg",
+        viewers: "2,210,800 watching"
+      },
+      {
+        name: "Jisoo Kim",
+        country: "South Korea",
+        tag: "South Korea · Popular Star",
+        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Jisoo_in_2023.jpg",
+        viewers: "2,680,450 watching"
+      },
+      {
+        name: "Lalisa Manobal",
+        country: "Thailand",
+        tag: "Thailand · Popular Star",
+        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Lisa_Lalisa_Manobal_at_Emmys_2025.jpg",
+        viewers: "2,890,120 watching"
+      }
     ];
 
     let deferredPrompt = null;
@@ -1724,59 +1761,79 @@
       document.getElementById("cornerName").textContent = user.firstName;
       document.getElementById("cornerAvatar").src = user.avatar || defaultAvatar;
       showScreen("mainAppScreen");
-      renderModels("");
+      renderModels(document.getElementById("modelSearchInput").value || "");
       connectPrivateChatStream();
     }
 
     function renderModels(query) {
       const q = (query || "").trim().toLowerCase();
       const noteEl = document.getElementById("countrySuggestionNote");
+      const listEl = document.getElementById("modelsList");
 
-      // Prioritize models matching userCountry when typing or browsing
-      const sorted = [...MODELS].sort((a, b) => {
-        if (a.isLiveProfile) return -1;
-        if (b.isLiveProfile) return 1;
-        const aMatch = a.country.toLowerCase() === userCountry.toLowerCase() ? 0 : 1;
-        const bMatch = b.country.toLowerCase() === userCountry.toLowerCase() ? 0 : 1;
-        return aMatch - bMatch;
-      });
-
-      const filtered = sorted.filter(m => {
-        if (!q) return m.isLiveProfile || m.country.toLowerCase() === userCountry.toLowerCase();
-        return (
-          m.name.toLowerCase().includes(q) ||
-          m.country.toLowerCase().includes(q) ||
-          m.tag.toLowerCase().includes(q)
+      let results = [];
+      if (!q) {
+        const countryList = MODELS.filter(
+          m => m.name !== "QC Bae" && m.country.toLowerCase() === userCountry.toLowerCase()
         );
-      });
+        const fallbackList = MODELS.filter(m => m.name !== "QC Bae");
+        results = (countryList.length ? countryList : fallbackList).slice(0, 5);
+        noteEl.textContent = `Suggested in ${userCountry} · Type a name to search`;
+      } else {
+        const matches = MODELS.filter(
+          m =>
+            m.name.toLowerCase().includes(q) ||
+            m.country.toLowerCase().includes(q) ||
+            m.tag.toLowerCase().includes(q)
+        );
+        results = matches.sort((a, b) => {
+          const aMatch = a.country.toLowerCase() === userCountry.toLowerCase() ? 0 : 1;
+          const bMatch = b.country.toLowerCase() === userCountry.toLowerCase() ? 0 : 1;
+          return aMatch - bMatch;
+        });
+        noteEl.textContent = `Search results for "${query}" (${results.length})`;
+      }
 
-      noteEl.textContent = q
-        ? `Showing matches for "${query}" (${userCountry} prioritized)`
-        : `Suggested for ${userCountry} · Type to search all countries`;
+      if (!results.length) {
+        listEl.innerHTML = `<div style="font-size:12px; color:#a1a1aa; padding:8px 2px;">No model found for "${query}".</div>`;
+        return;
+      }
 
-      const listToShow = filtered.length ? filtered : sorted.slice(0, 6);
-      document.getElementById("modelsList").innerHTML = listToShow.map(m => `
-        <div class="model-card">
-          <div class="model-left">
-            <img class="model-avatar" src="${m.img}" alt="${m.name}" onerror="this.src='${makeFaceAvatar(m.name)}'" />
-            <div>
-              <div class="model-name">${m.name} <span class="verified-badge">✓</span></div>
-              <div class="model-meta">${m.tag}</div>
+      listEl.innerHTML = results
+        .map(m => {
+          const safeName = encodeURIComponent(m.name);
+          return `
+            <div class="model-card">
+              <div class="model-left">
+                <img class="model-avatar" src="${m.img}" alt="${m.name}" onerror="this.onerror=null;this.src='${makeFaceAvatar(m.name)}';" />
+                <div>
+                  <div class="model-name">${m.name} <span class="verified-badge">✓</span></div>
+                  <div class="model-meta">${m.tag}</div>
+                </div>
+              </div>
+              <button type="button" class="model-watch-btn" onclick="openModelLiveByName('${safeName}')">Watch</button>
             </div>
-          </div>
-          <button class="model-watch-btn" onclick="switchToLiveTab()">Watch</button>
-        </div>
-      `).join("");
+          `;
+        })
+        .join("");
+    }
+
+    function openModelLiveByName(encodedName) {
+      const targetName = decodeURIComponent(encodedName);
+      const model = MODELS.find(m => m.name === targetName);
+      const viewersEl = document.querySelector(".viewers");
+      if (model && viewersEl) {
+        viewersEl.textContent = `👁 ${model.viewers}`;
+      }
+      const liveBtn = document.querySelectorAll(".nav-btn")[1];
+      switchAppTab("live", liveBtn);
+      if (!hasLocked) {
+        liveVideo.play().catch(() => {});
+      }
     }
 
     document.getElementById("modelSearchInput").addEventListener("input", (e) => {
       renderModels(e.target.value);
     });
-
-    function switchToLiveTab() {
-      const liveBtn = document.querySelectorAll(".nav-btn")[1];
-      switchAppTab("live", liveBtn);
-    }
 
     function switchAppTab(tab, btnEl) {
       document.querySelectorAll("#mainAppScreen .tab-view").forEach(v => v.classList.remove("active"));
