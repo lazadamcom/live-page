@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Live Stream App</title>
+  <title>Live App</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#e11d48" />
+  <link rel="apple-touch-icon" href="./icon.png" />
   <style>
     * {
       box-sizing: border-box;
@@ -827,13 +830,13 @@
     <!-- 2. HOME LANDING PAGE WITH DOWNLOAD APP -->
     <div class="screen gate-screen" id="landingScreen">
       <div class="download-box">
-        <div style="font-size: 32px; margin-bottom: 8px;">📲</div>
+        <img src="./icon.png" alt="Live App" style="width: 78px; height: 78px; border-radius: 18px; object-fit: cover; margin: 0 auto 12px; display: block; background: #fff;" />
         <div class="gate-title" style="font-size: 21px;">Get the Mobile App</div>
         <p class="gate-desc" style="margin-bottom: 18px;">
-          Download and launch the app to create your account, browse model profiles, watch videos & live streams, and chat directly.
+          Install the Live App to your phone to create your account, browse model profiles, watch videos &amp; live streams, and chat directly.
         </p>
         <button class="btn-primary" id="downloadAppBtn">Download App</button>
-        <div id="downloadHint" style="font-size: 12px; color: #a1a1aa; margin-top: 4px;"></div>
+        <div id="downloadHint" style="font-size: 12px; color: #a1a1aa; margin-top: 6px; line-height: 1.4;"></div>
       </div>
     </div>
 
@@ -1070,6 +1073,15 @@
   </div>
 
   <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+
+    const isInstalledApp =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true ||
+      new URLSearchParams(window.location.search).get("source") === "pwa";
+
     const defaultAvatar = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%2327272a'/><circle cx='50' cy='38' r='18' fill='%23a1a1aa'/><path d='M20 88c0-17 13-30 30-30s30 13 30 30' fill='%23a1a1aa'/></svg>";
 
     const MODELS = [
@@ -1097,7 +1109,15 @@
     // 18+ check
     document.getElementById("ageYesBtn").addEventListener("click", () => {
       localStorage.setItem("age18Confirmed", "1");
-      showScreen("landingScreen");
+      if (isInstalledApp) {
+        if (currentUser) {
+          enterMainApp(currentUser);
+        } else {
+          showScreen("authScreen");
+        }
+      } else {
+        showScreen("landingScreen");
+      }
     });
 
     document.getElementById("ageNoBtn").addEventListener("click", () => {
@@ -1105,22 +1125,19 @@
       document.body.innerHTML = "<div style='color:#fff;padding:40px;text-align:center;font-family:sans-serif;'>Access restricted to 18+ users.</div>";
     });
 
-    // Download App on Home Landing Page -> enters app (Login / Create Account)
+    // Trigger real phone app install when Download App is tapped
     document.getElementById("downloadAppBtn").addEventListener("click", async () => {
+      const hint = document.getElementById("downloadHint");
       if (deferredPrompt) {
         deferredPrompt.prompt();
-        await deferredPrompt.userChoice;
+        const choice = await deferredPrompt.userChoice;
         deferredPrompt = null;
-      }
-      localStorage.setItem("appDownloaded", "1");
-      document.getElementById("downloadHint").textContent = "App ready! Opening sign-in...";
-      setTimeout(() => {
-        if (currentUser) {
-          enterMainApp(currentUser);
-        } else {
-          showScreen("authScreen");
+        if (choice.outcome === "accepted") {
+          hint.textContent = "Installing Live App to your phone... Open it from your home screen once finished.";
+          return;
         }
-      }, 450);
+      }
+      hint.textContent = "Tap your browser menu (⋮) and select 'Install app' or 'Add to Home screen' to install Live App.";
     });
 
     function switchAuthTab(mode) {
