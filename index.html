@@ -122,7 +122,7 @@
 
     /* ================= TOP-ALIGNED ONBOARDING & AUTH ================= */
     .top-flow-screen {
-      padding: 36px 20px 24px;
+      padding: 40px 20px 24px;
       justify-content: flex-start;
     }
 
@@ -138,6 +138,13 @@
       font-size: 22px;
       font-weight: 800;
       margin-bottom: 18px;
+    }
+
+    .centered-pin-heading {
+      font-size: 22px;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 14px;
     }
 
     .field-input, .field-select {
@@ -184,7 +191,7 @@
 
     .phone-code-row {
       display: grid;
-      grid-template-columns: 116px 1fr;
+      grid-template-columns: 122px 1fr;
       gap: 8px;
       margin-bottom: 14px;
     }
@@ -194,23 +201,44 @@
       margin-bottom: 0;
     }
 
-    /* 4-Box PIN arranged 2 + 2 */
+    /* Frameless Bold Phone Display on Login */
+    .login-phone-display {
+      font-size: 22px;
+      font-weight: 800;
+      color: #ffffff;
+      text-align: center;
+      padding: 6px 0 4px;
+      letter-spacing: 0.4px;
+    }
+
+    .login-phone-change-link {
+      display: block;
+      text-align: center;
+      font-size: 12px;
+      color: #60a5fa;
+      background: none;
+      border: none;
+      cursor: pointer;
+      margin: 4px auto 14px;
+    }
+
+    /* Larger 4-Box PIN arranged 2 + 2 */
     .pin-grid-2x2 {
       display: grid;
-      grid-template-columns: repeat(2, 68px);
-      gap: 12px;
+      grid-template-columns: repeat(2, 78px);
+      gap: 14px;
       justify-content: center;
-      margin: 8px 0 20px;
+      margin: 10px 0 12px;
     }
 
     .pin-box {
-      width: 68px;
-      height: 56px;
-      border-radius: 12px;
+      width: 78px;
+      height: 64px;
+      border-radius: 14px;
       border: 1.5px solid #3f3f46;
       background: #18181b;
       color: #fff;
-      font-size: 22px;
+      font-size: 24px;
       font-weight: 800;
       text-align: center;
       outline: none;
@@ -221,10 +249,31 @@
       background: #111827;
     }
 
+    .pin-visibility-row {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+
+    .pin-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #18181b;
+      border: 1px solid #3f3f46;
+      color: #e4e4e7;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
     .err-text {
       color: #f87171;
       font-size: 12px;
       margin-top: 6px;
+      text-align: center;
     }
 
     /* Post-Signup Profile Picture Picker */
@@ -350,7 +399,7 @@
       background: #18181b;
       color: #fff;
       font-size: 14px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       outline: none;
     }
 
@@ -382,7 +431,9 @@
       height: 48px;
       border-radius: 50%;
       object-fit: cover;
+      object-position: top center;
       border: 2px solid #e11d48;
+      background: #27272a;
     }
 
     .model-name {
@@ -926,7 +977,7 @@
       </div>
     </div>
 
-    <!-- 3. WELCOME TO LIVE APP (TWO SEPARATE BUTTONS -> NEXT PAGE) -->
+    <!-- 3. WELCOME TO LIVE APP -->
     <div class="screen top-flow-screen" id="welcomeScreen" style="align-items:center; text-align:center; justify-content:center;">
       <img src="./icon.png" alt="Live App" style="width: 74px; height: 74px; border-radius: 18px; object-fit: cover; margin-bottom: 14px; background:#fff;" />
       <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 22px;">Welcome to Live App</h2>
@@ -934,7 +985,7 @@
       <button class="btn-secondary" id="goLoginBtn">Login</button>
     </div>
 
-    <!-- 4. CREATE ACCOUNT FLOW (TOP-ALIGNED, NO BACK ARROW, NO SUBTITLE) -->
+    <!-- 4. CREATE ACCOUNT FLOW -->
     <div class="screen top-flow-screen" id="createAccountScreen">
       <!-- Step 1: First name & Last name -->
       <div class="signup-step active" id="signupStepName">
@@ -976,18 +1027,27 @@
         <div class="err-text" id="stepAgeErr"></div>
       </div>
 
-      <!-- Step 3: Phone number with country code (Philippines default) -->
+      <!-- Step 3: Phone number with country code (Philippines default + India & more) -->
       <div class="signup-step" id="signupStepPhone">
         <div class="page-heading">What's your mobile number?</div>
         <div class="phone-code-row">
           <select class="field-select" id="regCountryCode">
-            <option value="+63" selected>🇵🇭 +63</option>
-            <option value="+1">🇺🇸 +1</option>
-            <option value="+44">🇬🇧 +44</option>
-            <option value="+60">🇲🇾 +60</option>
-            <option value="+65">🇸🇬 +65</option>
-            <option value="+234">🇳🇬 +234</option>
-            <option value="+233">🇬🇭 +233</option>
+            <option value="+63" data-country="Philippines" selected>🇵🇭 +63</option>
+            <option value="+91" data-country="India">🇮🇳 +91</option>
+            <option value="+1" data-country="United States">🇺🇸 +1</option>
+            <option value="+44" data-country="United Kingdom">🇬🇧 +44</option>
+            <option value="+60" data-country="Malaysia">🇲🇾 +60</option>
+            <option value="+65" data-country="Singapore">🇸🇬 +65</option>
+            <option value="+82" data-country="South Korea">🇰🇷 +82</option>
+            <option value="+81" data-country="Japan">🇯🇵 +81</option>
+            <option value="+55" data-country="Brazil">🇧🇷 +55</option>
+            <option value="+66" data-country="Thailand">🇹🇭 +66</option>
+            <option value="+62" data-country="Indonesia">🇮🇩 +62</option>
+            <option value="+61" data-country="Australia">🇦🇺 +61</option>
+            <option value="+49" data-country="Germany">🇩🇪 +49</option>
+            <option value="+33" data-country="France">🇫🇷 +33</option>
+            <option value="+234" data-country="Nigeria">🇳🇬 +234</option>
+            <option value="+233" data-country="Ghana">🇬🇭 +233</option>
           </select>
           <input class="field-input" id="regPhoneLocal" type="tel" placeholder="912 345 6789" />
         </div>
@@ -995,21 +1055,27 @@
         <div class="err-text" id="stepPhoneErr"></div>
       </div>
 
-      <!-- Step 4: Create 4-Box PIN (2 + 2) -->
+      <!-- Step 4: Centered Create your 4-digit PIN (2 + 2) with Show/Hide -->
       <div class="signup-step" id="signupStepPin">
-        <div class="page-heading">Create your 4-digit PIN</div>
+        <div class="centered-pin-heading">Create your 4-digit PIN</div>
         <div class="pin-grid-2x2">
           <input type="password" inputmode="numeric" maxlength="1" class="pin-box" id="regPinBox1" />
           <input type="password" inputmode="numeric" maxlength="1" class="pin-box" id="regPinBox2" />
           <input type="password" inputmode="numeric" maxlength="1" class="pin-box" id="regPinBox3" />
           <input type="password" inputmode="numeric" maxlength="1" class="pin-box" id="regPinBox4" />
         </div>
+        <div class="pin-visibility-row">
+          <button type="button" class="pin-toggle-btn" id="toggleRegPinBtn" onclick="togglePinVisibility('reg')">
+            <span id="regPinEye">👁</span>
+            <span id="regPinLabel">Show PIN</span>
+          </button>
+        </div>
         <button class="btn-primary" style="max-width:100%;" id="createAccountBtn">Next</button>
         <div class="err-text" id="stepPinErr"></div>
       </div>
     </div>
 
-    <!-- 5. ADD PROFILE PICTURE PAGE (AFTER ACCOUNT IS CREATED) -->
+    <!-- 5. ADD PROFILE PICTURE PAGE -->
     <div class="screen top-flow-screen" id="profilePhotoScreen">
       <div class="photo-picker-wrap">
         <div class="page-heading" style="margin-bottom:8px;">Add profile picture</div>
@@ -1024,16 +1090,26 @@
       </div>
     </div>
 
-    <!-- 6. LOGIN PAGE (TOP-ALIGNED, PHONE ALREADY DISPLAYED, NO BACK ARROW, NO SUBTITLE) -->
+    <!-- 6. LOGIN PAGE (NO LOGIN HEADER TEXT, FRAMELESS BIG BOLD PHONE, LARGER 2x2 PIN + SHOW/HIDE) -->
     <div class="screen top-flow-screen" id="loginScreen">
-      <div class="page-heading">Login</div>
-      <input class="field-input" id="loginPhone" type="tel" placeholder="Phone number" />
+      <div class="login-phone-display" id="loginPhoneDisplay">+63 912 345 6789</div>
+      <input class="field-input" id="loginPhoneEditInput" type="tel" placeholder="Enter phone number" style="display:none; text-align:center; font-weight:700; margin-top:8px;" />
+      <button type="button" class="login-phone-change-link" id="toggleLoginPhoneEditBtn">Change number</button>
+
       <div class="pin-grid-2x2">
         <input type="password" inputmode="numeric" maxlength="1" class="pin-box" id="pinBox1" />
         <input type="password" inputmode="numeric" maxlength="1" class="pin-box" id="pinBox2" />
         <input type="password" inputmode="numeric" maxlength="1" class="pin-box" id="pinBox3" />
         <input type="password" inputmode="numeric" maxlength="1" class="pin-box" id="pinBox4" />
       </div>
+
+      <div class="pin-visibility-row">
+        <button type="button" class="pin-toggle-btn" id="toggleLoginPinBtn" onclick="togglePinVisibility('login')">
+          <span id="loginPinEye">👁</span>
+          <span id="loginPinLabel">Show PIN</span>
+        </button>
+      </div>
+
       <button class="btn-primary" style="max-width:100%;" id="loginAccountBtn">Login</button>
       <div class="err-text" id="loginError"></div>
     </div>
@@ -1068,6 +1144,7 @@
       <div class="tab-view active" id="homeTabView">
         <div class="home-body">
           <input class="search-box" id="modelSearchInput" placeholder="Search models..." />
+          <div style="font-size:11px; color:#a1a1aa; margin-bottom:10px;" id="countrySuggestionNote"></div>
 
           <div class="models-list" id="modelsList"></div>
 
@@ -1245,21 +1322,62 @@
 
     const defaultAvatar = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%2327272a'/><circle cx='50' cy='38' r='18' fill='%23a1a1aa'/><path d='M20 88c0-17 13-30 30-30s30 13 30 30' fill='%23a1a1aa'/></svg>";
 
+    function makeFaceAvatar(label) {
+      return `https://ui-avatars.com/api/?name=${encodeURIComponent(label)}&background=1f2937&color=ffffff&size=160&bold=true`;
+    }
+
     const MODELS = [
-      { name: "Elena Vance", tag: "VIP Model · Live & Clips", img: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=200&q=80" },
-      { name: "Sophia Laurent", tag: "Featured Creator · HD", img: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=200&q=80" },
-      { name: "Camila Reyes", tag: "Short Clips · 18+ Channel", img: "https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?w=200&q=80" },
-      { name: "Aria Montgomery", tag: "Live Streamer · Private", img: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=200&q=80" }
+      { name: "QC Bae", country: "Philippines", tag: "Live Profile · Featured", img: "./qc-bae.jpg", isLiveProfile: true },
+      { name: "Liza Soberano", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Liza Soberano") },
+      { name: "Marian Rivera", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Marian Rivera") },
+      { name: "Kathryn Bernardo", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Kathryn Bernardo") },
+      { name: "Anne Curtis", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Anne Curtis") },
+      { name: "Nadine Lustre", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Nadine Lustre") },
+      { name: "Andrea Brillantes", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Andrea Brillantes") },
+      { name: "Julia Barretto", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Julia Barretto") },
+      { name: "Kim Chiu", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Kim Chiu") },
+      { name: "Ivana Alawi", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Ivana Alawi") },
+      { name: "Bea Alonzo", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Bea Alonzo") },
+      { name: "Sue Ramirez", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Sue Ramirez") },
+      { name: "Janine Gutierrez", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Janine Gutierrez") },
+      { name: "Maja Salvador", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Maja Salvador") },
+      { name: "Jane De Leon", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Jane De Leon") },
+      { name: "Belle Mariano", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Belle Mariano") },
+      { name: "Gabbi Garcia", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Gabbi Garcia") },
+      { name: "Sanya Lopez", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Sanya Lopez") },
+      { name: "Catriona Gray", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Catriona Gray") },
+      { name: "Pia Wurtzbach", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Pia Wurtzbach") },
+      { name: "Aiah Arceta", country: "Philippines", tag: "Philippines · Featured Model", img: makeFaceAvatar("Aiah Arceta") },
+
+      { name: "Kiara Advani", country: "India", tag: "India · Featured Model", img: makeFaceAvatar("Kiara Advani") },
+      { name: "Alia Bhatt", country: "India", tag: "India · Featured Model", img: makeFaceAvatar("Alia Bhatt") },
+      { name: "Deepika Padukone", country: "India", tag: "India · Featured Model", img: makeFaceAvatar("Deepika Padukone") },
+      { name: "Samantha Ruth Prabhu", country: "India", tag: "India · Featured Model", img: makeFaceAvatar("Samantha Ruth") },
+      { name: "Rashmika Mandanna", country: "India", tag: "India · Featured Model", img: makeFaceAvatar("Rashmika Mandanna") },
+
+      { name: "Jisoo Kim", country: "South Korea", tag: "South Korea · Featured Model", img: makeFaceAvatar("Jisoo Kim") },
+      { name: "Jennie Kim", country: "South Korea", tag: "South Korea · Featured Model", img: makeFaceAvatar("Jennie Kim") },
+      { name: "Roseanne Park", country: "South Korea", tag: "South Korea · Featured Model", img: makeFaceAvatar("Roseanne Park") },
+      { name: "Lalisa Manobal", country: "Thailand", tag: "Thailand · Featured Model", img: makeFaceAvatar("Lalisa Manobal") },
+      { name: "Bruna Marquezine", country: "Brazil", tag: "Brazil · Featured Model", img: makeFaceAvatar("Bruna Marquezine") },
+      { name: "Camila Mendes", country: "United States", tag: "United States · Featured Model", img: makeFaceAvatar("Camila Mendes") },
+      { name: "Emily Blunt", country: "United Kingdom", tag: "United Kingdom · Featured Model", img: makeFaceAvatar("Emily Blunt") },
+      { name: "Mirabella Tan", country: "Malaysia", tag: "Malaysia · Featured Model", img: makeFaceAvatar("Mirabella Tan") },
+      { name: "Chloe Lim", country: "Singapore", tag: "Singapore · Featured Model", img: makeFaceAvatar("Chloe Lim") },
+      { name: "Tiara Kusuma", country: "Indonesia", tag: "Indonesia · Featured Model", img: makeFaceAvatar("Tiara Kusuma") },
+      { name: "Amara Okafor", country: "Nigeria", tag: "Nigeria · Featured Model", img: makeFaceAvatar("Amara Okafor") },
+      { name: "Efia Mensah", country: "Ghana", tag: "Ghana · Featured Model", img: makeFaceAvatar("Efia Mensah") }
     ];
 
     let deferredPrompt = null;
     let currentUser = JSON.parse(localStorage.getItem("liveAppUser") || "null");
     let savedPhone = localStorage.getItem("liveAppSavedPhone") || (currentUser ? currentUser.phone : "");
+    let userCountry = localStorage.getItem("liveAppCountry") || (currentUser && currentUser.country) || "Philippines";
     let pendingMod = null;
     let chosenAvatarBase64 = "";
     let chatSource = null;
 
-    // Populate Facebook-style birthday selectors
+    // Populate birthday selectors
     const dobDaySelect = document.getElementById("dobDay");
     const dobYearSelect = document.getElementById("dobYear");
     for (let d = 1; d <= 31; d++) {
@@ -1314,10 +1432,12 @@
       document.getElementById(stepId).classList.add("active");
     }
 
-    // 18+ gate -> Landing (or straight to Welcome if installed PWA)
+    // 18+ gate: if user already created account and isn't suspended, open main app directly
     document.getElementById("ageYesBtn").addEventListener("click", () => {
       localStorage.setItem("age18Confirmed", "1");
-      if (isInstalledApp) {
+      if (currentUser && currentUser.firstName) {
+        enterMainApp(currentUser);
+      } else if (isInstalledApp) {
         showScreen("welcomeScreen");
       } else {
         showScreen("landingScreen");
@@ -1329,7 +1449,6 @@
       document.body.innerHTML = "<div style='color:#fff;padding:40px;text-align:center;font-family:sans-serif;'>Access restricted to 18+ users.</div>";
     });
 
-    // Download App button on Home Landing Page
     document.getElementById("downloadAppBtn").addEventListener("click", async () => {
       const hint = document.getElementById("downloadHint");
       if (deferredPrompt) {
@@ -1344,7 +1463,6 @@
       hint.textContent = "Tap your browser menu (⋮) and select 'Install app' or 'Add to Home screen' to install Live App.";
     });
 
-    // Welcome -> Create Account (starts at Step 1: Name)
     document.getElementById("goCreateAccountBtn").addEventListener("click", () => {
       document.getElementById("stepNameErr").textContent = "";
       document.getElementById("stepAgeErr").textContent = "";
@@ -1354,17 +1472,29 @@
       showScreen("createAccountScreen");
     });
 
-    // Welcome -> Login (pre-fills saved phone number, focuses first PIN box)
     document.getElementById("goLoginBtn").addEventListener("click", () => {
       document.getElementById("loginError").textContent = "";
-      const phoneInput = document.getElementById("loginPhone");
-      phoneInput.value = savedPhone || (currentUser ? currentUser.phone : "") || "";
+      const phoneVal = savedPhone || (currentUser ? currentUser.phone : "") || "+63 912 345 6789";
+      document.getElementById("loginPhoneDisplay").textContent = phoneVal;
+      document.getElementById("loginPhoneEditInput").value = phoneVal;
+      document.getElementById("loginPhoneEditInput").style.display = "none";
       pinBoxes.forEach(b => (b.value = ""));
       showScreen("loginScreen");
       pinBoxes[0].focus();
     });
 
-    // Signup Step 1 -> Step 2 (Age)
+    document.getElementById("toggleLoginPhoneEditBtn").addEventListener("click", () => {
+      const editInput = document.getElementById("loginPhoneEditInput");
+      const displayEl = document.getElementById("loginPhoneDisplay");
+      if (editInput.style.display === "none") {
+        editInput.style.display = "block";
+        editInput.focus();
+      } else {
+        displayEl.textContent = editInput.value.trim() || displayEl.textContent;
+        editInput.style.display = "none";
+      }
+    });
+
     document.getElementById("stepNameNextBtn").addEventListener("click", () => {
       const fn = document.getElementById("regFirstName").value.trim();
       const ln = document.getElementById("regLastName").value.trim();
@@ -1377,7 +1507,6 @@
       showSignupStep("signupStepAge");
     });
 
-    // Signup Step 2 -> Step 3 (Phone with country code)
     document.getElementById("stepAgeNextBtn").addEventListener("click", () => {
       const age = getCalculatedAge();
       const err = document.getElementById("stepAgeErr");
@@ -1389,7 +1518,6 @@
       showSignupStep("signupStepPhone");
     });
 
-    // Signup Step 3 -> Step 4 (4-box PIN creation)
     document.getElementById("stepPhoneNextBtn").addEventListener("click", () => {
       const localPhone = document.getElementById("regPhoneLocal").value.trim();
       const err = document.getElementById("stepPhoneErr");
@@ -1403,7 +1531,6 @@
       regPinBoxes[0].focus();
     });
 
-    // Helper for 2x2 PIN boxes
     function wireFourBoxes(boxes) {
       boxes.forEach((box, idx) => {
         box.addEventListener("input", () => {
@@ -1436,12 +1563,25 @@
     ];
     wireFourBoxes(pinBoxes);
 
-    // Signup Step 4 -> Create Account -> Profile Photo page
+    let pinVisibleState = { reg: false, login: false };
+    function togglePinVisibility(group) {
+      pinVisibleState[group] = !pinVisibleState[group];
+      const shown = pinVisibleState[group];
+      const boxes = group === "reg" ? regPinBoxes : pinBoxes;
+      boxes.forEach(b => (b.type = shown ? "text" : "password"));
+      document.getElementById(group === "reg" ? "regPinLabel" : "loginPinLabel").textContent =
+        shown ? "Hide PIN" : "Show PIN";
+      document.getElementById(group === "reg" ? "regPinEye" : "loginPinEye").textContent =
+        shown ? "🙈" : "👁";
+    }
+
     document.getElementById("createAccountBtn").addEventListener("click", async () => {
       const firstName = document.getElementById("regFirstName").value.trim();
       const lastName = document.getElementById("regLastName").value.trim();
       const age = getCalculatedAge();
-      const code = document.getElementById("regCountryCode").value;
+      const codeSelect = document.getElementById("regCountryCode");
+      const code = codeSelect.value;
+      const selectedCountry = codeSelect.options[codeSelect.selectedIndex].dataset.country || "Philippines";
       const localPhone = document.getElementById("regPhoneLocal").value.trim().replace(/^0+/, "");
       const phone = `${code} ${localPhone}`.trim();
       const pin = regPinBoxes.map(b => b.value).join("");
@@ -1463,9 +1603,11 @@
         return;
       }
 
-      currentUser = data.user;
+      currentUser = { ...data.user, country: selectedCountry };
+      userCountry = selectedCountry;
       savedPhone = phone;
       localStorage.setItem("liveAppSavedPhone", savedPhone);
+      localStorage.setItem("liveAppCountry", userCountry);
       pendingMod = data.mod;
       chosenAvatarBase64 = "";
       document.getElementById("postSignupAvatarPreview").style.display = "none";
@@ -1473,7 +1615,6 @@
       showScreen("profilePhotoScreen");
     });
 
-    // Profile picture picker after account created
     document.getElementById("postSignupAvatarInput").addEventListener("change", (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -1507,9 +1648,11 @@
     document.getElementById("savePhotoAndEnterBtn").addEventListener("click", () => finishPhotoStep(true));
     document.getElementById("skipPhotoBtn").addEventListener("click", () => finishPhotoStep(false));
 
-    // Login with pre-filled phone + 4-box PIN
     document.getElementById("loginAccountBtn").addEventListener("click", async () => {
-      const phone = document.getElementById("loginPhone").value.trim();
+      const editInput = document.getElementById("loginPhoneEditInput");
+      const phone = (editInput.style.display !== "none"
+        ? editInput.value
+        : document.getElementById("loginPhoneDisplay").textContent).trim();
       const pin = pinBoxes.map(b => b.value).join("");
       const errEl = document.getElementById("loginError");
 
@@ -1533,7 +1676,7 @@
         return;
       }
 
-      currentUser = data.user;
+      currentUser = { ...data.user, country: userCountry };
       savedPhone = phone;
       localStorage.setItem("liveAppSavedPhone", savedPhone);
       localStorage.setItem("liveAppUser", JSON.stringify(currentUser));
@@ -1587,11 +1730,35 @@
 
     function renderModels(query) {
       const q = (query || "").trim().toLowerCase();
-      const filtered = MODELS.filter(m => !q || m.name.toLowerCase().includes(q) || m.tag.toLowerCase().includes(q));
-      document.getElementById("modelsList").innerHTML = filtered.map(m => `
+      const noteEl = document.getElementById("countrySuggestionNote");
+
+      // Prioritize models matching userCountry when typing or browsing
+      const sorted = [...MODELS].sort((a, b) => {
+        if (a.isLiveProfile) return -1;
+        if (b.isLiveProfile) return 1;
+        const aMatch = a.country.toLowerCase() === userCountry.toLowerCase() ? 0 : 1;
+        const bMatch = b.country.toLowerCase() === userCountry.toLowerCase() ? 0 : 1;
+        return aMatch - bMatch;
+      });
+
+      const filtered = sorted.filter(m => {
+        if (!q) return m.isLiveProfile || m.country.toLowerCase() === userCountry.toLowerCase();
+        return (
+          m.name.toLowerCase().includes(q) ||
+          m.country.toLowerCase().includes(q) ||
+          m.tag.toLowerCase().includes(q)
+        );
+      });
+
+      noteEl.textContent = q
+        ? `Showing matches for "${query}" (${userCountry} prioritized)`
+        : `Suggested for ${userCountry} · Type to search all countries`;
+
+      const listToShow = filtered.length ? filtered : sorted.slice(0, 6);
+      document.getElementById("modelsList").innerHTML = listToShow.map(m => `
         <div class="model-card">
           <div class="model-left">
-            <img class="model-avatar" src="${m.img}" alt="${m.name}" />
+            <img class="model-avatar" src="${m.img}" alt="${m.name}" onerror="this.src='${makeFaceAvatar(m.name)}'" />
             <div>
               <div class="model-name">${m.name} <span class="verified-badge">✓</span></div>
               <div class="model-meta">${m.tag}</div>
