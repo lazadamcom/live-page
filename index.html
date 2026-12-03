@@ -201,7 +201,6 @@
       margin-bottom: 0;
     }
 
-    /* Frameless Bold Phone Display on Login */
     .login-phone-display {
       font-size: 22px;
       font-weight: 800;
@@ -222,7 +221,6 @@
       margin: 4px auto 14px;
     }
 
-    /* Larger 4-Box PIN arranged 2 + 2 */
     .pin-grid-2x2 {
       display: grid;
       grid-template-columns: repeat(2, 78px);
@@ -276,7 +274,6 @@
       text-align: center;
     }
 
-    /* Post-Signup Profile Picture Picker */
     .photo-picker-wrap {
       display: flex;
       flex-direction: column;
@@ -361,8 +358,8 @@
       align-items: center;
       gap: 8px;
       background: #18181b;
-      border: 1px solid #27272a;
-      padding: 4px 10px 4px 5px;
+      border: 1px solid #3f3f46;
+      padding: 4px 11px 4px 5px;
       border-radius: 999px;
       cursor: pointer;
     }
@@ -461,6 +458,9 @@
       font-size: 16px;
       font-weight: 700;
       margin: 10px 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
 
     .featured-video-wrap {
@@ -475,19 +475,18 @@
     }
 
     .featured-video-title {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  z-index: 5;
-  background: rgba(0, 0, 0, 0.72);
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 700;
-  padding: 5px 10px;
-  border-radius: 8px;
-  pointer-events: none;
-}
-
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 5;
+      background: rgba(0, 0, 0, 0.72);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      pointer-events: none;
+    }
 
     .featured-video-wrap video {
       width: 100%;
@@ -546,6 +545,33 @@
       background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
       font-size: 12px;
       font-weight: 600;
+    }
+
+    /* Locked Thousands of Videos Card */
+    .vault-unlock-card {
+      position: relative;
+      aspect-ratio: 9 / 14;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1.5px solid #e11d48;
+      background: linear-gradient(155deg, #2b0f1b 0%, #121216 60%, #1d1024 100%);
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .vault-count-pill {
+      display: inline-block;
+      background: rgba(225, 29, 72, 0.22);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #fda4af;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 999px;
     }
 
     /* Live Tab */
@@ -639,81 +665,51 @@
       max-width: 280px;
     }
 
-    /* Owner Page + Private Chat Tab */
-    .owner-hero {
-      background: linear-gradient(135deg, #1e293b 0%, #18181b 100%);
-      padding: 16px;
+    /* ================= CHAT TAB: SEARCH MODELS TO MESSAGE ================= */
+    .chat-search-header {
+      padding: 14px 16px;
+      background: #121215;
       border-bottom: 1px solid #27272a;
-    }
-
-    .owner-profile-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 10px;
-    }
-
-    .owner-avatar {
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      background: #0284c7;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 22px;
-      font-weight: 800;
-      color: #fff;
-      border: 2px solid #38bdf8;
     }
 
     .verified-badge {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 18px;
-      height: 18px;
+      width: 17px;
+      height: 17px;
       border-radius: 50%;
       background: #1877f2;
       color: #fff;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 800;
       margin-left: 5px;
     }
 
-    .owner-meta {
-      font-size: 12px;
-      color: #cbd5e1;
-      margin-bottom: 12px;
-      line-height: 1.4;
-    }
-
-    .message-owner-btn {
-      background: #1877f2;
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 16px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .private-chat-box {
-      flex: 1;
+    .selected-chat-target {
       display: none;
       flex-direction: column;
-      min-height: 260px;
+      flex: 1;
+      overflow: hidden;
     }
 
-    .private-chat-box.active {
+    .selected-chat-target.active {
       display: flex;
+    }
+
+    .chat-target-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: #18181b;
+      border-bottom: 1px solid #27272a;
     }
 
     .chat-messages {
       flex: 1;
       overflow-y: auto;
-      padding: 12px 14px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -811,56 +807,142 @@
       color: #fff;
     }
 
-    .modal-backdrop {
+    /* ================= FULL-PAGE FACEBOOK-STYLE USER PROFILE ================= */
+    .fullpage-overlay {
       position: absolute;
       inset: 0;
-      z-index: 60;
-      background: rgba(0, 0, 0, 0.84);
+      z-index: 70;
+      background: #09090b;
       display: none;
-      align-items: flex-end;
+      flex-direction: column;
+      overflow-y: auto;
     }
 
-    .modal-backdrop.active {
+    .fullpage-overlay.active {
       display: flex;
     }
 
-    .modal-sheet {
-      width: 100%;
-      max-height: 90%;
-      overflow-y: auto;
-      background: #18181b;
-      border-top-left-radius: 20px;
-      border-top-right-radius: 20px;
-      padding: 22px 20px 34px;
+    .fb-profile-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      background: #121215;
+      border-bottom: 1px solid #27272a;
+      position: sticky;
+      top: 0;
+      z-index: 5;
     }
 
-    .sheet-header {
+    .fb-cover-photo {
+      height: 120px;
+      background: linear-gradient(135deg, #1d4ed8 0%, #be123c 100%);
+      position: relative;
+    }
+
+    .fb-avatar-row {
+      padding: 0 18px;
+      margin-top: -46px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .fb-avatar-wrap {
+      position: relative;
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      border: 4px solid #09090b;
+      background: #27272a;
+      overflow: hidden;
+    }
+
+    .fb-avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .fb-info-card {
+      margin: 14px 16px;
+      background: #121215;
+      border: 1px solid #27272a;
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .fb-detail-row {
       display: flex;
       justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #27272a;
+      font-size: 13px;
+    }
+
+    .fb-detail-row:last-child {
+      border-bottom: none;
+    }
+
+    /* ================= FULL-PAGE SUBSCRIPTION & CHECKOUT ================= */
+    .sub-full-header {
+      display: flex;
       align-items: center;
-      margin-bottom: 16px;
+      justify-content: space-between;
+      padding: 16px 18px;
+      background: #121215;
+      border-bottom: 1px solid #27272a;
     }
 
-    .plan-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
+    .sub-full-body {
+      padding: 18px 18px 34px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .vip-hero-card {
+      background: linear-gradient(135deg, #270e19 0%, #141418 100%);
+      border: 1px solid rgba(225, 29, 72, 0.45);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .vip-perks-list {
+      list-style: none;
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 13px;
+      color: #e4e4e7;
+    }
+
+    .plan-stack {
+      display: flex;
+      flex-direction: column;
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 20px;
     }
 
-    .plan-card {
-      background: #27272a;
+    .plan-row-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 14px 16px;
+      background: #18181b;
       border: 1.5px solid #3f3f46;
-      border-radius: 12px;
-      padding: 12px 8px;
-      text-align: center;
+      border-radius: 14px;
       color: #fff;
       cursor: pointer;
+      text-align: left;
     }
 
-    .plan-card.selected {
+    .plan-row-card.selected {
       border-color: #e11d48;
-      background: rgba(225, 29, 72, 0.16);
+      background: rgba(225, 29, 72, 0.14);
     }
 
     .pay-option {
@@ -869,14 +951,30 @@
       justify-content: space-between;
       width: 100%;
       padding: 14px 16px;
-      background: #27272a;
+      background: #18181b;
       border: 1px solid #3f3f46;
-      border-radius: 12px;
+      border-radius: 14px;
       color: #fff;
-      font-size: 14px;
-      font-weight: 600;
+      font-size: 15px;
+      font-weight: 700;
       cursor: pointer;
-      margin-bottom: 10px;
+      margin-bottom: 11px;
+    }
+
+    .pay-brand-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
 
     .sub-step {
@@ -888,12 +986,12 @@
     }
 
     .spinner {
-      width: 42px;
-      height: 42px;
+      width: 44px;
+      height: 44px;
       border: 4px solid #27272a;
       border-top-color: #007dfe;
       border-radius: 50%;
-      margin: 16px auto 12px;
+      margin: 22px auto 14px;
       animation: spin 0.9s linear infinite;
     }
 
@@ -905,12 +1003,12 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .crypto-tab {
-      padding: 8px 6px;
-      background: #27272a;
+      padding: 10px 6px;
+      background: #18181b;
       border: 1px solid #3f3f46;
       border-radius: 10px;
       color: #fff;
@@ -925,23 +1023,23 @@
     }
 
     .qr-img {
-      width: 160px;
-      height: 160px;
+      width: 175px;
+      height: 175px;
       border-radius: 12px;
       background: #fff;
       padding: 8px;
-      margin: 10px auto;
+      margin: 12px auto;
       display: block;
     }
 
     .addr-box {
-      background: #121215;
+      background: #09090b;
       border: 1px solid #3f3f46;
       border-radius: 10px;
-      padding: 10px;
+      padding: 11px;
       font-size: 12px;
       word-break: break-all;
-      margin: 10px 0;
+      margin: 10px 0 12px;
     }
 
     .short-player-modal {
@@ -970,7 +1068,7 @@
 
   <div class="app-container">
 
-    <!-- 1. 18+ AGE CHECK -->
+    <!-- 1. 18+ AGE CHECK (SKIPPED AUTOMATICALLY FOR EXISTING USERS) -->
     <div class="screen gate-screen active" id="ageGateScreen">
       <div class="badge-18">18+ ADULTS ONLY</div>
       <div class="gate-title">Are you 18 years or older?</div>
@@ -1002,7 +1100,6 @@
 
     <!-- 4. CREATE ACCOUNT FLOW -->
     <div class="screen top-flow-screen" id="createAccountScreen">
-      <!-- Step 1: First name & Last name -->
       <div class="signup-step active" id="signupStepName">
         <div class="page-heading">What's your name?</div>
         <div class="field-row">
@@ -1013,7 +1110,6 @@
         <div class="err-text" id="stepNameErr"></div>
       </div>
 
-      <!-- Step 2: Facebook-style Customized Age Selector -->
       <div class="signup-step" id="signupStepAge">
         <div class="page-heading">What's your birthday?</div>
         <div class="dob-grid">
@@ -1042,7 +1138,6 @@
         <div class="err-text" id="stepAgeErr"></div>
       </div>
 
-      <!-- Step 3: Phone number with country code (Philippines default + India & more) -->
       <div class="signup-step" id="signupStepPhone">
         <div class="page-heading">What's your mobile number?</div>
         <div class="phone-code-row">
@@ -1070,7 +1165,6 @@
         <div class="err-text" id="stepPhoneErr"></div>
       </div>
 
-      <!-- Step 4: Centered Create your 4-digit PIN (2 + 2) with Show/Hide -->
       <div class="signup-step" id="signupStepPin">
         <div class="centered-pin-heading">Create your 4-digit PIN</div>
         <div class="pin-grid-2x2">
@@ -1080,7 +1174,7 @@
           <input type="password" inputmode="numeric" maxlength="1" class="pin-box" id="regPinBox4" />
         </div>
         <div class="pin-visibility-row">
-          <button type="button" class="pin-toggle-btn" id="toggleRegPinBtn" onclick="togglePinVisibility('reg')">
+          <button type="button" class="pin-toggle-btn" onclick="togglePinVisibility('reg')">
             <span id="regPinEye">👁</span>
             <span id="regPinLabel">Show PIN</span>
           </button>
@@ -1119,7 +1213,7 @@
       </div>
 
       <div class="pin-visibility-row">
-        <button type="button" class="pin-toggle-btn" id="toggleLoginPinBtn" onclick="togglePinVisibility('login')">
+        <button type="button" class="pin-toggle-btn" onclick="togglePinVisibility('login')">
           <span id="loginPinEye">👁</span>
           <span id="loginPinLabel">Show PIN</span>
         </button>
@@ -1129,7 +1223,7 @@
       <div class="err-text" id="loginError"></div>
     </div>
 
-    <!-- 7. FACEBOOK-STYLE SUSPENDED ACCOUNT SCREEN -->
+    <!-- 7. SUSPENDED ACCOUNT SCREEN -->
     <div class="screen suspended-screen" id="suspendedScreen">
       <div class="suspended-card">
         <div class="suspended-icon">!</div>
@@ -1145,14 +1239,14 @@
       </div>
     </div>
 
-    <!-- 8. MAIN APP HOME FEED + LIVE + OWNER CHAT -->
+    <!-- 8. MAIN APP HOME FEED + LIVE + MODEL SEARCH CHAT -->
     <div class="screen" id="mainAppScreen">
       <div class="app-top-greeting">
         <div class="greeting-text" id="greetingText">Hi, Member</div>
-        <div class="corner-profile" id="cornerProfileBtn">
+        <button type="button" class="corner-profile" id="cornerProfileBtn">
           <img id="cornerAvatar" src="" />
-          <span style="font-size: 12px; font-weight: 600;" id="cornerName">Profile</span>
-        </div>
+          <span style="font-size: 12px; font-weight: 700; color:#fff;" id="cornerName">Profile</span>
+        </button>
       </div>
 
       <!-- HOME TAB -->
@@ -1164,13 +1258,15 @@
           <div class="models-list" id="modelsList"></div>
 
           <div class="section-heading">Featured Video</div>
-<div class="featured-video-wrap">
-  <div class="featured-video-title">Gcash boss leak</div>
-  <video src="./featured.mp4" controls playsinline preload="metadata" muted></video>
-</div>
+          <div class="featured-video-wrap">
+            <div class="featured-video-title">Gcash boss leak</div>
+            <video src="./featured.mp4" controls playsinline preload="metadata" muted></video>
+          </div>
 
-
-          <div class="section-heading">More Videos (20)</div>
+          <div class="section-heading">
+            <span>Exclusive Clips</span>
+            <span style="font-size:12px; color:#f43f5e; font-weight:700;">4,850+ VIP Videos</span>
+          </div>
           <div class="video-grid" id="videoGrid"></div>
         </div>
       </div>
@@ -1184,34 +1280,55 @@
         <video class="main-video" id="liveVideo" src="./clip.mp4" autoplay muted playsinline preload="auto"></video>
         <div class="lock-overlay" id="lockOverlay">
           <h2>Continue Watching Live</h2>
-          <p>Your free preview has ended. Subscribe now to unlock the full live stream.</p>
+          <p>Your free preview has ended. Subscribe now to unlock the full live stream and message models directly.</p>
           <button class="btn-primary" id="openSubscribeBtn">Subscribe</button>
         </div>
       </div>
 
-      <!-- CHAT / OWNER PAGE TAB -->
+      <!-- CHAT TAB: SEARCH MODEL ACCOUNT TO MESSAGE -->
       <div class="tab-view" id="chatTabView">
-        <div class="owner-hero">
-          <div class="owner-profile-row">
-            <div class="owner-avatar">O</div>
-            <div>
-              <div style="font-size: 16px; font-weight: 800; display:flex; align-items:center;">
-                <span>Account Owner</span>
-                <span class="verified-badge">✓</span>
-              </div>
-              <div style="font-size: 12px; color:#94a3b8;">Official Page · Active Now</div>
+        <div id="chatModelDirectory">
+          <div class="chat-search-header">
+            <div style="font-size: 17px; font-weight: 800; margin-bottom: 10px;">Messages</div>
+            <input class="search-box" id="chatModelSearchInput" placeholder="Search model account to message..." style="margin-bottom:0;" autocomplete="off" />
+          </div>
+          <div style="padding: 12px 16px;">
+            <div style="font-size:11px; color:#a1a1aa; margin-bottom:10px;" id="chatSearchHint">
+              Select or search any verified model account to start messaging
             </div>
+            <div class="models-list" id="chatModelsList"></div>
           </div>
-          <div class="owner-meta">
-            Welcome to my official page. Tap Message to start a private chat with me directly.
-          </div>
-          <button class="message-owner-btn" id="openOwnerChatBtn">💬 Message</button>
         </div>
 
-        <div class="private-chat-box" id="privateChatBox">
+        <!-- Direct Conversation Screen inside Chat Tab -->
+        <div class="selected-chat-target" id="selectedChatConversation">
+          <div class="chat-target-bar">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <button type="button" onclick="backToChatDirectory()" style="background:none; border:none; color:#a1a1aa; font-size:18px; cursor:pointer;">←</button>
+              <img id="activeChatModelAvatar" src="" style="width:36px; height:36px; border-radius:50%; object-fit:cover; border:1.5px solid #e11d48;" />
+              <div>
+                <div style="font-size:14px; font-weight:800; display:flex; align-items:center;">
+                  <span id="activeChatModelName">Model</span>
+                  <span class="verified-badge">✓</span>
+                </div>
+                <div style="font-size:11px; color:#4ade80;">Online · Direct Message</div>
+              </div>
+            </div>
+          </div>
+
           <div class="chat-messages" id="chatMessages"></div>
-          <form class="chat-input-bar" id="chatForm">
-            <input id="chatInput" placeholder="Message Account Owner..." autocomplete="off" />
+
+          <div id="chatSubscribeGateBanner" style="padding:12px 14px; background:#18181b; border-top:1px solid #27272a; text-align:center;">
+            <div style="font-size:12px; color:#d4d4d8; margin-bottom:8px;">
+              VIP Subscription required to message <strong id="gateModelName">this model</strong> directly.
+            </div>
+            <button type="button" class="btn-primary" style="max-width:100%; margin-bottom:0; padding:11px;" onclick="openFullSubscriptionPage()">
+              Subscribe to Unlock Chat
+            </button>
+          </div>
+
+          <form class="chat-input-bar" id="chatForm" style="display:none;">
+            <input id="chatInput" placeholder="Write a message..." autocomplete="off" />
             <button type="submit" class="btn-primary" style="width:auto; max-width:none; margin-bottom:0; padding:10px 16px;">Send</button>
           </form>
         </div>
@@ -1242,84 +1359,227 @@
         <video id="shortPlayerVideo" controls playsinline></video>
       </div>
 
-      <!-- SUBSCRIPTION & PAYMENT MODAL -->
-      <div class="modal-backdrop" id="paymentModal">
-        <div class="modal-sheet">
-          <div class="sheet-header">
-            <h3>Choose Subscription</h3>
-            <button type="button" id="closeModalBtn" style="background:none; border:none; color:#a1a1aa; font-size:24px; cursor:pointer;">&times;</button>
+      <!-- FACEBOOK-STYLE FULL-PAGE USER PROFILE -->
+      <div class="fullpage-overlay" id="userProfileFullPage">
+        <div class="fb-profile-topbar">
+          <button type="button" onclick="closeUserProfilePage()" style="background:none; border:none; color:#fff; font-size:15px; font-weight:700; cursor:pointer;">← Back</button>
+          <span style="font-size:15px; font-weight:800;">Profile</span>
+          <span style="width:40px;"></span>
+        </div>
+
+        <div class="fb-cover-photo"></div>
+        <div class="fb-avatar-row">
+          <div class="fb-avatar-wrap">
+            <img id="fbProfileAvatar" src="" />
+          </div>
+          <label for="fbUpdateAvatarInput" style="background:#27272a; border:1px solid #3f3f46; color:#fff; font-size:12px; font-weight:700; padding:8px 14px; border-radius:10px; cursor:pointer;">
+            Edit Photo
+          </label>
+          <input type="file" id="fbUpdateAvatarInput" accept="image/*" style="display:none;" />
+        </div>
+
+        <div style="padding: 12px 18px 4px;">
+          <div style="font-size:21px; font-weight:800;" id="fbProfileFullName">Member Name</div>
+          <div style="font-size:12px; color:#a1a1aa; margin-top:2px;" id="fbProfileSubBadge">Standard Member · Verified Age 18+</div>
+        </div>
+
+        <div class="fb-info-card">
+          <div style="font-size:14px; font-weight:800; margin-bottom:6px;">Account Details</div>
+          <div class="fb-detail-row">
+            <span style="color:#a1a1aa;">Mobile Number</span>
+            <strong id="fbProfilePhone">+63 ...</strong>
+          </div>
+          <div class="fb-detail-row">
+            <span style="color:#a1a1aa;">Country</span>
+            <strong id="fbProfileCountry">Philippines</strong>
+          </div>
+          <div class="fb-detail-row">
+            <span style="color:#a1a1aa;">Membership</span>
+            <strong id="fbProfilePlanStatus" style="color:#f43f5e;">Free Preview</strong>
+          </div>
+        </div>
+
+        <div style="padding: 6px 16px 28px;">
+          <button type="button" class="btn-primary" style="max-width:100%;" onclick="closeUserProfilePage(); openFullSubscriptionPage();">
+            Upgrade to VIP Membership
+          </button>
+          <button type="button" class="btn-secondary" style="max-width:100%; border-color:#7f1d1d; color:#fca5a5;" id="logoutAccountBtn">
+            Log Out
+          </button>
+        </div>
+      </div>
+
+      <!-- FULL-PAGE SUBSCRIPTION & PAYMENT CHECKOUT -->
+      <div class="fullpage-overlay" id="paymentFullPage">
+        <!-- STEP 1: CHOOSE SUBSCRIPTION (HIDES COMPLETELY ONCE PAYMENT OPTION IS CHOSEN) -->
+        <div class="sub-step active" id="stepSelectPlan" style="height:100%;">
+          <div class="sub-full-header">
+            <span style="font-size:17px; font-weight:800;">Choose Subscription</span>
+            <button type="button" id="closeModalBtn" style="background:#27272a; border:none; color:#fff; width:32px; height:32px; border-radius:50%; font-size:18px; cursor:pointer;">&times;</button>
           </div>
 
-          <div class="sub-step active" id="stepSelectPlan">
-            <div class="plan-grid">
-              <button type="button" class="plan-card selected" data-months="1 Month" data-price="$9" onclick="selectPlan(this)">
-                <div style="font-size:12px; color:#d4d4d8;">1 Month</div>
-                <div style="font-size:18px; font-weight:800;">$9</div>
+          <div class="sub-full-body">
+            <div class="vip-hero-card">
+              <div style="font-size:15px; font-weight:800; color:#fff;">VIP All-Access Pass</div>
+              <ul class="vip-perks-list">
+                <li>✓ Unlimited Full HD Live Streams without interruptions</li>
+                <li>✓ Unlock 4,850+ exclusive full-length videos</li>
+                <li>✓ Direct private messaging with verified model accounts</li>
+              </ul>
+            </div>
+
+            <div style="font-size:13px; font-weight:700; color:#a1a1aa; margin-bottom:8px;">SELECT PLAN</div>
+            <div class="plan-stack">
+              <button type="button" class="plan-row-card selected" data-months="1 Month" data-price="$9" onclick="selectPlan(this)">
+                <div>
+                  <div style="font-size:15px; font-weight:800;">1 Month Access</div>
+                  <div style="font-size:12px; color:#a1a1aa;">Billed once · Full VIP access</div>
+                </div>
+                <div style="font-size:20px; font-weight:800; color:#f43f5e;">$9</div>
               </button>
-              <button type="button" class="plan-card" data-months="3 Months" data-price="$24" onclick="selectPlan(this)">
-                <div style="font-size:12px; color:#d4d4d8;">3 Months</div>
-                <div style="font-size:18px; font-weight:800;">$24</div>
+
+              <button type="button" class="plan-row-card" data-months="3 Months" data-price="$24" onclick="selectPlan(this)">
+                <div>
+                  <div style="font-size:15px; font-weight:800;">3 Months Access <span style="background:#e11d48; font-size:10px; padding:2px 6px; border-radius:6px; margin-left:4px;">POPULAR</span></div>
+                  <div style="font-size:12px; color:#a1a1aa;">$8/mo · Save 11%</div>
+                </div>
+                <div style="font-size:20px; font-weight:800; color:#f43f5e;">$24</div>
               </button>
-              <button type="button" class="plan-card" data-months="12 Months" data-price="$49" onclick="selectPlan(this)">
-                <div style="font-size:12px; color:#d4d4d8;">12 Months</div>
-                <div style="font-size:18px; font-weight:800;">$49</div>
+
+              <button type="button" class="plan-row-card" data-months="12 Months" data-price="$49" onclick="selectPlan(this)">
+                <div>
+                  <div style="font-size:15px; font-weight:800;">12 Months Access <span style="background:#16a34a; font-size:10px; padding:2px 6px; border-radius:6px; margin-left:4px;">BEST VALUE</span></div>
+                  <div style="font-size:12px; color:#a1a1aa;">$4.08/mo · Save 55%</div>
+                </div>
+                <div style="font-size:20px; font-weight:800; color:#f43f5e;">$49</div>
               </button>
             </div>
 
+            <div style="font-size:13px; font-weight:700; color:#a1a1aa; margin-bottom:8px;">SELECT PAYMENT METHOD</div>
+
+            <!-- REAL GCASH ICON -->
             <button type="button" class="pay-option" onclick="openGCashFlow()">
-              <span>📱 GCash</span>
-              <span style="font-size:12px; color:#a1a1aa;">Instant Link</span>
+              <div class="pay-brand-left">
+                <div class="brand-icon-box" style="background:#007dfe;">
+                  <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+                    <circle cx="16" cy="16" r="12" stroke="#ffffff" stroke-width="2.5"/>
+                    <path d="M19.5 13.5C18.7 12.3 17.4 11.6 15.8 11.6C13.2 11.6 11.2 13.5 11.2 16C11.2 18.5 13.2 20.4 15.8 20.4C18.1 20.4 19.9 18.9 20.2 16.7H16" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+                <div style="text-align:left;">
+                  <div>GCash</div>
+                  <div style="font-size:11px; color:#a1a1aa; font-weight:500;">Instant e-wallet checkout</div>
+                </div>
+              </div>
+              <span style="color:#a1a1aa;">›</span>
             </button>
+
+            <!-- REAL CRYPTO ICON -->
             <button type="button" class="pay-option" onclick="openCryptoFlow()">
-              <span>🪙 Crypto</span>
-              <span style="font-size:12px; color:#a1a1aa;">BTC · TRC20 · BEP20</span>
+              <div class="pay-brand-left">
+                <div class="brand-icon-box" style="background:#f59e0b;">
+                  <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+                    <path d="M13 8V24M18 8V24M10.5 11H19C20.7 11 22 12.1 22 13.6C22 14.9 21 15.8 19.6 16C21.3 16.2 22.5 17.3 22.5 18.8C22.5 20.5 21.1 21.6 19.2 21.6H10.5" stroke="#09090b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+                <div style="text-align:left;">
+                  <div>Cryptocurrency</div>
+                  <div style="font-size:11px; color:#a1a1aa; font-weight:500;">BTC · USDT (TRC20 / BEP20)</div>
+                </div>
+              </div>
+              <span style="color:#a1a1aa;">›</span>
             </button>
+
+            <!-- REAL CREDIT/DEBIT CARD ICON -->
             <button type="button" class="pay-option" onclick="openCardFlow()">
-              <span>💳 Card</span>
-              <span style="font-size:12px; color:#a1a1aa;">Notify Admin</span>
+              <div class="pay-brand-left">
+                <div class="brand-icon-box" style="background:#2563eb;">
+                  <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+                    <rect x="4" y="8" width="24" height="16" rx="3" stroke="#ffffff" stroke-width="2.3"/>
+                    <path d="M4 13.5H28" stroke="#ffffff" stroke-width="2.3"/>
+                    <rect x="8" y="17.5" width="5" height="3" rx="0.8" fill="#ffffff"/>
+                  </svg>
+                </div>
+                <div style="text-align:left;">
+                  <div>Credit / Debit Card</div>
+                  <div style="font-size:11px; color:#a1a1aa; font-weight:500;">Visa · Mastercard · JCB</div>
+                </div>
+              </div>
+              <span style="color:#a1a1aa;">›</span>
             </button>
           </div>
+        </div>
 
-          <div class="sub-step" id="stepGCash">
-            <button type="button" onclick="showStep('stepSelectPlan')" style="background:none; border:none; color:#a1a1aa; margin-bottom:12px; cursor:pointer;">← Back</button>
-            <div style="text-align:center;">
-              <div style="display:inline-block; background:#007dfe; color:#fff; font-weight:800; padding:8px 16px; border-radius:12px; margin-bottom:10px;">GCash</div>
-              <div id="gcashPlanSummary" style="font-weight:700; font-size:15px;">1 Month — $9</div>
-              <div id="gcashWaitingState">
-                <div class="spinner"></div>
-                <div style="font-weight:700; font-size:14px;">Connecting to GCash. PLEASE WAIT...</div>
-              </div>
-              <div id="gcashReadyState" style="display:none; margin-top:14px;">
-                <a id="gcashPaymentLinkBtn" href="#" target="_blank" rel="noopener noreferrer" style="display:block; background:#007dfe; color:#fff; padding:14px; border-radius:12px; font-weight:700; text-decoration:none;">
-                  Open GCash Payment Link
-                </a>
-              </div>
+        <!-- STEP 2A: GCASH FULL-PAGE CHECKOUT (NO CHOOSE SUBSCRIPTION HEADER) -->
+        <div class="sub-step" id="stepGCash" style="height:100%;">
+          <div class="sub-full-header">
+            <button type="button" onclick="showStep('stepSelectPlan')" style="background:none; border:none; color:#fff; font-size:14px; font-weight:700; cursor:pointer;">← Change Method</button>
+            <span style="font-size:15px; font-weight:800; color:#38bdf8;">GCash Checkout</span>
+            <button type="button" onclick="closeFullSubscriptionPage()" style="background:none; border:none; color:#a1a1aa; font-size:22px; cursor:pointer;">&times;</button>
+          </div>
+
+          <div class="sub-full-body" style="justify-content:center; align-items:center; text-align:center;">
+            <div style="width:68px; height:68px; border-radius:18px; background:#007dfe; display:flex; align-items:center; justify-content:center; margin-bottom:14px;">
+              <svg width="40" height="40" viewBox="0 0 32 32" fill="none">
+                <circle cx="16" cy="16" r="12" stroke="#ffffff" stroke-width="2.6"/>
+                <path d="M19.5 13.5C18.7 12.3 17.4 11.6 15.8 11.6C13.2 11.6 11.2 13.5 11.2 16C11.2 18.5 13.2 20.4 15.8 20.4C18.1 20.4 19.9 18.9 20.2 16.7H16" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div style="font-size:20px; font-weight:800; margin-bottom:4px;">GCash Express Pay</div>
+            <div id="gcashPlanSummary" style="font-weight:700; font-size:15px; color:#38bdf8; margin-bottom:16px;">1 Month — $9</div>
+
+            <div id="gcashWaitingState" style="background:#121215; border:1px solid #27272a; border-radius:16px; padding:22px; width:100%;">
+              <div class="spinner"></div>
+              <div style="font-weight:700; font-size:14px; margin-bottom:6px;">Connecting to GCash. PLEASE WAIT...</div>
+              <div style="font-size:12px; color:#a1a1aa;">Generating your secure payment link</div>
+            </div>
+
+            <div id="gcashReadyState" style="display:none; width:100%; margin-top:12px;">
+              <a id="gcashPaymentLinkBtn" href="#" target="_blank" rel="noopener noreferrer" style="display:block; background:#007dfe; color:#fff; padding:16px; border-radius:14px; font-size:15px; font-weight:800; text-decoration:none;">
+                Proceed to GCash Payment
+              </a>
             </div>
           </div>
+        </div>
 
-          <div class="sub-step" id="stepCrypto">
-            <button type="button" onclick="showStep('stepSelectPlan')" style="background:none; border:none; color:#a1a1aa; margin-bottom:12px; cursor:pointer;">← Back</button>
-            <div id="cryptoPlanSummary" style="font-weight:700; font-size:14px; margin-bottom:10px;">Pay $9 for 1 Month</div>
+        <!-- STEP 2B: CRYPTO FULL-PAGE CHECKOUT (NO CHOOSE SUBSCRIPTION HEADER) -->
+        <div class="sub-step" id="stepCrypto" style="height:100%;">
+          <div class="sub-full-header">
+            <button type="button" onclick="showStep('stepSelectPlan')" style="background:none; border:none; color:#fff; font-size:14px; font-weight:700; cursor:pointer;">← Change Method</button>
+            <span style="font-size:15px; font-weight:800; color:#fbbf24;">Crypto Payment</span>
+            <button type="button" onclick="closeFullSubscriptionPage()" style="background:none; border:none; color:#a1a1aa; font-size:22px; cursor:pointer;">&times;</button>
+          </div>
+
+          <div class="sub-full-body">
+            <div id="cryptoPlanSummary" style="font-weight:800; font-size:17px; margin-bottom:14px; text-align:center;">Pay $9 for 1 Month</div>
             <div class="crypto-tabs">
               <button type="button" class="crypto-tab active" onclick="switchCrypto('btc', this)">BTC</button>
               <button type="button" class="crypto-tab" onclick="switchCrypto('trx', this)">Tron (TRC20)</button>
               <button type="button" class="crypto-tab" onclick="switchCrypto('bsc', this)">BSC (BEP20)</button>
             </div>
-            <div style="background:#121215; border:1px solid #27272a; border-radius:14px; padding:14px; text-align:center;">
-              <div id="cryptoNetLabel" style="font-size:13px; font-weight:700;">Network: BTC Bitcoin</div>
+            <div style="background:#121215; border:1px solid #27272a; border-radius:16px; padding:18px; text-align:center;">
+              <div id="cryptoNetLabel" style="font-size:14px; font-weight:700; color:#fbbf24;">Network: BTC Bitcoin</div>
               <img id="cryptoQrImg" class="qr-img" alt="QR Code" />
               <div class="addr-box" id="cryptoAddrText"></div>
-              <button type="button" class="btn-primary" style="max-width:100%; margin-bottom:0;" id="copyAddrBtn" onclick="copyCryptoAddr()">Copy Address</button>
+              <button type="button" class="btn-primary" style="max-width:100%; margin-bottom:0;" id="copyAddrBtn" onclick="copyCryptoAddr()">Copy Wallet Address</button>
             </div>
           </div>
+        </div>
 
-          <div class="sub-step" id="stepCard">
-            <button type="button" onclick="showStep('stepSelectPlan')" style="background:none; border:none; color:#a1a1aa; margin-bottom:12px; cursor:pointer;">← Back</button>
-            <div id="cardPlanSummary" style="font-weight:700; font-size:15px; margin-bottom:10px;">Card Checkout</div>
-            <input class="field-input" id="cardHolderInput" placeholder="Cardholder name" />
-            <input class="field-input" id="cardLast4Input" placeholder="Last 4 digits (optional)" maxlength="4" />
-            <button type="button" class="btn-primary" style="max-width:100%;" onclick="submitCardRequest()">Notify Admin</button>
-            <div id="cardStatusText" style="font-size:12px; color:#4ade80;"></div>
+        <!-- STEP 2C: CARD FULL-PAGE CHECKOUT (NO CHOOSE SUBSCRIPTION HEADER) -->
+        <div class="sub-step" id="stepCard" style="height:100%;">
+          <div class="sub-full-header">
+            <button type="button" onclick="showStep('stepSelectPlan')" style="background:none; border:none; color:#fff; font-size:14px; font-weight:700; cursor:pointer;">← Change Method</button>
+            <span style="font-size:15px; font-weight:800; color:#60a5fa;">Card Payment</span>
+            <button type="button" onclick="closeFullSubscriptionPage()" style="background:none; border:none; color:#a1a1aa; font-size:22px; cursor:pointer;">&times;</button>
+          </div>
+
+          <div class="sub-full-body">
+            <div id="cardPlanSummary" style="font-weight:800; font-size:17px; margin-bottom:14px;">Card Checkout</div>
+            <input class="field-input" id="cardHolderInput" placeholder="Cardholder full name" />
+            <input class="field-input" id="cardLast4Input" placeholder="Last 4 digits (optional)" maxlength="4" inputmode="numeric" />
+            <button type="button" class="btn-primary" style="max-width:100%; margin-top:6px;" onclick="submitCardRequest()">Confirm &amp; Notify Billing</button>
+            <div id="cardStatusText" style="font-size:13px; color:#4ade80; margin-top:10px; text-align:center;"></div>
           </div>
         </div>
       </div>
@@ -1430,6 +1690,7 @@
     let pendingMod = null;
     let chosenAvatarBase64 = "";
     let chatSource = null;
+    let activeChatModel = null;
 
     // Populate birthday selectors
     const dobDaySelect = document.getElementById("dobDay");
@@ -1486,7 +1747,7 @@
       document.getElementById(stepId).classList.add("active");
     }
 
-    // 18+ gate: if user already created account and isn't suspended, open main app directly
+    // 18+ gate for new users
     document.getElementById("ageYesBtn").addEventListener("click", () => {
       localStorage.setItem("age18Confirmed", "1");
       if (currentUser && currentUser.firstName) {
@@ -1657,7 +1918,7 @@
         return;
       }
 
-      currentUser = { ...data.user, country: selectedCountry };
+      currentUser = { ...data.user, country: selectedCountry, isSubscribed: false };
       userCountry = selectedCountry;
       savedPhone = phone;
       localStorage.setItem("liveAppSavedPhone", savedPhone);
@@ -1779,9 +2040,56 @@
       document.getElementById("cornerAvatar").src = user.avatar || defaultAvatar;
       showScreen("mainAppScreen");
       renderModels(document.getElementById("modelSearchInput").value || "");
+      renderChatModelsDirectory("");
       connectPrivateChatStream();
     }
 
+    // ================= FACEBOOK-STYLE TOP-CORNER USER PROFILE =================
+    document.getElementById("cornerProfileBtn").addEventListener("click", () => {
+      if (!currentUser) return;
+      document.getElementById("fbProfileAvatar").src = currentUser.avatar || defaultAvatar;
+      document.getElementById("fbProfileFullName").textContent = currentUser.fullName || `${currentUser.firstName} ${currentUser.lastName || ""}`;
+      document.getElementById("fbProfilePhone").textContent = currentUser.phone || savedPhone || "Not set";
+      document.getElementById("fbProfileCountry").textContent = currentUser.country || userCountry || "Philippines";
+      document.getElementById("fbProfilePlanStatus").textContent = currentUser.isSubscribed ? "VIP Member (Active)" : "Free Preview";
+      document.getElementById("fbProfilePlanStatus").style.color = currentUser.isSubscribed ? "#4ade80" : "#f43f5e";
+      document.getElementById("userProfileFullPage").classList.add("active");
+    });
+
+    function closeUserProfilePage() {
+      document.getElementById("userProfileFullPage").classList.remove("active");
+    }
+
+    document.getElementById("fbUpdateAvatarInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file || !currentUser) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = 140;
+          canvas.height = 140;
+          canvas.getContext("2d").drawImage(img, 0, 0, 140, 140);
+          const updatedDataUrl = canvas.toDataURL("image/jpeg", 0.85);
+          currentUser.avatar = updatedDataUrl;
+          localStorage.setItem("liveAppUser", JSON.stringify(currentUser));
+          document.getElementById("fbProfileAvatar").src = updatedDataUrl;
+          document.getElementById("cornerAvatar").src = updatedDataUrl;
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("logoutAccountBtn").addEventListener("click", () => {
+      localStorage.removeItem("liveAppUser");
+      currentUser = null;
+      closeUserProfilePage();
+      showScreen("welcomeScreen");
+    });
+
+    // ================= MODELS LIST & SEARCH =================
     function renderModels(query) {
       const q = (query || "").trim().toLowerCase();
       const noteEl = document.getElementById("countrySuggestionNote");
@@ -1858,14 +2166,18 @@
       if (btnEl) btnEl.classList.add("active");
       if (tab === "home") document.getElementById("homeTabView").classList.add("active");
       if (tab === "live") document.getElementById("liveTabView").classList.add("active");
-      if (tab === "chat") document.getElementById("chatTabView").classList.add("active");
+      if (tab === "chat") {
+        document.getElementById("chatTabView").classList.add("active");
+        renderChatModelsDirectory(document.getElementById("chatModelSearchInput").value || "");
+      }
     }
 
+    // ================= 5 FREE CLIPS + "THOUSANDS MORE VIDEOS" UNLOCK CARD =================
     const videoGrid = document.getElementById("videoGrid");
     const shortPlayerModal = document.getElementById("shortPlayerModal");
     const shortPlayerVideo = document.getElementById("shortPlayerVideo");
 
-    for (let i = 1; i <= 20; i++) {
+    for (let i = 1; i <= 5; i++) {
       const fileName = `./clip${i}.mp4`;
       const card = document.createElement("div");
       card.className = "video-card";
@@ -1888,14 +2200,14 @@
 
       const info = document.createElement("div");
       info.className = "video-card-info";
-      info.textContent = `Short Clip #${i}`;
+      info.textContent = `Preview Clip #${i}`;
 
       card.appendChild(thumbVid);
       card.appendChild(playIcon);
       card.appendChild(info);
 
       card.addEventListener("click", () => {
-        document.getElementById("shortPlayerTitle").textContent = `Short Clip #${i}`;
+        document.getElementById("shortPlayerTitle").textContent = `Preview Clip #${i}`;
         shortPlayerVideo.dataset.fallback = "";
         shortPlayerVideo.src = fileName;
         shortPlayerVideo.onerror = () => {
@@ -1912,18 +2224,38 @@
       videoGrid.appendChild(card);
     }
 
+    // 6th Grid Card: Thousands More Exclusive Videos After Subscribing
+    const vaultCard = document.createElement("div");
+    vaultCard.className = "vault-unlock-card";
+    vaultCard.innerHTML = `
+      <div>
+        <span class="vault-count-pill">+4,850 VIDEOS</span>
+      </div>
+      <div>
+        <div style="font-size:28px; margin-bottom:6px;">🔒</div>
+        <div style="font-size:14px; font-weight:800; line-height:1.3; margin-bottom:6px;">Thousands More Full Videos</div>
+        <div style="font-size:11px; color:#d4d4d8; line-height:1.35;">Subscribe to unlock the entire 4,850+ HD library</div>
+      </div>
+      <div style="background:#e11d48; color:#fff; font-size:12px; font-weight:800; padding:9px; border-radius:9px;">
+        Unlock All
+      </div>
+    `;
+    vaultCard.addEventListener("click", () => openFullSubscriptionPage());
+    videoGrid.appendChild(vaultCard);
+
     document.getElementById("closeShortBtn").addEventListener("click", () => {
       shortPlayerVideo.pause();
       shortPlayerVideo.src = "";
       shortPlayerModal.classList.remove("active");
     });
 
+    // ================= LIVE STREAM 4S LOCK =================
     const liveVideo = document.getElementById("liveVideo");
     const lockOverlay = document.getElementById("lockOverlay");
     let hasLocked = false;
 
     function triggerLock() {
-      if (!hasLocked) {
+      if (!hasLocked && !(currentUser && currentUser.isSubscribed)) {
         hasLocked = true;
         liveVideo.pause();
         liveVideo.classList.add("blurred");
@@ -1941,21 +2273,77 @@
       }, { once: true });
     });
 
-    document.getElementById("openOwnerChatBtn").addEventListener("click", () => {
-      if (!currentUser) {
-        showScreen("welcomeScreen");
+    // ================= CHAT TAB: SEARCH MODEL ACCOUNT TO MESSAGE =================
+    function renderChatModelsDirectory(query) {
+      const q = (query || "").trim().toLowerCase();
+      const container = document.getElementById("chatModelsList");
+      const matches = MODELS.filter(
+        m => !q || m.name.toLowerCase().includes(q) || m.country.toLowerCase().includes(q)
+      );
+
+      if (!matches.length) {
+        container.innerHTML = `<div style="font-size:12px; color:#a1a1aa; padding:8px 0;">No model account found for "${query}".</div>`;
         return;
       }
-      document.getElementById("privateChatBox").classList.add("active");
-      connectPrivateChatStream();
+
+      container.innerHTML = matches
+        .map(m => {
+          const safeName = encodeURIComponent(m.name);
+          return `
+            <div class="model-card">
+              <div class="model-left">
+                <img class="model-avatar" src="${m.img}" alt="${m.name}" onerror="this.onerror=null;this.src='${makeFaceAvatar(m.name)}';" />
+                <div>
+                  <div class="model-name">${m.name} <span class="verified-badge">✓</span></div>
+                  <div class="model-meta">${m.country} · Tap to message</div>
+                </div>
+              </div>
+              <button type="button" class="model-watch-btn" style="background:#1877f2;" onclick="openDirectModelChat('${safeName}')">Message</button>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    document.getElementById("chatModelSearchInput").addEventListener("input", (e) => {
+      renderChatModelsDirectory(e.target.value);
     });
+
+    function openDirectModelChat(encodedName) {
+      const targetName = decodeURIComponent(encodedName);
+      activeChatModel = MODELS.find(m => m.name === targetName) || MODELS[0];
+
+      document.getElementById("chatModelDirectory").style.display = "none";
+      document.getElementById("selectedChatConversation").classList.add("active");
+      document.getElementById("activeChatModelName").textContent = activeChatModel.name;
+      document.getElementById("gateModelName").textContent = activeChatModel.name;
+
+      const avatarEl = document.getElementById("activeChatModelAvatar");
+      avatarEl.src = activeChatModel.img;
+      avatarEl.onerror = () => {
+        avatarEl.onerror = null;
+        avatarEl.src = makeFaceAvatar(activeChatModel.name);
+      };
+
+      const isSub = Boolean(currentUser && currentUser.isSubscribed);
+      document.getElementById("chatSubscribeGateBanner").style.display = isSub ? "none" : "block";
+      document.getElementById("chatForm").style.display = isSub ? "flex" : "none";
+
+      connectPrivateChatStream();
+    }
+
+    function backToChatDirectory() {
+      document.getElementById("selectedChatConversation").classList.remove("active");
+      document.getElementById("chatModelDirectory").style.display = "block";
+    }
 
     function appendPrivateMessage(msg) {
       const box = document.getElementById("chatMessages");
       const row = document.createElement("div");
       row.className = "chat-msg";
       const bubbleClass = msg.isAdmin ? "chat-bubble admin-bubble" : "chat-bubble";
-      const avatarSrc = msg.isAdmin ? defaultAvatar : (msg.avatar || defaultAvatar);
+      const modelImg = activeChatModel ? activeChatModel.img : defaultAvatar;
+      const avatarSrc = msg.isAdmin ? modelImg : (msg.avatar || defaultAvatar);
       row.innerHTML = `
         <img src="${avatarSrc}" />
         <div class="${bubbleClass}">
@@ -1963,7 +2351,9 @@
           <div class="chat-text"></div>
         </div>
       `;
-      row.querySelector(".chat-user").textContent = msg.isAdmin ? "Account Owner ✓" : msg.username;
+      row.querySelector(".chat-user").textContent = msg.isAdmin
+        ? `${activeChatModel ? activeChatModel.name : "Model"} ✓`
+        : msg.username;
       row.querySelector(".chat-text").textContent = msg.text;
       box.appendChild(row);
       box.scrollTop = box.scrollHeight;
@@ -1992,12 +2382,13 @@
 
     document.getElementById("chatForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!currentUser) return;
+      if (!currentUser || !currentUser.isSubscribed) return;
       const input = document.getElementById("chatInput");
       const text = input.value.trim();
       if (!text) return;
       input.value = "";
 
+      const prefix = activeChatModel ? `[To ${activeChatModel.name}] ` : "";
       const res = await fetch("/api/chat/send", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -2005,7 +2396,7 @@
           userKey: currentUser.userKey,
           username: currentUser.fullName,
           avatar: currentUser.avatar,
-          text,
+          text: prefix + text,
           isAdmin: false
         })
       });
@@ -2015,6 +2406,7 @@
       }
     });
 
+    // ================= FULL-PAGE SUBSCRIPTIONS & PAYMENT CHECKOUT =================
     let selectedPlan = { months: "1 Month", price: "$9" };
     let gcashPollTimer = null;
     let currentCryptoKey = "btc";
@@ -2025,22 +2417,25 @@
     };
 
     function showStep(stepId) {
-      document.querySelectorAll(".sub-step").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll("#paymentFullPage .sub-step").forEach(s => s.classList.remove("active"));
       document.getElementById(stepId).classList.add("active");
     }
 
-    document.getElementById("openSubscribeBtn").addEventListener("click", () => {
+    function openFullSubscriptionPage() {
       showStep("stepSelectPlan");
-      document.getElementById("paymentModal").classList.add("active");
-    });
+      document.getElementById("paymentFullPage").classList.add("active");
+    }
 
-    document.getElementById("closeModalBtn").addEventListener("click", () => {
-      document.getElementById("paymentModal").classList.remove("active");
+    function closeFullSubscriptionPage() {
+      document.getElementById("paymentFullPage").classList.remove("active");
       if (gcashPollTimer) clearInterval(gcashPollTimer);
-    });
+    }
+
+    document.getElementById("openSubscribeBtn").addEventListener("click", openFullSubscriptionPage);
+    document.getElementById("closeModalBtn").addEventListener("click", closeFullSubscriptionPage);
 
     function selectPlan(el) {
-      document.querySelectorAll(".plan-card").forEach(c => c.classList.remove("selected"));
+      document.querySelectorAll(".plan-row-card").forEach(c => c.classList.remove("selected"));
       el.classList.add("selected");
       selectedPlan = { months: el.dataset.months, price: el.dataset.price };
     }
@@ -2135,7 +2530,12 @@
           cardLast4: last4 || "Not provided"
         })
       }).catch(() => {});
-      document.getElementById("cardStatusText").textContent = "Admin notified via email.";
+      document.getElementById("cardStatusText").textContent = "Payment request submitted. Billing team notified.";
+    }
+
+    // ================= AUTO-OPEN STRAIGHT INTO APP FOR EXISTING USERS =================
+    if (currentUser && currentUser.firstName) {
+      enterMainApp(currentUser);
     }
   </script>
 
