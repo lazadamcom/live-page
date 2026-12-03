@@ -1465,7 +1465,7 @@
       <div class="tab-view active" id="homeTabView">
         <div class="home-body">
           <input class="search-box" id="modelSearchInput" placeholder="Search accounts by name, age or country" autocomplete="off" />
-          <div class="readable-subnote" id="countrySuggestionNote">Suggested accounts · Type name, age or country</div>
+          <div class="readable-subnote" id="countrySuggestionNote">Suggested accounts · Search by name, age or country</div>
 
           <div class="models-list" id="modelsList"></div>
 
@@ -1731,8 +1731,8 @@
 
           <div class="sub-full-body">
             <div class="crypto-amount-banner">
-              <div class="crypto-fiat-line" id="cryptoFiatAmountText">₱580 (1 Month)</div>
-              <div class="crypto-coin-line" id="cryptoCoinAmountText">0.000580 BTC</div>
+              <div class="crypto-fiat-line" id="cryptoFiatAmountText">₦12,500 (1 Month)</div>
+              <div class="crypto-coin-line" id="cryptoCoinAmountText">Send: 0.000080 BTC</div>
             </div>
 
             <div class="crypto-tabs">
@@ -1860,10 +1860,30 @@
 
     const defaultAvatar = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%2327272a'/><circle cx='50' cy='38' r='18' fill='%23a1a1aa'/><path d='M20 88c0-17 13-30 30-30s30 13 30 30' fill='%23a1a1aa'/></svg>";
 
-    function makePortraitFace(seed, gender = "women") {
-      const g = gender === "men" ? "men" : "women";
-      const photoId = (Math.abs(seed) % 95) + 1;
-      return `https://randomuser.me/api/portraits/${g}/${photoId}.jpg`;
+    // Curated portrait pools grouped by regional appearance so Nigerian/African, Asian, and Western profiles match their country
+    const REGIONAL_PORTRAIT_POOLS = {
+      african: {
+        women: [4, 8, 12, 17, 21, 26, 33, 39, 44, 53, 61, 68, 74, 82, 89],
+        men: [4, 11, 18, 25, 32, 41, 49, 57, 64, 72, 81, 90]
+      },
+      asian: {
+        women: [6, 14, 19, 24, 29, 36, 42, 47, 56, 63, 71, 78, 85, 92],
+        men: [7, 15, 22, 29, 36, 45, 52, 60, 68, 76, 84, 93]
+      },
+      western: {
+        women: [1, 2, 9, 10, 16, 23, 30, 35, 45, 50, 58, 65, 72, 79, 86, 94],
+        men: [1, 2, 9, 14, 21, 28, 35, 44, 51, 59, 66, 74, 83, 91]
+      }
+    };
+
+    function makeRegionalPortrait(regionKey, gender, age, seed) {
+      const poolObj = REGIONAL_PORTRAIT_POOLS[regionKey] || REGIONAL_PORTRAIT_POOLS.western;
+      const list = gender === "men" ? poolObj.men : poolObj.women;
+      // Older ages lean toward higher portrait indices so older profiles look their age
+      const ageBias = age >= 55 ? Math.floor(list.length / 2) : 0;
+      const idx = (Math.abs(seed) + ageBias) % list.length;
+      const portraitNum = list[idx];
+      return `https://randomuser.me/api/portraits/${gender === "men" ? "men" : "women"}/${portraitNum}.jpg`;
     }
 
     function renderFbBadgeHtml(verified) {
@@ -2011,7 +2031,6 @@
       const container = document.getElementById("planStackContainer");
       container.innerHTML = cfg.plans.map((p, idx) => {
         const formattedPrice = `${cfg.symbol}${p.priceNum.toLocaleString()}`;
-        const approxBtc = formatCryptoEquivalent(p.priceNum, cfg.code, "btc");
         const badgeHtml = p.badge === "POPULAR"
           ? `<span style="background:#e11d48; font-size:10px; padding:2px 6px; border-radius:6px; margin-left:4px;">POPULAR</span>`
           : p.badge === "BEST VALUE"
@@ -2021,7 +2040,7 @@
           <button type="button" class="plan-row-card ${idx === 0 ? "selected" : ""}" data-months="${p.months}" data-price="${formattedPrice}" data-price-num="${p.priceNum}" onclick="selectPlan(this)">
             <div>
               <div style="font-size:15px; font-weight:800;">${p.months} Access ${badgeHtml}</div>
-              <div style="font-size:12px; color:#a1a1aa;">${p.sub} · ~${approxBtc}</div>
+              <div style="font-size:12px; color:#a1a1aa;">${p.sub}</div>
             </div>
             <div style="font-size:20px; font-weight:800; color:#f43f5e;">${formattedPrice}</div>
           </button>
@@ -2036,88 +2055,87 @@
       };
     }
 
-    // ================= COUNTRY-MATCHED NAMES, FACES & MOST FOLLOWED =================
+    // ================= COUNTRY-MATCHED NAMES, FACES (AGES 20–80) & MOST FOLLOWED =================
     const COUNTRY_CATALOG = {
       Nigeria: {
+        region: "african",
         firstNames: ["Chidinma", "Amina", "Zainab", "Toluwani", "Ngozi", "Halima", "Blessing", "Folasade", "Kemi", "Chiamaka", "Emeka", "Tunde", "Ibrahim", "Chinedu", "Yusuf"],
         lastNames: ["Okafor", "Adeyemi", "Balogun", "Nwosu", "Abubakar", "Eze", "Ogunleye", "Danladi", "Adekunle", "Okonkwo", "Bello", "Salami"],
-        photoStart: 4,
         topAccounts: [
-          { name: "Chidinma Okafor", country: "Nigeria", age: 23, viewers: "1,840,200 watching", verified: true, img: makePortraitFace(12, "women") },
-          { name: "Amina Abubakar", country: "Nigeria", age: 26, viewers: "1,520,800 watching", verified: true, img: makePortraitFace(24, "women") },
-          { name: "Toluwani Adeyemi", country: "Nigeria", age: 31, viewers: "1,290,450 watching", verified: false, img: makePortraitFace(36, "women") },
-          { name: "Ngozi Nwosu", country: "Nigeria", age: 44, viewers: "980,300 watching", verified: false, img: makePortraitFace(48, "women") }
+          { name: "Chidinma Okafor", country: "Nigeria", age: 23, viewers: "1,840,200 watching", verified: true, img: makeRegionalPortrait("african", "women", 23, 1) },
+          { name: "Amina Abubakar", country: "Nigeria", age: 29, viewers: "1,520,800 watching", verified: true, img: makeRegionalPortrait("african", "women", 29, 3) },
+          { name: "Toluwani Adeyemi", country: "Nigeria", age: 47, viewers: "1,290,450 watching", verified: false, img: makeRegionalPortrait("african", "women", 47, 5) },
+          { name: "Pa Emeka Nwosu", country: "Nigeria", age: 68, viewers: "980,300 watching", verified: false, img: makeRegionalPortrait("african", "men", 68, 7) }
+        ]
+      },
+      Ghana: {
+        region: "african",
+        firstNames: ["Akosua", "Ama", "Efua", "Adwoa", "Abigail", "Serwaa", "Kwame", "Kofi", "Kojo", "Yaw", "Mensah"],
+        lastNames: ["Mensah", "Boateng", "Owusu", "Appiah", "Amoah", "Osei", "Danso", "Agyemang"],
+        topAccounts: [
+          { name: "Akosua Boateng", country: "Ghana", age: 24, viewers: "1,420,100 watching", verified: true, img: makeRegionalPortrait("african", "women", 24, 2) },
+          { name: "Ama Owusu", country: "Ghana", age: 38, viewers: "1,110,600 watching", verified: false, img: makeRegionalPortrait("african", "women", 38, 6) },
+          { name: "Kwame Mensah", country: "Ghana", age: 62, viewers: "840,200 watching", verified: false, img: makeRegionalPortrait("african", "men", 62, 8) }
         ]
       },
       Philippines: {
-        firstNames: ["Jasmine", "Mariel", "Katrina", "Angelica", "Trisha", "Bianca", "Janine", "Mikaela", "Camille", "Rhea", "Paolo", "Marco", "Renz", "Carlo", "Jericho"],
+        region: "asian",
+        firstNames: ["Jasmine", "Mariel", "Katrina", "Angelica", "Trisha", "Bianca", "Janine", "Mikaela", "Camille", "Rhea", "Paolo", "Marco", "Renz", "Carlo"],
         lastNames: ["Reyes", "Santos", "Cruz", "Mendoza", "Flores", "Castillo", "Bautista", "Villanueva", "Torres", "Aquino"],
-        photoStart: 18,
         topAccounts: [
-          { name: "Jasmine Reyes", country: "Philippines", age: 22, viewers: "2,000,520 watching", verified: true, img: makePortraitFace(18, "women") },
-          { name: "Mariel Santos", country: "Philippines", age: 25, viewers: "1,784,310 watching", verified: true, img: makePortraitFace(28, "women") },
-          { name: "Katrina Mendoza", country: "Philippines", age: 34, viewers: "1,410,900 watching", verified: false, img: makePortraitFace(39, "women") },
-          { name: "Angelica Flores", country: "Philippines", age: 49, viewers: "1,120,400 watching", verified: false, img: makePortraitFace(51, "women") }
+          { name: "Jasmine Reyes", country: "Philippines", age: 22, viewers: "2,000,520 watching", verified: true, img: makeRegionalPortrait("asian", "women", 22, 1) },
+          { name: "Mariel Santos", country: "Philippines", age: 31, viewers: "1,784,310 watching", verified: true, img: makeRegionalPortrait("asian", "women", 31, 4) },
+          { name: "Katrina Mendoza", country: "Philippines", age: 58, viewers: "1,410,900 watching", verified: false, img: makeRegionalPortrait("asian", "women", 58, 9) }
         ]
       },
       India: {
+        region: "asian",
         firstNames: ["Ananya", "Priya", "Kavya", "Meera", "Pooja", "Neha", "Diya", "Riya", "Aarav", "Rohan", "Vikram", "Kabir"],
         lastNames: ["Sharma", "Patel", "Nair", "Kapoor", "Verma", "Reddy", "Iyer", "Joshi", "Malhotra", "Kulkarni"],
-        photoStart: 31,
         topAccounts: [
-          { name: "Ananya Sharma", country: "India", age: 24, viewers: "2,450,190 watching", verified: true, img: makePortraitFace(31, "women") },
-          { name: "Priya Patel", country: "India", age: 29, viewers: "2,210,800 watching", verified: true, img: makePortraitFace(41, "women") },
-          { name: "Kavya Nair", country: "India", age: 37, viewers: "1,650,320 watching", verified: false, img: makePortraitFace(52, "women") }
+          { name: "Ananya Sharma", country: "India", age: 24, viewers: "2,450,190 watching", verified: true, img: makeRegionalPortrait("asian", "women", 24, 2) },
+          { name: "Priya Patel", country: "India", age: 42, viewers: "2,210,800 watching", verified: true, img: makeRegionalPortrait("asian", "women", 42, 5) },
+          { name: "Vikram Nair", country: "India", age: 71, viewers: "1,650,320 watching", verified: false, img: makeRegionalPortrait("asian", "men", 71, 6) }
         ]
       },
       "South Korea": {
+        region: "asian",
         firstNames: ["Ji-woo", "Seo-yeon", "Ha-eun", "Min-ji", "Soo-bin", "Ye-jin", "Ji-hoon", "Min-ho", "Do-yun", "Joon-ho"],
         lastNames: ["Kim", "Park", "Lee", "Choi", "Jung", "Kang", "Cho", "Yoon"],
-        photoStart: 44,
         topAccounts: [
-          { name: "Seo-yeon Kim", country: "South Korea", age: 22, viewers: "2,680,450 watching", verified: true, img: makePortraitFace(44, "women") },
-          { name: "Ha-eun Park", country: "South Korea", age: 27, viewers: "1,920,100 watching", verified: false, img: makePortraitFace(55, "women") },
-          { name: "Min-ji Lee", country: "South Korea", age: 41, viewers: "1,310,600 watching", verified: false, img: makePortraitFace(63, "women") }
+          { name: "Seo-yeon Kim", country: "South Korea", age: 22, viewers: "2,680,450 watching", verified: true, img: makeRegionalPortrait("asian", "women", 22, 3) },
+          { name: "Ha-eun Park", country: "South Korea", age: 36, viewers: "1,920,100 watching", verified: false, img: makeRegionalPortrait("asian", "women", 36, 7) },
+          { name: "Min-ho Lee", country: "South Korea", age: 66, viewers: "1,310,600 watching", verified: false, img: makeRegionalPortrait("asian", "men", 66, 9) }
         ]
       },
       Thailand: {
+        region: "asian",
         firstNames: ["Ploy", "Fern", "Mint", "Beam", "Pang", "Looknam", "Nattapong", "Kittipong", "Thanakorn"],
         lastNames: ["Srisai", "Wattana", "Chaiyo", "Boonmee", "Saetang", "Sukhum"],
-        photoStart: 57,
         topAccounts: [
-          { name: "Ploy Srisai", country: "Thailand", age: 23, viewers: "2,890,120 watching", verified: true, img: makePortraitFace(57, "women") },
-          { name: "Fern Wattana", country: "Thailand", age: 32, viewers: "1,740,550 watching", verified: false, img: makePortraitFace(66, "women") },
-          { name: "Mint Chaiyo", country: "Thailand", age: 46, viewers: "1,190,220 watching", verified: false, img: makePortraitFace(74, "women") }
+          { name: "Ploy Srisai", country: "Thailand", age: 23, viewers: "2,890,120 watching", verified: true, img: makeRegionalPortrait("asian", "women", 23, 4) },
+          { name: "Fern Wattana", country: "Thailand", age: 45, viewers: "1,740,550 watching", verified: false, img: makeRegionalPortrait("asian", "women", 45, 8) },
+          { name: "Nattapong Chaiyo", country: "Thailand", age: 64, viewers: "1,190,220 watching", verified: false, img: makeRegionalPortrait("asian", "men", 64, 10) }
         ]
       },
       Brazil: {
+        region: "western",
         firstNames: ["Camila", "Fernanda", "Beatriz", "Larissa", "Juliana", "Mariana", "Rafael", "Lucas", "Gabriel", "Thiago"],
         lastNames: ["Silva", "Santos", "Oliveira", "Souza", "Costa", "Pereira", "Almeida", "Carvalho"],
-        photoStart: 68,
         topAccounts: [
-          { name: "Camila Oliveira", country: "Brazil", age: 25, viewers: "1,950,400 watching", verified: true, img: makePortraitFace(68, "women") },
-          { name: "Fernanda Costa", country: "Brazil", age: 35, viewers: "1,480,900 watching", verified: false, img: makePortraitFace(77, "women") },
-          { name: "Beatriz Pereira", country: "Brazil", age: 52, viewers: "960,150 watching", verified: false, img: makePortraitFace(84, "women") }
-        ]
-      },
-      France: {
-        firstNames: ["Camille", "Chloe", "Manon", "Lea", "Ines", "Clara", "Louis", "Hugo", "Jules", "Theo"],
-        lastNames: ["Laurent", "Dubois", "Moreau", "Simon", "Michel", "Lefebvre", "Roux"],
-        photoStart: 79,
-        topAccounts: [
-          { name: "Camille Laurent", country: "France", age: 26, viewers: "1,620,300 watching", verified: true, img: makePortraitFace(79, "women") },
-          { name: "Manon Moreau", country: "France", age: 38, viewers: "1,240,700 watching", verified: false, img: makePortraitFace(86, "women") },
-          { name: "Lea Simon", country: "France", age: 54, viewers: "890,410 watching", verified: false, img: makePortraitFace(91, "women") }
+          { name: "Camila Oliveira", country: "Brazil", age: 25, viewers: "1,950,400 watching", verified: true, img: makeRegionalPortrait("western", "women", 25, 1) },
+          { name: "Fernanda Costa", country: "Brazil", age: 49, viewers: "1,480,900 watching", verified: false, img: makeRegionalPortrait("western", "women", 49, 6) },
+          { name: "Rafael Silva", country: "Brazil", age: 74, viewers: "960,150 watching", verified: false, img: makeRegionalPortrait("western", "men", 74, 8) }
         ]
       },
       "United States": {
+        region: "western",
         firstNames: ["Hannah", "Madison", "Savannah", "Brooke", "Paige", "Skylar", "Austin", "Tyler", "Brandon", "Caleb"],
         lastNames: ["Miller", "Anderson", "Taylor", "Moore", "Jackson", "White", "Harris", "Thompson"],
-        photoStart: 88,
         topAccounts: [
-          { name: "Hannah Miller", country: "United States", age: 24, viewers: "2,150,800 watching", verified: true, img: makePortraitFace(88, "women") },
-          { name: "Madison Taylor", country: "United States", age: 33, viewers: "1,590,200 watching", verified: false, img: makePortraitFace(93, "women") },
-          { name: "Savannah Moore", country: "United States", age: 47, viewers: "1,040,500 watching", verified: false, img: makePortraitFace(15, "women") }
+          { name: "Hannah Miller", country: "United States", age: 24, viewers: "2,150,800 watching", verified: true, img: makeRegionalPortrait("western", "women", 24, 2) },
+          { name: "Madison Taylor", country: "United States", age: 44, viewers: "1,590,200 watching", verified: false, img: makeRegionalPortrait("western", "women", 44, 7) },
+          { name: "Brandon Moore", country: "United States", age: 77, viewers: "1,040,500 watching", verified: false, img: makeRegionalPortrait("western", "men", 77, 10) }
         ]
       }
     };
@@ -2129,7 +2147,6 @@
         { name: "QC Bae", country: "Philippines", age: 22, img: "./qc-bae.jpg", viewers: "1,428 watching", verified: true }
       ];
 
-      // Add top accounts per country
       for (const cKey of COUNTRY_KEYS) {
         const list = COUNTRY_CATALOG[cKey].topAccounts;
         for (const acc of list) {
@@ -2140,14 +2157,14 @@
         }
       }
 
-      // Generate 10,000 country-consistent profiles with ages 20–56 and ~10% verified
+      // Generate 10,000 country-consistent profiles with ages 20–80 and ~10% verified
       for (let i = 0; i < 10000; i++) {
         const cKey = COUNTRY_KEYS[i % COUNTRY_KEYS.length];
         const pack = COUNTRY_CATALOG[cKey];
         const fn = pack.firstNames[i % pack.firstNames.length];
         const ln = pack.lastNames[Math.floor(i / pack.firstNames.length) % pack.lastNames.length];
-        const gender = i % 6 === 0 ? "men" : "women";
-        const age = 20 + ((i * 7 + cKey.length * 3) % 37); // 20 to 56 yrs (never very old)
+        const gender = i % 5 === 0 ? "men" : "women";
+        const age = 20 + ((i * 11 + cKey.length * 7) % 61); // 20 up to 80 yrs
         const suffix = i >= 120 ? ` ${i + 1}` : "";
         const fullName = `${fn} ${ln}${suffix}`;
         const popularityCount = (15000 + ((i * 7919) % 1850000)).toLocaleString();
@@ -2158,7 +2175,7 @@
           country: cKey,
           age,
           tag: `${cKey} · ${age} yrs`,
-          img: makePortraitFace(pack.photoStart + i * 3, gender),
+          img: makeRegionalPortrait(pack.region, gender, age, i),
           viewers: `${popularityCount} watching`,
           verified: isVerified
         });
@@ -2619,7 +2636,7 @@
       document.getElementById("cornerAvatar").src = user.avatar || defaultAvatar;
       showScreen("mainAppScreen");
       renderModels(document.getElementById("modelSearchInput").value || "");
-      renderChatModelsDirectory("");
+      renderChatModelsDirectory(document.getElementById("chatModelSearchInput").value || "");
       connectPrivateChatStream();
     }
 
@@ -2678,9 +2695,25 @@
       pinBoxes[0].focus();
     });
 
+    // ================= SHARED ACCOUNT SEARCH HELPER (HOME & CHAT) =================
+    function searchAccountsList(query, limit = 25) {
+      const q = (query || "").trim().toLowerCase();
+      if (!q) return [];
+      const startsWithMatches = MODELS.filter(m => m.name.toLowerCase().startsWith(q));
+      const includesMatches = MODELS.filter(
+        m =>
+          !m.name.toLowerCase().startsWith(q) &&
+          (m.name.toLowerCase().includes(q) ||
+            m.country.toLowerCase().includes(q) ||
+            String(m.age).includes(q) ||
+            `${m.age} yrs`.includes(q))
+      );
+      return [...startsWithMatches, ...includesMatches].slice(0, limit);
+    }
+
     // ================= MODELS LIST & SEARCH (NAME, AGE OR COUNTRY) =================
     function renderModels(query) {
-      const q = (query || "").trim().toLowerCase();
+      const q = (query || "").trim();
       const noteEl = document.getElementById("countrySuggestionNote");
       const listEl = document.getElementById("modelsList");
 
@@ -2693,21 +2726,12 @@
         results = (countryList.length ? countryList : fallbackList).slice(0, 5);
         noteEl.textContent = `Suggested in ${userCountry} · Search by name, age or country`;
       } else {
-        const startsWithMatches = MODELS.filter(m => m.name.toLowerCase().startsWith(q));
-        const includesMatches = MODELS.filter(
-          m =>
-            !m.name.toLowerCase().startsWith(q) &&
-            (m.name.toLowerCase().includes(q) ||
-              m.country.toLowerCase().includes(q) ||
-              String(m.age).includes(q) ||
-              `${m.age} yrs`.includes(q))
-        );
-        results = [...startsWithMatches, ...includesMatches].slice(0, 25);
-        noteEl.textContent = `Results for "${query}" (${results.length} shown)`;
+        results = searchAccountsList(q, 25);
+        noteEl.textContent = `Results for "${q}" (${results.length} shown)`;
       }
 
       if (!results.length) {
-        listEl.innerHTML = `<div style="font-size:13px; color:#a1a1aa; padding:8px 2px;">No account found for "${query}".</div>`;
+        listEl.innerHTML = `<div style="font-size:13px; color:#a1a1aa; padding:8px 2px;">No account found for "${q}".</div>`;
         return;
       }
 
@@ -2803,9 +2827,9 @@
       }, { once: true });
     });
 
-    // ================= CHAT TAB: MOST FOLLOWED BY USER COUNTRY =================
+    // ================= CHAT TAB: MOST FOLLOWED BY COUNTRY & SAME SEARCH AS HOME =================
     function renderChatModelsDirectory(query) {
-      const q = (query || "").trim().toLowerCase();
+      const q = (query || "").trim();
       const container = document.getElementById("chatModelsList");
       const hintEl = document.getElementById("chatSearchHint");
 
@@ -2817,20 +2841,12 @@
           ? countryPack.topAccounts.filter(m => m.name !== "QC Bae")
           : MODELS.filter(m => m.name !== "QC Bae" && m.country.toLowerCase() === userCountry.toLowerCase()).slice(0, 5);
       } else {
-        hintEl.textContent = `Matching accounts for "${query}"`;
-        const starts = MODELS.filter(m => m.name.toLowerCase().startsWith(q));
-        const contains = MODELS.filter(
-          m =>
-            !m.name.toLowerCase().startsWith(q) &&
-            (m.name.toLowerCase().includes(q) ||
-              m.country.toLowerCase().includes(q) ||
-              String(m.age).includes(q))
-        );
-        matches = [...starts, ...contains].slice(0, 20);
+        matches = searchAccountsList(q, 25);
+        hintEl.textContent = `Results for "${q}" (${matches.length} shown)`;
       }
 
       if (!matches.length) {
-        container.innerHTML = `<div style="font-size:13px; color:#a1a1aa; padding:8px 0;">No account found for "${query}".</div>`;
+        container.innerHTML = `<div style="font-size:13px; color:#a1a1aa; padding:8px 0;">No account found for "${q}".</div>`;
         return;
       }
 
