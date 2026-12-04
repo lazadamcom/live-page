@@ -1639,7 +1639,7 @@
         <div class="landing-hero-card">
           <div class="landing-kicker">Global Live &amp; Chat</div>
           <h1 class="landing-catchphrase">Choose the right one for you from the million users on Live App.</h1>
-          <button class="landing-download-btn" id="downloadAppBtn">Install App</button>
+          <button class="landing-download-btn" id="downloadAppBtn">Download App</button>
         </div>
 
         <div class="landing-live-card">
@@ -1649,7 +1649,7 @@
       </div>
     </div>
 
-    <!-- 2. WELCOME TO LIVE APP (INSIDE INSTALLED APP) -->
+    <!-- 2. WELCOME TO LIVE APP (INSIDE INSTALLED PWA) -->
     <div class="screen top-flow-screen" id="welcomeScreen" style="align-items:center; text-align:center; justify-content:center;">
       <img src="./icon.png" alt="Live App" class="app-brand-logo" onerror="this.onerror=null;this.src='./logo.png';" style="margin-bottom: 14px;" />
       <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 22px;">Welcome to Live App</h2>
@@ -2230,11 +2230,23 @@
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
 
-    const isInstalledApp =
+    let deferredPrompt = null;
+
+    const isInstalledPwa =
       window.matchMedia("(display-mode: standalone)").matches ||
       window.matchMedia("(display-mode: fullscreen)").matches ||
       window.matchMedia("(display-mode: minimal-ui)").matches ||
       window.navigator.standalone === true;
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredPrompt = null;
+      showScreen("welcomeScreen");
+    });
 
     const BLANK_AVATAR_DATA =
       "data:image/svg+xml;charset=UTF-8," +
@@ -2999,7 +3011,6 @@
     let MODELS = buildDirectory();
     let activeSearchGenderFilter = "all";
 
-    let deferredPrompt = null;
     let currentUser = JSON.parse(localStorage.getItem("liveAppUser") || "null");
     let savedPhone = localStorage.getItem("liveAppSavedPhone") || (currentUser ? currentUser.phone : "");
     let userCountry = localStorage.getItem("liveAppCountry") || (currentUser && currentUser.country) || "United States";
@@ -3057,16 +3068,6 @@
       label.style.color = age >= 18 ? "#38bdf8" : "#f87171";
     }
     updateCalculatedAge();
-
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-    });
-
-    window.addEventListener("appinstalled", () => {
-      deferredPrompt = null;
-      showScreen("welcomeScreen");
-    });
 
     function showScreen(screenId) {
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
@@ -4541,7 +4542,7 @@
 
     if (currentUser && currentUser.firstName) {
       enterMainApp(currentUser);
-    } else if (isInstalledApp) {
+    } else if (isInstalledPwa) {
       showScreen("welcomeScreen");
     } else {
       showScreen("landingScreen");
