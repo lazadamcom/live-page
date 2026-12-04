@@ -536,7 +536,7 @@
       display: none;
       flex: 1;
       overflow-y: auto;
-      padding-bottom: 76px;
+      padding-bottom: 84px;
       position: relative;
     }
 
@@ -954,7 +954,11 @@
       max-width: 280px;
     }
 
-    /* ================= CHAT TAB ================= */
+    /* ================= CHAT TAB (ALWAYS ABOVE BOTTOM NAV) ================= */
+    #chatTabView.active {
+      padding-bottom: 72px;
+    }
+
     .chat-search-header {
       padding: 14px 16px;
       background: #121215;
@@ -972,6 +976,7 @@
       display: none;
       flex-direction: column;
       flex: 1;
+      min-height: 0;
       overflow: hidden;
     }
 
@@ -986,12 +991,14 @@
       padding: 10px 14px;
       background: #18181b;
       border-bottom: 1px solid #27272a;
+      flex-shrink: 0;
     }
 
     .chat-messages {
       flex: 1;
+      min-height: 80px;
       overflow-y: auto;
-      padding: 14px 14px 24px;
+      padding: 14px 14px 16px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -1041,12 +1048,23 @@
       color: #f4f4f5;
     }
 
+    .chat-subscribe-gate-banner {
+      padding: 12px 14px 16px;
+      background: #141418;
+      border-top: 1px solid #27272a;
+      text-align: center;
+      flex-shrink: 0;
+      z-index: 15;
+    }
+
     .chat-input-bar {
       display: flex;
       gap: 8px;
-      padding: 10px 12px;
+      padding: 10px 12px 14px;
       border-top: 1px solid #27272a;
       background: #121215;
+      flex-shrink: 0;
+      z-index: 15;
     }
 
     .chat-input-bar input {
@@ -2032,7 +2050,7 @@
           <div class="chat-target-bar">
             <div style="display:flex; align-items:center; gap:10px;">
               <button type="button" onclick="backToChatDirectory()" style="background:none; border:none; color:#a1a1aa; font-size:18px; cursor:pointer;">←</button>
-              <img id="activeChatModelAvatar" src="" style="width:36px; height:36px; border-radius:50%; object-fit:cover; border:1.5px solid #e11d48;" />
+              <img id="activeChatModelAvatar" src="" style="width:36px; height:36px; border-radius:50%; object-fit:cover; object-position:top center; border:1.5px solid #e11d48;" />
               <div>
                 <div style="font-size:14px; font-weight:800; display:inline-flex; align-items:center; gap:5px;">
                   <span id="activeChatModelName">Account</span>
@@ -2045,7 +2063,7 @@
 
           <div class="chat-messages" id="chatMessages"></div>
 
-          <div id="chatSubscribeGateBanner" style="padding:12px 14px; background:#18181b; border-top:1px solid #27272a; text-align:center;">
+          <div id="chatSubscribeGateBanner" class="chat-subscribe-gate-banner">
             <div style="font-size:12px; color:#d4d4d8; margin-bottom:8px;">
               VIP Subscription required to message <strong id="gateModelName">this account</strong> directly.
             </div>
@@ -2511,7 +2529,7 @@
       deferredPrompt = null;
     });
 
-    /* ================= REGION-ACCURATE PORTRAIT SYSTEM (ZERO BLINK / ZERO RETRY LOOP) ================= */
+    /* ================= REGION-ACCURATE PORTRAIT + REAL PHOTO + SHUFFLED MIX ================= */
     const REGION_TONES = {
       eastAsia: {
         skin: ["#f7d7c4", "#f3cbb6", "#ecd0bd", "#e5c1a8"],
@@ -2563,17 +2581,30 @@
 
     const PORTRAIT_CACHE = new Map();
 
-    function buildRegionAccuratePortrait(country, gender, seedNum) {
+    // Curated real photo indices for women and men (including varied ages, not elderly)
+    const REAL_FEMALE_PHOTO_IDS = [
+      44, 47, 49, 65, 68, 26, 32, 35, 39, 41, 17, 21, 24, 52, 56, 63, 72, 76, 81, 89,
+      12, 19, 28, 36, 45, 55, 61, 67, 74, 82, 90, 94
+    ];
+    const REAL_MALE_PHOTO_IDS = [
+      32, 41, 45, 52, 57, 61, 64, 71, 75, 83, 18, 22, 29, 36, 48, 54, 62, 68, 77, 85,
+      11, 16, 25, 34, 43, 51, 59, 66, 73, 79, 88, 92
+    ];
+
+    function buildIllustratedAvatar(country, gender, seedNum, ageGroup = "young") {
       const regionKey = COUNTRY_REGION_MAP[country] || "anglo";
       const reg = REGION_TONES[regionKey];
       const isFemale = gender === "Female";
-      const cacheKey = `${regionKey}_${isFemale ? "F" : "M"}_${seedNum}`;
+      const cacheKey = `svg_${regionKey}_${isFemale ? "F" : "M"}_${seedNum}_${ageGroup}`;
       if (PORTRAIT_CACHE.has(cacheKey)) {
         return PORTRAIT_CACHE.get(cacheKey);
       }
 
       const skin = reg.skin[seedNum % reg.skin.length];
-      const hair = reg.hair[(seedNum * 3) % reg.hair.length];
+      let hair = reg.hair[(seedNum * 3) % reg.hair.length];
+      if (ageGroup === "mature") {
+        hair = "#4b4e58";
+      }
       const eyes = reg.eyes;
       const shirts = ["#be123c", "#1d4ed8", "#0f766e", "#6d28d9", "#b45309", "#1e293b"];
       const shirt = shirts[(seedNum * 5 + country.length) % shirts.length];
@@ -2628,6 +2659,10 @@
         ? `<path d="M54 66 Q60 70.5 66 66" stroke="#b94a5a" stroke-width="2.3" fill="none" stroke-linecap="round"/>`
         : `<path d="M54 66 Q60 69 66 66" stroke="#7c4a3a" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
 
+      const matureLines = ageGroup === "mature"
+        ? `<path d="M44 59 Q45 62 46 63" stroke="#8a5a44" stroke-width="1.2" fill="none" opacity="0.65"/><path d="M76 59 Q75 62 74 63" stroke="#8a5a44" stroke-width="1.2" fill="none" opacity="0.65"/>`
+        : "";
+
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
         <rect width="120" height="120" rx="60" fill="#14141c"/>
         ${isFemale ? hairLayer : ""}
@@ -2637,6 +2672,7 @@
         ${!isFemale ? hairLayer : ""}
         ${browLayer}
         ${eyeLayer}
+        ${matureLines}
         <path d="M60 53 L58.5 60 L61.5 60.5" stroke="#8a5a44" stroke-width="1.6" fill="none" stroke-linecap="round"/>
         ${mouthLayer}
       </svg>`;
@@ -2646,11 +2682,34 @@
       return dataUrl;
     }
 
-    const BLANK_AVATAR_DATA = buildRegionAccuratePortrait("United States", "Female", 1);
+    function buildAccountPhoto(country, gender, seedNum, preferReal = false, ageGroup = "young") {
+      const fallbackAvatar = buildIllustratedAvatar(country, gender, seedNum, ageGroup);
+      if (!preferReal) {
+        return fallbackAvatar;
+      }
+      const isFemale = gender === "Female";
+      const pool = isFemale ? REAL_FEMALE_PHOTO_IDS : REAL_MALE_PHOTO_IDS;
+      const photoId = pool[Math.abs(seedNum) % pool.length];
+      const folder = isFemale ? "women" : "men";
+      return `https://randomuser.me/api/portraits/${folder}/${photoId}.jpg`;
+    }
 
-    function handleStaticAvatarError(imgEl, country, gender, seedNum) {
+    const BLANK_AVATAR_DATA = buildIllustratedAvatar("United States", "Female", 1, "young");
+
+    function handleStaticAvatarError(imgEl, country, gender, seedNum, ageGroup = "young") {
       imgEl.onerror = null;
-      imgEl.src = buildRegionAccuratePortrait(country || "United States", gender || "Female", seedNum || 1);
+      imgEl.src = buildIllustratedAvatar(country || "United States", gender || "Female", seedNum || 1, ageGroup);
+    }
+
+    function attachSmartAvatarFallback(rootEl) {
+      if (!rootEl) return;
+      rootEl.querySelectorAll("img[data-fallback-avatar]").forEach(img => {
+        img.addEventListener("error", function () {
+          if (this.dataset.fbApplied === "1") return;
+          this.dataset.fbApplied = "1";
+          this.src = decodeURIComponent(this.dataset.fallbackAvatar || "");
+        }, { once: true });
+      });
     }
 
     const TESTIMONY_SLIDES = [
@@ -2670,12 +2729,12 @@
         badge: "Love Across Borders",
         quote: "Distance never stopped us once we started talking live. We went from late-night video chats across oceans to planning our life together in person.",
         couple: "Mateo & Sofia",
-        route: "Connected from Toronto → Madrid · Global Match",
-        countryA: "Canada",
-        genderA: "Male",
+        route: "Connected from Manila → Toronto · Global Match",
+        countryA: "Philippines",
+        genderA: "Female",
         seedA: 24,
-        countryB: "Philippines",
-        genderB: "Female",
+        countryB: "Canada",
+        genderB: "Male",
         seedB: 31
       },
       {
@@ -2716,8 +2775,8 @@
       if (!slide || !bodyEl) return;
       if (badgeEl) badgeEl.textContent = slide.badge;
 
-      const avatarA = buildRegionAccuratePortrait(slide.countryA, slide.genderA, slide.seedA);
-      const avatarB = buildRegionAccuratePortrait(slide.countryB, slide.genderB, slide.seedB);
+      const avatarA = buildIllustratedAvatar(slide.countryA, slide.genderA, slide.seedA, "young");
+      const avatarB = buildIllustratedAvatar(slide.countryB, slide.genderB, slide.seedB, "young");
 
       bodyEl.innerHTML = `
         <p class="testimony-quote">“${slide.quote}”</p>
@@ -3169,9 +3228,20 @@
         last: ["Abdullah", "Rahman", "Ismail", "Hassan", "Tan", "Lim", "Lee", "Subramaniam", "Mutu", "Zainal", "Mohamad", "Yusof", "Cheah", "Ong", "Azman", "Krishnan"]
       },
       Philippines: {
-        femaleFirst: ["Sofia", "Bea", "Alyssa", "Camille", "Trisha", "Kyla", "Danica", "Nicole", "Patricia", "Angelica", "Denise", "Jasmine", "Bianca", "Clarissa", "Giselle", "Marisol", "Janelle", "Celine", "Tanya", "Rhea"],
-        maleFirst: ["Miguel", "Gabriel", "Rafael", "Lorenzo", "Joaquin", "Mateo", "Angelo", "Christian", "Paolo", "Marco", "Adrian", "Jericho", "Kevin", "Carlo", "Enzo", "Dominic", "Renz", "Jomar", "Nico", "Alden"],
-        last: ["Reyes", "Santos", "Cruz", "Mendoza", "Bautista", "Villanueva", "Ramos", "Aquino", "Morales", "Navarro", "Castro", "Flores", "Garcia", "Torres", "Dela Cruz", "Soriano"]
+        femaleFirst: [
+          "Sofia", "Bea", "Alyssa", "Camille", "Trisha", "Kyla", "Danica", "Nicole", "Patricia", "Angelica",
+          "Denise", "Jasmine", "Bianca", "Clarissa", "Giselle", "Marisol", "Janelle", "Celine", "Tanya", "Rhea",
+          "Marites", "Rowena", "Evelyn", "Lorna", "Jocelyn", "Maricel", "Charito", "Nenita", "Rosalie", "Carmela"
+        ],
+        maleFirst: [
+          "Miguel", "Gabriel", "Rafael", "Lorenzo", "Joaquin", "Mateo", "Angelo", "Christian", "Paolo", "Marco",
+          "Adrian", "Jericho", "Kevin", "Carlo", "Enzo", "Dominic", "Renz", "Jomar", "Nico", "Alden",
+          "Rodel", "Reynaldo", "Danilo", "Fernando", "Eduardo", "Rolando", "Arnel", "Ramon", "Noel", "Virgilio"
+        ],
+        last: [
+          "Reyes", "Santos", "Cruz", "Mendoza", "Bautista", "Villanueva", "Ramos", "Aquino", "Morales", "Navarro",
+          "Castro", "Flores", "Garcia", "Torres", "Dela Cruz", "Soriano", "Castillo", "Domingo", "Alvarez", "Mercado"
+        ]
       },
       Singapore: {
         femaleFirst: ["Rachel", "Cheryl", "Valerie", "Nadiah", "Clarissa", "Michelle", "Jolene", "Serene", "Pei Ling", "Xin Yi", "Mei Xuan", "Hui Min", "Chloe", "Nicole", "Natalie", "Hannah", "Shermaine", "Jia En", "Aishah", "Priyanka"],
@@ -3255,12 +3325,17 @@
       }
     };
 
-    function buildAccountPhoto(country, gender, indexInCountry) {
-      return {
-        url: buildRegionAccuratePortrait(country, gender, indexInCountry),
-        faceSeed: indexInCountry,
-        isFemale: gender === "Female"
-      };
+    function deterministicShuffle(arr, seed) {
+      const copy = arr.slice();
+      let s = (seed * 9301 + 49297) % 233280;
+      for (let i = copy.length - 1; i > 0; i--) {
+        s = (s * 9301 + 49297) % 233280;
+        const j = Math.floor((s / 233280) * (i + 1));
+        const tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
+      }
+      return copy;
     }
 
     function buildDirectory() {
@@ -3276,7 +3351,9 @@
         name: "QC Bae",
         gender: "Female",
         country: "Philippines",
+        ageGroup: "young",
         img: "./qc.jpg",
+        fallbackAvatar: buildIllustratedAvatar("Philippines", "Female", 1, "young"),
         faceSeed: 1,
         isFemale: true,
         viewers: "1,428 watching",
@@ -3295,27 +3372,48 @@
         const countForCountry = perCountryBase + (remainder > 0 ? 1 : 0);
         if (remainder > 0) remainder--;
 
+        const isPh = country === "Philippines";
+        const shuffledFemaleNames = isPh
+          ? deterministicShuffle(cfg.femaleFirst, 701 + cIdx)
+          : cfg.femaleFirst;
+        const shuffledMaleNames = isPh
+          ? deterministicShuffle(cfg.maleFirst, 907 + cIdx)
+          : cfg.maleFirst;
+        const shuffledLastNames = isPh
+          ? deterministicShuffle(cfg.last, 1201 + cIdx)
+          : cfg.last;
+
+        const countryItems = [];
         for (let i = 0; i < countForCountry; i++) {
           const isFemale = i % 2 === 0;
           const gender = isFemale ? "Female" : "Male";
-          const firstPool = isFemale ? cfg.femaleFirst : cfg.maleFirst;
+          const firstPool = isFemale ? shuffledFemaleNames : shuffledMaleNames;
           const fName = firstPool[(i * 7 + cIdx * 13) % firstPool.length];
-          const lName = cfg.last[(i * 11 + cIdx * 17) % cfg.last.length];
+          const lName = shuffledLastNames[(i * 11 + cIdx * 17) % shuffledLastNames.length];
           const fullName = `${fName} ${lName}`;
-          const photoInfo = buildAccountPhoto(country, gender, i + 1 + cIdx * 19);
+
+          // For Philippines: include ~35% slightly older/mature (35-52, not elderly) and ~45% avatars mixed with ~55% real photos
+          const ageGroup = (isPh && i % 3 === 1) ? "mature" : "young";
+          const preferReal = isPh ? ((i * 3 + cIdx) % 11) < 6 : false;
+          const seedNum = i + 1 + cIdx * 19;
+          const fallbackAvatar = buildIllustratedAvatar(country, gender, seedNum, ageGroup);
+          const imgUrl = buildAccountPhoto(country, gender, seedNum, preferReal, ageGroup);
+
           const isLive = (i % 10) < 4;
           const viewersNum = 450 + ((globalId * 1973) % 48000);
           const videosCount = 28 + ((globalId * 37) % 240);
           const photosCount = 65 + ((globalId * 73) % 620);
 
-          list.push({
+          countryItems.push({
             id: `acc_${globalId}`,
             name: fullName,
             gender,
             country,
-            img: photoInfo.url,
-            faceSeed: photoInfo.faceSeed,
-            isFemale: photoInfo.isFemale,
+            ageGroup,
+            img: imgUrl,
+            fallbackAvatar,
+            faceSeed: seedNum,
+            isFemale,
             viewers: `${viewersNum.toLocaleString()} watching`,
             verified: globalId % 7 === 0,
             isLive,
@@ -3327,6 +3425,11 @@
           });
           globalId++;
         }
+
+        const orderedCountryItems = isPh
+          ? deterministicShuffle(countryItems, 4242 + cIdx)
+          : countryItems;
+        list.push(...orderedCountryItems);
       }
 
       return list;
@@ -3942,7 +4045,7 @@
       const mainPhotoEl = document.getElementById("accDetailMainPhoto");
       mainPhotoEl.src = acc.img;
       mainPhotoEl.alt = acc.name;
-      mainPhotoEl.onerror = () => handleStaticAvatarError(mainPhotoEl, acc.country, acc.gender, acc.faceSeed || 1);
+      mainPhotoEl.onerror = () => handleStaticAvatarError(mainPhotoEl, acc.country, acc.gender, acc.faceSeed || 1, acc.ageGroup || "young");
 
       document.getElementById("accDetailName").textContent = acc.name;
       document.getElementById("accDetailBadge").innerHTML = renderFbBadgeHtml(acc.verified);
@@ -3969,7 +4072,7 @@
         const label = isVid ? `▶ Video #${idx + 1}` : `🖼 Photo #${idx + 1}`;
         const tileImg = acc.name === "QC Bae"
           ? "./qc.jpg"
-          : buildRegionAccuratePortrait(acc.country, acc.gender, (acc.faceSeed || 1) + idx);
+          : buildIllustratedAvatar(acc.country, acc.gender, (acc.faceSeed || 1) + idx, acc.ageGroup || "young");
         return `
           <div class="acc-locked-tile" onclick="handleLockedAccountMediaClick('${isVid ? "videos" : "photos"}')">
             <img src="${tileImg}" alt="${label}" />
@@ -4072,10 +4175,11 @@
 
     function renderAccountCardHtml(m, actionBtnHtml) {
       const safeName = encodeURIComponent(m.name);
+      const safeFallback = encodeURIComponent(m.fallbackAvatar || BLANK_AVATAR_DATA);
       return `
         <div class="model-card">
           <div class="model-left" onclick="openAccountProfileByName('${safeName}')">
-            <img class="model-avatar" src="${m.img}" alt="${m.name}" />
+            <img class="model-avatar" src="${m.img}" data-fallback-avatar="${safeFallback}" alt="${m.name}" />
             <div>
               <div class="model-name">${m.name}${renderFbBadgeHtml(m.verified)}</div>
               <div class="model-meta">${m.gender} · ${m.country}</div>
@@ -4117,6 +4221,7 @@
           return renderAccountCardHtml(m, btn);
         })
         .join("");
+      attachSmartAvatarFallback(listEl);
     }
 
     const liveVideo = document.getElementById("liveVideo");
@@ -4269,6 +4374,7 @@
           return renderAccountCardHtml(m, btn);
         })
         .join("");
+      attachSmartAvatarFallback(container);
     }
 
     document.getElementById("chatModelSearchInput").addEventListener("input", (e) => {
@@ -4287,6 +4393,10 @@
 
       const avatarEl = document.getElementById("activeChatModelAvatar");
       avatarEl.src = activeChatModel.img;
+      avatarEl.onerror = () => {
+        avatarEl.onerror = null;
+        avatarEl.src = activeChatModel.fallbackAvatar || BLANK_AVATAR_DATA;
+      };
 
       const isSub = Boolean(currentUser && currentUser.isSubscribed);
       document.getElementById("chatSubscribeGateBanner").style.display = isSub ? "none" : "block";
