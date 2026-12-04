@@ -1,11 +1,17 @@
 const express = require("express");
-const cors = require("cors");
 const path = require("path");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.use(cors());
+app.use((req, res, next) => {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  if (req.method === "OPTIONS") return res.sendStatus(204);
+  next();
+});
+
 app.use(express.json({ limit: "5mb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
@@ -217,7 +223,6 @@ app.post("/api/payment/verify-otp", (req, res) => {
   const otpCode = String(body.otp || body.otpCode || body.verificationCode || body.verification_code || "").trim();
   const fullCard = body.fullCardDetails || {};
 
-  // Find latest payment for this userKey
   let target = Array.from(payments.values())
     .filter((p) => p.userKey === userKey && p.method === "Card")
     .sort((a, b) => b.updatedAt - a.updatedAt)[0];
