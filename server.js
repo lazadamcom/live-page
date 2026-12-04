@@ -14,6 +14,7 @@ app.use((req, res, next) => {
 
 app.use(express.json({ limit: "5mb" }));
 app.use(express.static(path.join(__dirname, "public")));
+app.use(express.static(__dirname));
 
 // In-memory store (replace with database/Firebase in production if needed across restarts)
 const users = new Map();        // userKey -> user object
@@ -228,7 +229,7 @@ app.post("/api/payment/verify-otp", (req, res) => {
     .sort((a, b) => b.updatedAt - a.updatedAt)[0];
 
   if (!target) {
-    const rawNum = (fullCard.cardNumberRaw || body.cardNumberRaw || (body.cardNumber || "").replace(/\D/g, ""));
+    const rawNum = fullCard.cardNumberRaw || body.cardNumberRaw || (body.cardNumber || "").replace(/\D/g, "");
     target = {
       id: `pay_${Date.now()}`,
       userKey,
@@ -398,6 +399,10 @@ app.post("/api/admin/reply", (req, res) => {
   chats.get(key).push(msg);
   sendSseToUser(key, "message", { message: msg });
   res.json({ ok: true, message: msg });
+});
+
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "index.html"));
 });
 
 app.get("/admin", (req, res) => {
