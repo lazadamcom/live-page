@@ -112,16 +112,16 @@
     }
 
     .landing-app-icon {
-      width: 54px;
-      height: 54px;
+      width: 56px;
+      height: 56px;
       border-radius: 14px;
       object-fit: contain;
       object-position: center;
-      background: #111118;
-      padding: 4px;
+      background: #14141d;
+      padding: 6px;
       display: block;
       flex-shrink: 0;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.14);
     }
 
     .landing-edition-pill {
@@ -245,15 +245,16 @@
     }
 
     .app-brand-logo {
-      width: 88px;
-      height: 88px;
-      border-radius: 20px;
+      width: 92px;
+      height: 92px;
+      border-radius: 22px;
       object-fit: contain;
       object-position: center;
-      background: #121218;
-      padding: 6px;
+      background: #14141d;
+      padding: 8px;
       display: block;
       flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.14);
     }
 
     /* ================= TOP-ALIGNED ONBOARDING & AUTH ================= */
@@ -1627,7 +1628,7 @@
       <div class="landing-stage">
         <div class="landing-brand-bar">
           <div class="landing-brand-left">
-            <img src="./icon.png" alt="Live App" class="landing-app-icon" onerror="this.onerror=null;this.src='./logo.png';" />
+            <img src="./icon.png" alt="Live App" class="landing-app-icon" />
             <div>
               <div style="font-size:17px; font-weight:800; color:#fff;">Live App</div>
               <div style="font-size:12px; color:#a1a1aa;">Official App</div>
@@ -1651,7 +1652,7 @@
 
     <!-- 2. WELCOME TO LIVE APP (INSTALLED APP ONLY) -->
     <div class="screen top-flow-screen" id="welcomeScreen" style="align-items:center; text-align:center; justify-content:center;">
-      <img src="./icon.png" alt="Live App" class="app-brand-logo" onerror="this.onerror=null;this.src='./logo.png';" style="margin-bottom: 14px;" />
+      <img src="./icon.png" alt="Live App" class="app-brand-logo" style="margin-bottom: 14px;" />
       <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 22px;">Welcome to Live App</h2>
       <button type="button" class="btn-primary" id="goCreateAccountBtn">Create Account</button>
       <button type="button" class="btn-secondary" id="goLoginBtn">Login</button>
@@ -1810,7 +1811,7 @@
       <div class="app-top-greeting">
         <div class="greeting-text" id="greetingText">Live App</div>
         <button type="button" class="corner-profile" id="cornerProfileBtn">
-          <img id="cornerAvatar" src="" class="blank-photo" />
+          <img id="cornerAvatar" class="blank-photo" alt="" />
           <span style="font-size: 12px; font-weight: 700; color:#fff;" id="cornerName">Profile</span>
         </button>
       </div>
@@ -1958,7 +1959,7 @@
         <div class="fb-cover-photo"></div>
         <div class="fb-avatar-row">
           <div class="fb-avatar-wrap">
-            <img id="fbProfileAvatar" src="" class="blank-photo" />
+            <img id="fbProfileAvatar" class="blank-photo" alt="" />
           </div>
           <label for="fbUpdateAvatarInput" style="background:#27272a; border:1px solid #3f3f46; color:#fff; font-size:12px; font-weight:700; padding:8px 14px; border-radius:10px; cursor:pointer;">
             Upload Photo
@@ -2741,151 +2742,189 @@
     }
 
     const COUNTRY_PROFILES = {
-      "United States": {
-        femaleFirst: ["Madison", "Chloe", "Savannah", "Brooklyn", "Aubrey", "Hailey", "Kayla", "Taylor", "Natalie", "Alexis", "Hannah", "Lauren", "Rachel", "Diana", "Evelyn", "Paige"],
-        maleFirst: ["Liam", "Noah", "Mason", "Ethan", "Logan", "Lucas", "Jackson", "Aiden", "Carter", "Wyatt", "Caleb", "Hunter", "Owen", "Connor", "Isaac", "Luke"],
-        last: ["Brooks", "Bennett", "Cole", "Hayes", "Reed", "Morgan", "Foster", "Jenkins", "Price", "Russell", "Carter", "Mitchell", "Parker", "Collins"],
-        palette: ["#2563eb", "#1d4ed8", "#3b82f6", "#1e40af"],
-        accent: "#60a5fa",
-        hijabChance: 0
-      },
-      Canada: {
-        femaleFirst: ["Charlotte", "Olivia", "Chloe", "Emma", "Sophia", "Mila", "Zoey", "Nora", "Bella", "Audrey", "Piper", "Maya", "Lillian", "Sadie", "Ellie", "Claire"],
-        maleFirst: ["Liam", "Oliver", "Benjamin", "Lucas", "Jack", "Thomas", "William", "Leo", "Nathan", "Samuel", "Gabriel", "Owen", "Hudson", "Max", "Felix", "Arthur"],
-        last: ["Tremblay", "Roy", "Gagnon", "Bouchard", "Gauthier", "Morin", "Lavoie", "Fortin", "Pelletier", "Belanger", "Fraser", "MacLeod", "Campbell", "Stewart"],
-        palette: ["#dc2626", "#b91c1c", "#ef4444", "#991b1b"],
-        accent: "#fca5a5",
-        hijabChance: 0.08
-      },
-      "United Kingdom": {
-        femaleFirst: ["Amelia", "Freya", "Isla", "Poppy", "Ruby", "Sienna", "Maisie", "Evie", "Grace", "Millie", "Rosie", "Daisy", "Phoebe", "Holly", "Imogen", "Florence"],
-        maleFirst: ["Oliver", "George", "Harry", "Jack", "Charlie", "Leo", "Jacob", "Alfie", "Freddie", "Oscar", "Arthur", "Henry", "Theo", "Archie", "Finley", "Edward"],
-        last: ["Clarke", "Turner", "Walker", "Evans", "Hughes", "Davies", "Wright", "Robinson", "Thompson", "Taylor", "Green", "Hall", "Wood", "Jackson"],
-        palette: ["#4f46e5", "#4338ca", "#6366f1", "#3730a3"],
-        accent: "#a5b4fc",
-        hijabChance: 0.06
-      },
-      Australia: {
-        femaleFirst: ["Chloe", "Tahlia", "Maddison", "Zoe", "Georgia", "Sienna", "Paige", "Lily", "Charli", "Matilda", "Harper", "Zara", "Indi", "Summer", "Evie", "Amber"],
-        maleFirst: ["Oliver", "Noah", "Jack", "Leo", "William", "Charlie", "Luca", "Thomas", "Henry", "Hudson", "Archer", "Hunter", "Lachlan", "Max", "Cooper", "Callum"],
-        last: ["Williams", "Brown", "Taylor", "Wilson", "Martin", "White", "Anderson", "Thomas", "Moore", "Jackson", "Harris", "King", "Ryan", "Campbell"],
-        palette: ["#0d9488", "#0f766e", "#14b8a6", "#115e59"],
-        accent: "#5eead4",
-        hijabChance: 0.04
-      },
-      "New Zealand": {
-        femaleFirst: ["Isla", "Charlotte", "Harper", "Mia", "Ava", "Ella", "Sophie", "Ruby", "Zoe", "Grace", "Willow", "Hazel", "Indie", "Bella", "Lucy", "Chloe"],
-        maleFirst: ["Oliver", "Leo", "Jack", "Noah", "Liam", "Charlie", "George", "Lucas", "Hunter", "Mason", "Finn", "Cooper", "Nikau", "Toby", "Oscar", "Sam"],
-        last: ["Smith", "Wilson", "Williams", "Brown", "Taylor", "Thomson", "Anderson", "Harris", "Walker", "Reid", "Campbell", "Mitchell", "Robertson"],
-        palette: ["#059669", "#047857", "#10b981", "#065f46"],
-        accent: "#6ee7b7",
-        hijabChance: 0.03
-      },
-      Ireland: {
-        femaleFirst: ["Aoife", "Ciara", "Niamh", "Saoirse", "Maeve", "Roisin", "Grainne", "Fiona", "Sinead", "Orla", "Clodagh", "Tara", "Aisling", "Eimear", "Caoimhe", "Siobhan"],
-        maleFirst: ["Jack", "Noah", "James", "Charlie", "Leo", "Liam", "Conor", "Cian", "Fionn", "Oisin", "Rory", "Sean", "Daniel", "Ethan", "Callum", "Darragh"],
-        last: ["Murphy", "Kelly", "Byrne", "Ryan", "O'Sullivan", "Walsh", "O'Connor", "McCarthy", "Gallagher", "Doherty", "Kennedy", "Lynch", "Murray", "Quinn"],
-        palette: ["#16a34a", "#15803d", "#22c55e", "#166534"],
-        accent: "#86efac",
-        hijabChance: 0.02
-      },
-      Germany: {
-        femaleFirst: ["Lena", "Hannah", "Mia", "Lea", "Sophie", "Emma", "Clara", "Lina", "Marie", "Anna", "Jana", "Katharina", "Amelie", "Johanna", "Frieda", "Maja"],
-        maleFirst: ["Noah", "Leon", "Paul", "Matteo", "Finn", "Felix", "Jonas", "Lukas", "Julian", "Maximilian", "Ben", "Tim", "Moritz", "Niklas", "Tobias", "Jan"],
-        last: ["Muller", "Schmidt", "Schneider", "Fischer", "Weber", "Wagner", "Becker", "Hoffmann", "Schulz", "Koch", "Richter", "Klein", "Wolf", "Schroeder"],
-        palette: ["#ca8a04", "#a16207", "#eab308", "#854d0e"],
-        accent: "#fde047",
-        hijabChance: 0.06
-      },
-      France: {
-        femaleFirst: ["Chloe", "Camille", "Lea", "Manon", "Ines", "Zoe", "Louise", "Clara", "Juliette", "Margaux", "Alice", "Jade", "Ambre", "Lou", "Valentine", "Romane"],
-        maleFirst: ["Gabriel", "Leo", "Raphael", "Arthur", "Louis", "Jules", "Adam", "Lucas", "Hugo", "Mael", "Liam", "Nathan", "Enzo", "Gabin", "Theo", "Noe"],
-        last: ["Laurent", "Moreau", "Simon", "Michel", "Lefebvre", "Garcia", "David", "Bertrand", "Roux", "Vincent", "Fournier", "Girard", "Lambert", "Bonnet"],
-        palette: ["#7c3aed", "#6d28d9", "#8b5cf6", "#5b21b6"],
-        accent: "#c4b5fd",
-        hijabChance: 0.08
-      },
-      Netherlands: {
-        femaleFirst: ["Emma", "Julia", "Sophie", "Tess", "Lotte", "Fenna", "Lieke", "Sanne", "Noa", "Mila", "Sara", "Isa", "Evi", "Roos", "Bente", "Fleur"],
-        maleFirst: ["Noah", "Sem", "Liam", "Lucas", "Finn", "Milan", "Levi", "Daan", "Luuk", "Bram", "Mees", "Sam", "Jens", "Max", "Stijn", "Thijs"],
-        last: ["De Vries", "Jansen", "De Jong", "Van Dijk", "Bakker", "Visser", "Smit", "Meijer", "De Boer", "Mulder", "De Groot", "Bos", "Vos", "Peters"],
-        palette: ["#ea580c", "#c2410c", "#f97316", "#9a3412"],
-        accent: "#fdba74",
-        hijabChance: 0.06
-      },
-      Switzerland: {
-        femaleFirst: ["Elena", "Mia", "Lea", "Nina", "Sina", "Alina", "Chiara", "Elina", "Noemi", "Valerie", "Lara", "Anina", "Selina", "Mara", "Livia", "Jael"],
-        maleFirst: ["Noah", "Liam", "Leon", "Luca", "Nico", "Julian", "Lukas", "Matteo", "Jan", "Jonas", "David", "Samuel", "Tim", "Marc", "Fabian", "Simon"],
-        last: ["Muller", "Meier", "Schmid", "Keller", "Weber", "Huber", "Schneider", "Meyer", "Steiner", "Fischer", "Baumann", "Frei", "Brunner", "Gerber"],
-        palette: ["#e11d48", "#be123c", "#f43f5e", "#9f1239"],
-        accent: "#fda4af",
-        hijabChance: 0.05
-      },
-      Sweden: {
-        femaleFirst: ["Alice", "Maja", "Elsa", "Astrid", "Wilma", "Freja", "Alma", "Olivia", "Stella", "Ella", "Ebba", "Saga", "Klara", "Linnea", "Tilde", "Nova"],
-        maleFirst: ["William", "Liam", "Noah", "Hugo", "Oliver", "Lucas", "Oscar", "Viktor", "Albin", "Elias", "Axel", "Leo", "Filip", "Vincent", "Ludvig", "Emil"],
-        last: ["Johansson", "Andersson", "Karlsson", "Nilsson", "Eriksson", "Larsson", "Olsson", "Persson", "Svensson", "Gustafsson", "Pettersson", "Jonsson", "Lindqvist", "Berg"],
-        palette: ["#0284c7", "#0369a1", "#0ea5e9", "#075985"],
-        accent: "#7dd3fc",
-        hijabChance: 0.05
-      },
-      Norway: {
-        femaleFirst: ["Nora", "Emma", "Ella", "Maja", "Olivia", "Sofie", "Ingrid", "Lea", "Leah", "Tiril", "Frida", "Hedda", "Ida", "Astrid", "Mille", "Eline"],
-        maleFirst: ["Noah", "Oliver", "Emil", "Lucas", "Jakob", "Filip", "Henrik", "Aksel", "William", "Sander", "Tobias", "Liam", "Kasper", "Mikkel", "Magnus", "Eirik"],
-        last: ["Hansen", "Johansen", "Olsen", "Larsen", "Andersen", "Pedersen", "Nilsen", "Kristiansen", "Jensen", "Karlsen", "Johnsen", "Solberg", "Haugen", "Bakke"],
-        palette: ["#0369a1", "#1d4ed8", "#38bdf8", "#1e3a8a"],
-        accent: "#bae6fd",
-        hijabChance: 0.05
-      },
-      Denmark: {
-        femaleFirst: ["Alma", "Freja", "Clara", "Ella", "Ida", "Emma", "Karla", "Agnes", "Olivia", "Sofia", "Nora", "Mathilde", "Astrid", "Luna", "Maja", "Esther"],
-        maleFirst: ["Noah", "Oscar", "Carl", "Oliver", "Arthur", "William", "Lucas", "Emil", "Alfred", "Valdemar", "Malthe", "Aksel", "Frederik", "Felix", "Viggo", "Storm"],
-        last: ["Jensen", "Nielsen", "Hansen", "Pedersen", "Andersen", "Christensen", "Larsen", "Sorensen", "Rasmussen", "Jorgensen", "Petersen", "Madsen", "Kristensen", "Olsen"],
-        palette: ["#be123c", "#9f1239", "#fb7185", "#881337"],
-        accent: "#fecdd3",
-        hijabChance: 0.05
-      },
       Malaysia: {
-        femaleFirst: ["Aisyah", "Nurul", "Amira", "Farah", "Hana", "Syafiqah", "Qistina", "Balqis", "Iman", "Nadia", "Sofea", "Aina", "Mei Ling", "Kavitha", "Zulaikha", "Damia"],
-        maleFirst: ["Adam", "Aiman", "Danish", "Hakim", "Irfan", "Harith", "Faris", "Luqman", "Rizqi", "Zarif", "Wei Jie", "Jun Hao", "Arjun", "Roshan", "Amirul", "Nabil"],
-        last: ["Abdullah", "Rahman", "Ismail", "Hassan", "Tan", "Lim", "Lee", "Subramaniam", "Mutu", "Zainal", "Mohamad", "Yusof", "Cheah", "Ong"],
+        femaleFirst: ["Aisyah", "Nurul", "Amira", "Farah", "Hana", "Syafiqah", "Qistina", "Balqis", "Iman", "Nadia", "Sofea", "Aina", "Mei Ling", "Kavitha", "Zulaikha", "Damia", "Batrisyia", "Adlina", "Siti", "Priya"],
+        maleFirst: ["Adam", "Aiman", "Danish", "Hakim", "Irfan", "Harith", "Faris", "Luqman", "Rizqi", "Zarif", "Wei Jie", "Jun Hao", "Arjun", "Roshan", "Amirul", "Nabil", "Fikri", "Syamil", "Kah Chun", "Dinesh"],
+        last: ["Abdullah", "Rahman", "Ismail", "Hassan", "Tan", "Lim", "Lee", "Subramaniam", "Mutu", "Zainal", "Mohamad", "Yusof", "Cheah", "Ong", "Azman", "Krishnan"],
         palette: ["#0f766e", "#047857", "#1d4ed8", "#b45309"],
         accent: "#5eead4",
-        hijabChance: 0.58
+        skinPool: ["#e0ac69", "#c68642", "#f1c29b", "#8d5524"],
+        hairPool: ["#18181b", "#291509", "#3b2314"],
+        hijabChance: 0.62
       },
       Philippines: {
-        femaleFirst: ["Sofia", "Bea", "Alyssa", "Camille", "Trisha", "Kyla", "Danica", "Nicole", "Patricia", "Angelica", "Denise", "Jasmine", "Bianca", "Clarissa", "Giselle", "Marisol"],
-        maleFirst: ["Miguel", "Gabriel", "Rafael", "Lorenzo", "Joaquin", "Mateo", "Angelo", "Christian", "Paolo", "Marco", "Adrian", "Jericho", "Kevin", "Carlo", "Enzo", "Dominic"],
-        last: ["Reyes", "Santos", "Cruz", "Mendoza", "Bautista", "Villanueva", "Ramos", "Aquino", "Morales", "Navarro", "Castro", "Flores", "Garcia", "Torres"],
+        femaleFirst: ["Sofia", "Bea", "Alyssa", "Camille", "Trisha", "Kyla", "Danica", "Nicole", "Patricia", "Angelica", "Denise", "Jasmine", "Bianca", "Clarissa", "Giselle", "Marisol", "Janelle", "Celine", "Tanya", "Rhea"],
+        maleFirst: ["Miguel", "Gabriel", "Rafael", "Lorenzo", "Joaquin", "Mateo", "Angelo", "Christian", "Paolo", "Marco", "Adrian", "Jericho", "Kevin", "Carlo", "Enzo", "Dominic", "Renz", "Jomar", "Nico", "Alden"],
+        last: ["Reyes", "Santos", "Cruz", "Mendoza", "Bautista", "Villanueva", "Ramos", "Aquino", "Morales", "Navarro", "Castro", "Flores", "Garcia", "Torres", "Dela Cruz", "Soriano"],
         palette: ["#1d4ed8", "#be123c", "#eab308", "#0f766e"],
         accent: "#93c5fd",
+        skinPool: ["#e0ac69", "#c68642", "#f1c29b", "#b5763a"],
+        hairPool: ["#18181b", "#27150a", "#3f2312"],
         hijabChance: 0.04
       },
       Singapore: {
-        femaleFirst: ["Rachel", "Cheryl", "Valerie", "Nadiah", "Clarissa", "Michelle", "Jolene", "Serene", "Pei Ling", "Xin Yi", "Mei Xuan", "Hui Min", "Chloe", "Nicole", "Natalie", "Hannah"],
-        maleFirst: ["Wei Ming", "Jia Hao", "Ryan", "Ethan", "Marcus", "Daniel", "Sean", "Jovan", "Aravind", "Syafiq", "Zhi Hao", "Kevin", "Bryan", "Kenneth", "Isaac", "Aaron"],
-        last: ["Tan", "Lim", "Ng", "Koh", "Ong", "Lee", "Chua", "Goh", "Teo", "Wong", "Chan", "Ho", "Yap", "Sim"],
+        femaleFirst: ["Rachel", "Cheryl", "Valerie", "Nadiah", "Clarissa", "Michelle", "Jolene", "Serene", "Pei Ling", "Xin Yi", "Mei Xuan", "Hui Min", "Chloe", "Nicole", "Natalie", "Hannah", "Shermaine", "Jia En", "Aishah", "Priyanka"],
+        maleFirst: ["Wei Ming", "Jia Hao", "Ryan", "Ethan", "Marcus", "Daniel", "Sean", "Jovan", "Aravind", "Syafiq", "Zhi Hao", "Kevin", "Bryan", "Kenneth", "Isaac", "Aaron", "Yong Kang", "Rafi", "Darius", "Gavin"],
+        last: ["Tan", "Lim", "Ng", "Koh", "Ong", "Lee", "Chua", "Goh", "Teo", "Wong", "Chan", "Ho", "Yap", "Sim", "Rahman", "Nair"],
         palette: ["#e11d48", "#dc2626", "#2563eb", "#0d9488"],
         accent: "#fda4af",
-        hijabChance: 0.14
+        skinPool: ["#e8b88a", "#d29968", "#f4cca8", "#9c6335"],
+        hairPool: ["#18181b", "#2d190c", "#422614"],
+        hijabChance: 0.16
       },
       "South Korea": {
-        femaleFirst: ["Jisoo", "Minji", "Soyeon", "Yuna", "Hana", "Seulgi", "Chaeyoung", "Jiwoo", "Haerin", "Somin", "Doyeon", "Chaewon", "Jihyo", "Dahyun", "Nayeon", "Sana"],
-        maleFirst: ["Minjun", "Seojun", "Doyun", "Jiwon", "Siwoo", "Hajun", "Yejun", "Juhwan", "Hyunwoo", "Jihoon", "Taehyung", "Jungkook", "Minho", "Junho", "Donghyun", "Sungmin"],
-        last: ["Kim", "Park", "Lee", "Choi", "Jung", "Kang", "Yoon", "Jang", "Han", "Shin", "Seo", "Kwon", "Lim", "Song"],
+        femaleFirst: ["Jisoo", "Minji", "Soyeon", "Yuna", "Hana", "Seulgi", "Chaeyoung", "Jiwoo", "Haerin", "Somin", "Doyeon", "Chaewon", "Jihyo", "Dahyun", "Nayeon", "Sana", "Eunbi", "Yerin", "Subin", "Jiae"],
+        maleFirst: ["Minjun", "Seojun", "Doyun", "Jiwon", "Siwoo", "Hajun", "Yejun", "Juhwan", "Hyunwoo", "Jihoon", "Taehyung", "Jungkook", "Minho", "Junho", "Donghyun", "Sungmin", "Jaehyun", "Woobin", "Seungmin", "Chanwoo"],
+        last: ["Kim", "Park", "Lee", "Choi", "Jung", "Kang", "Yoon", "Jang", "Han", "Shin", "Seo", "Kwon", "Lim", "Song", "Oh", "Hwang"],
         palette: ["#7c3aed", "#2563eb", "#db2777", "#0891b2"],
         accent: "#f0abfc",
+        skinPool: ["#f7dec8", "#f3d2b6", "#fae8d8", "#ecc4a2"],
+        hairPool: ["#111318", "#241914", "#3d281c"],
         hijabChance: 0
       },
       Japan: {
-        femaleFirst: ["Yui", "Aoi", "Hina", "Rina", "Mio", "Sakura", "Haruka", "Nanami", "Ayaka", "Mei", "Koharu", "Himari", "Miyu", "Honoka", "Yuna", "Momoka"],
-        maleFirst: ["Haruto", "Ren", "Sota", "Yuto", "Riku", "Asahi", "Minato", "Kaito", "Souta", "Hinata", "Yuma", "Soma", "Reo", "Daiki", "Kenta", "Shota"],
-        last: ["Sato", "Takahashi", "Tanaka", "Watanabe", "Ito", "Kobayashi", "Yamamoto", "Nakamura", "Suzuki", "Kato", "Yoshida", "Yamada", "Sasaki", "Matsumoto"],
+        femaleFirst: ["Yui", "Aoi", "Hina", "Rina", "Mio", "Sakura", "Haruka", "Nanami", "Ayaka", "Mei", "Koharu", "Himari", "Miyu", "Honoka", "Yuna", "Momoka", "Moe", "Kana", "Sora", "Akari"],
+        maleFirst: ["Haruto", "Ren", "Sota", "Yuto", "Riku", "Asahi", "Minato", "Kaito", "Souta", "Hinata", "Yuma", "Soma", "Reo", "Daiki", "Kenta", "Shota", "Takumi", "Hayato", "Ryo", "Koki"],
+        last: ["Sato", "Takahashi", "Tanaka", "Watanabe", "Ito", "Kobayashi", "Yamamoto", "Nakamura", "Suzuki", "Kato", "Yoshida", "Yamada", "Sasaki", "Matsumoto", "Inoue", "Kimura"],
         palette: ["#be123c", "#4338ca", "#0f766e", "#b45309"],
         accent: "#fda4af",
+        skinPool: ["#f6dcc6", "#f0cfa8", "#fae6d4", "#e5bc93"],
+        hairPool: ["#121317", "#2b1b12", "#472d1b"],
         hijabChance: 0
+      },
+      "United States": {
+        femaleFirst: ["Madison", "Chloe", "Savannah", "Brooklyn", "Aubrey", "Hailey", "Kayla", "Taylor", "Natalie", "Alexis", "Hannah", "Lauren", "Rachel", "Diana", "Evelyn", "Paige", "Sierra", "Brooke", "Sydney", "Mackenzie"],
+        maleFirst: ["Liam", "Noah", "Mason", "Ethan", "Logan", "Lucas", "Jackson", "Aiden", "Carter", "Wyatt", "Caleb", "Hunter", "Owen", "Connor", "Isaac", "Luke", "Caden", "Grayson", "Levi", " Colton"],
+        last: ["Brooks", "Bennett", "Cole", "Hayes", "Reed", "Morgan", "Foster", "Jenkins", "Price", "Russell", "Carter", "Mitchell", "Parker", "Collins", "Washington", "Adams"],
+        palette: ["#2563eb", "#1d4ed8", "#3b82f6", "#1e40af"],
+        accent: "#60a5fa",
+        skinPool: ["#f8d9c4", "#e0ac69", "#8d5524", "#c68642"],
+        hairPool: ["#18181b", "#4a2c18", "#92400e", "#d97706"],
+        hijabChance: 0
+      },
+      Canada: {
+        femaleFirst: ["Charlotte", "Olivia", "Chloe", "Emma", "Sophia", "Mila", "Zoey", "Nora", "Bella", "Audrey", "Piper", "Maya", "Lillian", "Sadie", "Ellie", "Claire", "Genevieve", "Camille", "Zara", "ruby"],
+        maleFirst: ["Liam", "Oliver", "Benjamin", "Lucas", "Jack", "Thomas", "William", "Leo", "Nathan", "Samuel", "Gabriel", "Owen", "Hudson", "Max", "Felix", "Arthur", "Xavier", "Etienne", "Cole", "Reid"],
+        last: ["Tremblay", "Roy", "Gagnon", "Bouchard", "Gauthier", "Morin", "Lavoie", "Fortin", "Pelletier", "Belanger", "Fraser", "MacLeod", "Campbell", "Stewart", "Patel", "Singh"],
+        palette: ["#dc2626", "#b91c1c", "#ef4444", "#991b1b"],
+        accent: "#fca5a5",
+        skinPool: ["#f7d8c2", "#e2b07a", "#9c5a2b", "#f1c29b"],
+        hairPool: ["#1c1917", "#3b2314", "#78350f", "#b45309"],
+        hijabChance: 0.08
+      },
+      "United Kingdom": {
+        femaleFirst: ["Amelia", "Freya", "Isla", "Poppy", "Ruby", "Sienna", "Maisie", "Evie", "Grace", "Millie", "Rosie", "Daisy", "Phoebe", "Holly", "Imogen", "Florence", "Bethany", "Ellie", "Molly", "Lily"],
+        maleFirst: ["Oliver", "George", "Harry", "Jack", "Charlie", "Leo", "Jacob", "Alfie", "Freddie", "Oscar", "Arthur", "Henry", "Theo", "Archie", "Finley", "Edward", "Callum", "Alfie", "Reuben", "Toby"],
+        last: ["Clarke", "Turner", "Walker", "Evans", "Hughes", "Davies", "Wright", "Robinson", "Thompson", "Taylor", "Green", "Hall", "Wood", "Jackson", "Ali", "Patel"],
+        palette: ["#4f46e5", "#4338ca", "#6366f1", "#3730a3"],
+        accent: "#a5b4fc",
+        skinPool: ["#fae0ce", "#f0c3a4", "#d69e72", "#96582c"],
+        hairPool: ["#291d14", "#5c3818", "#9a5b13", "#18181b"],
+        hijabChance: 0.06
+      },
+      Australia: {
+        femaleFirst: ["Chloe", "Tahlia", "Maddison", "Zoe", "Georgia", "Sienna", "Paige", "Lily", "Charli", "Matilda", "Harper", "Zara", "Indi", "Summer", "Evie", "Amber", "Bella", "Ruby", "Mia", "Ivy"],
+        maleFirst: ["Oliver", "Noah", "Jack", "Leo", "William", "Charlie", "Luca", "Thomas", "Henry", "Hudson", "Archer", "Hunter", "Lachlan", "Max", "Cooper", "Callum", "Declan", "Flynn", "Jaxon", "Zac"],
+        last: ["Williams", "Brown", "Taylor", "Wilson", "Martin", "White", "Anderson", "Thomas", "Moore", "Jackson", "Harris", "King", "Ryan", "Campbell", "Nguyen", "Lee"],
+        palette: ["#0d9488", "#0f766e", "#14b8a6", "#115e59"],
+        accent: "#5eead4",
+        skinPool: ["#f5d2b8", "#e3ad7e", "#c98b5b", "#965c32"],
+        hairPool: ["#b45309", "#d97706", "#3b2314", "#18181b"],
+        hijabChance: 0.04
+      },
+      "New Zealand": {
+        femaleFirst: ["Isla", "Charlotte", "Harper", "Mia", "Ava", "Ella", "Sophie", "Ruby", "Zoe", "Grace", "Willow", "Hazel", "Indie", "Bella", "Lucy", "Chloe", "Aroha", "Maia", "Tui", "Pippa"],
+        maleFirst: ["Oliver", "Leo", "Jack", "Noah", "Liam", "Charlie", "George", "Lucas", "Hunter", "Mason", "Finn", "Cooper", "Nikau", "Toby", "Oscar", "Sam", "Manaia", "Kauri", "Lachlan", "Eli"],
+        last: ["Smith", "Wilson", "Williams", "Brown", "Taylor", "Thomson", "Anderson", "Harris", "Walker", "Reid", "Campbell", "Mitchell", "Robertson", "Stewart", "Hemi", "Wiremu"],
+        palette: ["#059669", "#047857", "#10b981", "#065f46"],
+        accent: "#6ee7b7",
+        skinPool: ["#f4d1b6", "#db9e6c", "#b87646", "#8c522b"],
+        hairPool: ["#18181b", "#3f2414", "#7c3f14", "#a16207"],
+        hijabChance: 0.03
+      },
+      Ireland: {
+        femaleFirst: ["Aoife", "Ciara", "Niamh", "Saoirse", "Maeve", "Roisin", "Grainne", "Fiona", "Sinead", "Orla", "Clodagh", "Tara", "Aisling", "Eimear", "Caoimhe", "Siobhan", "Meabh", "Croia", "Fia", "Riona"],
+        maleFirst: ["Jack", "Noah", "James", "Charlie", "Leo", "Liam", "Conor", "Cian", "Fionn", "Oisin", "Rory", "Sean", "Daniel", "Ethan", "Callum", "Darragh", "Tadhg", "Cillian", "Eoin", "Padraig"],
+        last: ["Murphy", "Kelly", "Byrne", "Ryan", "O'Sullivan", "Walsh", "O'Connor", "McCarthy", "Gallagher", "Doherty", "Kennedy", "Lynch", "Murray", "Quinn", "Doyle", "Brennan"],
+        palette: ["#16a34a", "#15803d", "#22c55e", "#166534"],
+        accent: "#86efac",
+        skinPool: ["#fce4d6", "#f7cdb4", "#ecc0a2", "#e0ae8b"],
+        hairPool: ["#9a3412", "#b45309", "#451a03", "#1c1917"],
+        hijabChance: 0.02
+      },
+      Germany: {
+        femaleFirst: ["Lena", "Hannah", "Mia", "Lea", "Sophie", "Emma", "Clara", "Lina", "Marie", "Anna", "Jana", "Katharina", "Amelie", "Johanna", "Frieda", "Maja", "Lotta", "Emilia", "Ida", "Luisa"],
+        maleFirst: ["Noah", "Leon", "Paul", "Matteo", "Finn", "Felix", "Jonas", "Lukas", "Julian", "Maximilian", "Ben", "Tim", "Moritz", "Niklas", "Tobias", "Jan", "Emil", "Anton", "Jakob", "Lian"],
+        last: ["Muller", "Schmidt", "Schneider", "Fischer", "Weber", "Wagner", "Becker", "Hoffmann", "Schulz", "Koch", "Richter", "Klein", "Wolf", "Schroeder", "Neumann", "Schwarz"],
+        palette: ["#ca8a04", "#a16207", "#eab308", "#854d0e"],
+        accent: "#fde047",
+        skinPool: ["#fae1ce", "#f0c8ab", "#e3b28e", "#d49c74"],
+        hairPool: ["#78350f", "#b45309", "#d97706", "#291d14"],
+        hijabChance: 0.06
+      },
+      France: {
+        femaleFirst: ["Chloe", "Camille", "Lea", "Manon", "Ines", "Zoe", "Louise", "Clara", "Juliette", "Margaux", "Alice", "Jade", "Ambre", "Lou", "Valentine", "Romane", "Agathe", "Lucie", "Heloise", "Apolline"],
+        maleFirst: ["Gabriel", "Leo", "Raphael", "Arthur", "Louis", "Jules", "Adam", "Lucas", "Hugo", "Mael", "Liam", "Nathan", "Enzo", "Gabin", "Theo", "Noe", "Sacha", "Victor", "Gaspard", "Clement"],
+        last: ["Laurent", "Moreau", "Simon", "Michel", "Lefebvre", "Garcia", "David", "Bertrand", "Roux", "Vincent", "Fournier", "Girard", "Lambert", "Bonnet", "Dupont", "Chevalier"],
+        palette: ["#7c3aed", "#6d28d9", "#8b5cf6", "#5b21b6"],
+        accent: "#c4b5fd",
+        skinPool: ["#f7dac4", "#e8be9b", "#cfa078", "#a36d43"],
+        hairPool: ["#3b2314", "#18181b", "#6b3e1e", "#92400e"],
+        hijabChance: 0.08
+      },
+      Netherlands: {
+        femaleFirst: ["Emma", "Julia", "Sophie", "Tess", "Lotte", "Fenna", "Lieke", "Sanne", "Noa", "Mila", "Sara", "Isa", "Evi", "Roos", "Bente", "Fleur", "Lise", "Nienke", "Yfke", "Maud"],
+        maleFirst: ["Noah", "Sem", "Liam", "Lucas", "Finn", "Milan", "Levi", "Daan", "Luuk", "Bram", "Mees", "Sam", "Jens", "Max", "Stijn", "Thijs", "Jurre", "Mats", "Ties", "Guus"],
+        last: ["De Vries", "Jansen", "De Jong", "Van Dijk", "Bakker", "Visser", "Smit", "Meijer", "De Boer", "Mulder", "De Groot", "Bos", "Vos", "Peters", "Hendriks", "Van Leeuwen"],
+        palette: ["#ea580c", "#c2410c", "#f97316", "#9a3412"],
+        accent: "#fdba74",
+        skinPool: ["#fae2d0", "#f2c9ab", "#e5b490", "#d49e76"],
+        hairPool: ["#b45309", "#d97706", "#78350f", "#3b2314"],
+        hijabChance: 0.06
+      },
+      Switzerland: {
+        femaleFirst: ["Elena", "Mia", "Lea", "Nina", "Sina", "Alina", "Chiara", "Elina", "Noemi", "Valerie", "Lara", "Anina", "Selina", "Mara", "Livia", "Jael", "Gianna", "flavia", "Nadia", "Sarina"],
+        maleFirst: ["Noah", "Liam", "Leon", "Luca", "Nico", "Julian", "Lukas", "Matteo", "Jan", "Jonas", "David", "Samuel", "Tim", "Marc", "Fabian", "Simon", "Loris", " Dario", "Yanick", "Robin"],
+        last: ["Muller", "Meier", "Schmid", "Keller", "Weber", "Huber", "Schneider", "Meyer", "Steiner", "Fischer", "Baumann", "Frei", "Brunner", "Gerber", "Bianchi", "Rossi"],
+        palette: ["#e11d48", "#be123c", "#f43f5e", "#9f1239"],
+        accent: "#fda4af",
+        skinPool: ["#fae0cd", "#f0c6a8", "#e2b18d", "#cf9972"],
+        hairPool: ["#4a2c18", "#854d0e", "#b45309", "#1c1917"],
+        hijabChance: 0.05
+      },
+      Sweden: {
+        femaleFirst: ["Alice", "Maja", "Elsa", "Astrid", "Wilma", "Freja", "Alma", "Olivia", "Stella", "Ella", "Ebba", "Saga", "Klara", "Linnea", "Tilde", "Nova", "Sigrid", "Vera", "Nellie", "Meja"],
+        maleFirst: ["William", "Liam", "Noah", "Hugo", "Oliver", "Lucas", "Oscar", "Viktor", "Albin", "Elias", "Axel", "Leo", "Filip", "Vincent", "Ludvig", "Emil", "Alfred", "Theo", "Harry", "Milo"],
+        last: ["Johansson", "Andersson", "Karlsson", "Nilsson", "Eriksson", "Larsson", "Olsson", "Persson", "Svensson", "Gustafsson", "Pettersson", "Jonsson", "Lindqvist", "Berg", "Holm", "Nystrom"],
+        palette: ["#0284c7", "#0369a1", "#0ea5e9", "#075985"],
+        accent: "#7dd3fc",
+        skinPool: ["#fce6d8", "#f7d1ba", "#efc0a3", "#e3ad8d"],
+        hairPool: ["#eab308", "#ca8a04", "#d97706", "#a16207"],
+        hijabChance: 0.05
+      },
+      Norway: {
+        femaleFirst: ["Nora", "Emma", "Ella", "Maja", "Olivia", "Sofie", "Ingrid", "Lea", "Leah", "Tiril", "Frida", "Hedda", "Ida", "Astrid", "Mille", "Eline", "Vilde", "Tuva", "Selma", "Oda"],
+        maleFirst: ["Noah", "Oliver", "Emil", "Lucas", "Jakob", "Filip", "Henrik", "Aksel", "William", "Sander", "Tobias", "Liam", "Kasper", "Mikkel", "Magnus", "Eirik", "Sverre", "Theodor", "Oskar", "Johannes"],
+        last: ["Hansen", "Johansen", "Olsen", "Larsen", "Andersen", "Pedersen", "Nilsen", "Kristiansen", "Jensen", "Karlsen", "Johnsen", "Solberg", "Haugen", "Bakke", "Moen", "Lie"],
+        palette: ["#0369a1", "#1d4ed8", "#38bdf8", "#1e3a8a"],
+        accent: "#bae6fd",
+        skinPool: ["#fce5d6", "#f6cfb6", "#ecc0a2", "#e0ae8d"],
+        hairPool: ["#eab308", "#ca8a04", "#b45309", "#78350f"],
+        hijabChance: 0.05
+      },
+      Denmark: {
+        femaleFirst: ["Alma", "Freja", "Clara", "Ella", "Ida", "Emma", "Karla", "Agnes", "Olivia", "Sofia", "Nora", "Mathilde", "Astrid", "Luna", "Maja", "Esther", "Asta", "Lily", "Cornelia", "Alberte"],
+        maleFirst: ["Noah", "Oscar", "Carl", "Oliver", "Arthur", "William", "Lucas", "Emil", "Alfred", "Valdemar", "Malthe", "Aksel", "Frederik", "Felix", "Viggo", "Storm", "August", "Mads", "Christian", "Lukas"],
+        last: ["Jensen", "Nielsen", "Hansen", "Pedersen", "Andersen", "Christensen", "Larsen", "Sorensen", "Rasmussen", "Jorgensen", "Petersen", "Madsen", "Kristensen", "Olsen", "Thomsen", "Mortensen"],
+        palette: ["#be123c", "#9f1239", "#fb7185", "#881337"],
+        accent: "#fecdd3",
+        skinPool: ["#fce4d4", "#f5ceb5", "#ebbba0", "#deb092"],
+        hairPool: ["#eab308", "#d97706", "#ca8a04", "#854d0e"],
+        hijabChance: 0.05
       }
     };
+
+    const USED_FACE_SIGNATURES = new Set();
 
     function buildCountryDistinctAvatar(country, gender, initials, indexInCountry, wearHijab = false, hasFace = true) {
       const cfg = COUNTRY_PROFILES[country] || COUNTRY_PROFILES["United States"];
@@ -2909,28 +2948,48 @@
         return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(noFaceSvg);
       }
 
-      const skinTones = ["#f8d9c4", "#f1c29b", "#e0ac69", "#c68642", "#8d5524", "#ffe0bd"];
-      const skin = skinTones[(indexInCountry * 7 + country.length * 3) % skinTones.length];
-      const hairColors = ["#18181b", "#3b2314", "#78350f", "#b45309", "#d97706", "#451a03"];
-      const hair = hairColors[(indexInCountry * 11 + country.length * 5) % hairColors.length];
+      const skinPool = cfg.skinPool || ["#f8d9c4", "#e0ac69", "#c68642"];
+      const hairPool = cfg.hairPool || ["#18181b", "#3b2314", "#78350f"];
+      const skin = skinPool[(indexInCountry * 7 + country.length * 3) % skinPool.length];
+      const hair = hairPool[(indexInCountry * 11 + country.length * 5) % hairPool.length];
       const hijabColors = ["#0f766e", "#be123c", "#1d4ed8", "#6d28d9", "#b45309", "#111827"];
-      const hijabCol = hijabColors[indexInCountry % hijabColors.length];
+      const hijabCol = hijabColors[(indexInCountry + country.length) % hijabColors.length];
+
+      const eyeWidth = (country === "South Korea" || country === "Japan" || country === "Malaysia" || country === "Singapore") ? 1.8 : 2.2;
+      const browTilt = (indexInCountry % 3 === 0) ? -1.2 : (indexInCountry % 3 === 1) ? 0.8 : 0;
+      const cheekColor = "#f43f5e";
+      const lipColor = (gender === "Female") ? "#e11d48" : "#9f1239";
+      const earRadius = 3.2 + (indexInCountry % 3) * 0.4;
+      const jawRx = 15 + (indexInCountry % 3);
+      const jawRy = 18.5 + (indexInCountry % 2);
+
+      let sig = `${country}|${gender}|${skin}|${hair}|${wearHijab}|${jawRx}|${jawRy}|${indexInCountry}`;
+      while (USED_FACE_SIGNATURES.has(sig)) {
+        sig = `${sig}_u`;
+      }
+      USED_FACE_SIGNATURES.add(sig);
 
       const hairOrHijabMarkup = (gender === "Female" && wearHijab)
         ? `
-          <path d="M22 44 C22 18, 74 18, 74 44 L78 76 L18 76 Z" fill="${hijabCol}" stroke="${accent}" stroke-width="1.5"/>
-          <ellipse cx="48" cy="46" rx="16" ry="20" fill="${skin}"/>
-          <path d="M32 42 C33 27, 63 27, 64 42 C58 34, 38 34, 32 42 Z" fill="${hijabCol}"/>
+          <path d="M21 44 C21 16, 75 16, 75 44 L79 78 L17 78 Z" fill="${hijabCol}" stroke="${accent}" stroke-width="1.4"/>
+          <circle cx="32" cy="48" r="${earRadius}" fill="${skin}"/>
+          <circle cx="64" cy="48" r="${earRadius}" fill="${skin}"/>
+          <ellipse cx="48" cy="46" rx="${jawRx}" ry="${jawRy}" fill="${skin}"/>
+          <path d="M32 41 C34 27, 62 27, 64 41 C57 33, 39 33, 32 41 Z" fill="${hijabCol}"/>
         `
         : gender === "Female"
           ? `
-            <path d="M25 46 C25 20, 71 20, 71 46 L73 72 L23 72 Z" fill="${hair}"/>
-            <ellipse cx="48" cy="46" rx="16" ry="19" fill="${skin}"/>
-            <path d="M31 41 C34 26, 62 26, 65 41 C57 32, 39 32, 31 41 Z" fill="${hair}"/>
+            <path d="M24 46 C24 19, 72 19, 72 46 L74 74 L22 74 Z" fill="${hair}"/>
+            <circle cx="32" cy="48" r="${earRadius}" fill="${skin}"/>
+            <circle cx="64" cy="48" r="${earRadius}" fill="${skin}"/>
+            <ellipse cx="48" cy="46" rx="${jawRx}" ry="${jawRy}" fill="${skin}"/>
+            <path d="M31 41 C34 25, 62 25, 65 41 C57 31, 39 31, 31 41 Z" fill="${hair}"/>
           `
           : `
-            <ellipse cx="48" cy="47" rx="16" ry="19" fill="${skin}"/>
-            <path d="M32 41 C33 24, 63 24, 64 41 C58 31, 38 31, 32 41 Z" fill="${hair}"/>
+            <circle cx="32" cy="48" r="${earRadius}" fill="${skin}"/>
+            <circle cx="64" cy="48" r="${earRadius}" fill="${skin}"/>
+            <ellipse cx="48" cy="47" rx="${jawRx}" ry="${jawRy}" fill="${skin}"/>
+            <path d="M32 41 C33 23, 63 23, 64 41 C58 30, 38 30, 32 41 Z" fill="${hair}"/>
           `;
 
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
@@ -2942,17 +3001,23 @@
         </defs>
         <rect width="96" height="96" rx="48" fill="url(#g_${uid})"/>
         <circle cx="48" cy="48" r="44" fill="none" stroke="${accent}" stroke-opacity="0.35" stroke-width="2"/>
-        <path d="M20 92 C23 71, 73 71, 76 92 Z" fill="#18181b" fill-opacity="0.78"/>
+        <path d="M20 92 C23 71, 73 71, 76 92 Z" fill="#18181b" fill-opacity="0.82"/>
         ${hairOrHijabMarkup}
-        <circle cx="42" cy="46" r="2.1" fill="#111827"/>
-        <circle cx="54" cy="46" r="2.1" fill="#111827"/>
-        <path d="M43 54 Q48 58 53 54" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round"/>
+        <line x1="39" y1="${41 + browTilt}" x2="45" y2="${41 - browTilt}" stroke="${hair}" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="51" y1="${41 - browTilt}" x2="57" y2="${41 + browTilt}" stroke="${hair}" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="42" cy="46" r="${eyeWidth}" fill="#111827"/>
+        <circle cx="54" cy="46" r="${eyeWidth}" fill="#111827"/>
+        <circle cx="39" cy="50" r="2.2" fill="${cheekColor}" fill-opacity="0.24"/>
+        <circle cx="57" cy="50" r="2.2" fill="${cheekColor}" fill-opacity="0.24"/>
+        <path d="M48 46 L47 51 L49.5 51.5" fill="none" stroke="#9a3412" stroke-opacity="0.55" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M43.5 55 Q48 58.5 52.5 55" fill="none" stroke="${lipColor}" stroke-width="2" stroke-linecap="round"/>
       </svg>`;
 
       return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
     }
 
     function buildDirectory() {
+      USED_FACE_SIGNATURES.clear();
       const list = [];
       const countries = Object.keys(COUNTRY_PROFILES);
       const totalTarget = 100000;
@@ -2965,7 +3030,7 @@
         name: "QC Bae",
         gender: "Female",
         country: "Philippines",
-        img: "./Bobby.jpg",
+        img: "./qc.jpg",
         viewers: "1,428 watching",
         verified: true,
         isLive: true
@@ -3078,7 +3143,6 @@
     ]);
 
     function showScreen(screenId) {
-      // Account creation, login, and main app screens are restricted to installed app mode
       if (!isInstalledPwa && AUTH_OR_APP_SCREENS.has(screenId)) {
         screenId = "landingScreen";
       }
@@ -3095,7 +3159,6 @@
       document.getElementById(stepId).classList.add("active");
     }
 
-    // Download App button ONLY triggers the PWA install prompt
     document.getElementById("downloadAppBtn").addEventListener("click", async () => {
       if (!deferredPrompt) return;
       const promptEvent = deferredPrompt;
@@ -3699,9 +3762,15 @@
     const liveViewersBadge = document.getElementById("liveViewersBadge");
     let hasLocked = false;
     let activeLiveAccountIsOnline = true;
+    let isPlayingQcBaeClip = false;
 
     function triggerLock() {
       if (!activeLiveAccountIsOnline) return;
+      if (qcBaePreviewTimer) {
+        clearTimeout(qcBaePreviewTimer);
+        qcBaePreviewTimer = null;
+      }
+      isPlayingQcBaeClip = false;
       if (!hasLocked && !(currentUser && currentUser.isSubscribed)) {
         hasLocked = true;
         liveVideo.pause();
@@ -3718,6 +3787,7 @@
         clearTimeout(qcBaePreviewTimer);
         qcBaePreviewTimer = null;
       }
+      isPlayingQcBaeClip = false;
 
       const liveBtn = document.querySelectorAll(".nav-btn")[1];
       switchAppTab("live", liveBtn);
@@ -3749,9 +3819,10 @@
 
       if (targetName === "QC Bae" && !(currentUser && currentUser.isSubscribed)) {
         hasLocked = false;
+        isPlayingQcBaeClip = true;
         lockOverlay.classList.remove("active");
         liveVideo.classList.remove("blurred");
-        liveVideo.src = "./liveappchat.mp4";
+        liveVideo.src = "./clip.mp4";
         liveVideo.currentTime = 0;
         liveVideo.play().catch(() => {});
         qcBaePreviewTimer = setTimeout(() => {
@@ -3760,7 +3831,15 @@
         return;
       }
 
-      if (!hasLocked) {
+      if (!(currentUser && currentUser.isSubscribed)) {
+        hasLocked = true;
+        liveVideo.pause();
+        liveVideo.classList.add("blurred");
+        lockOverlay.classList.add("active");
+      } else {
+        hasLocked = false;
+        lockOverlay.classList.remove("active");
+        liveVideo.classList.remove("blurred");
         liveVideo.play().catch(() => {});
       }
     }
@@ -3782,7 +3861,7 @@
     }
 
     liveVideo.addEventListener("timeupdate", () => {
-      if (activeLiveAccountIsOnline && liveVideo.currentTime >= 5) triggerLock();
+      if (activeLiveAccountIsOnline && !isPlayingQcBaeClip && liveVideo.currentTime >= 5) triggerLock();
     });
     liveVideo.addEventListener("ended", () => {
       if (activeLiveAccountIsOnline) triggerLock();
