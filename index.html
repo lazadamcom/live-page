@@ -1630,16 +1630,16 @@
             <img src="./icon.png" alt="Live App" class="landing-app-icon" onerror="this.onerror=null;this.src='./logo.png';" />
             <div>
               <div style="font-size:17px; font-weight:800; color:#fff;">Live App</div>
-              <div style="font-size:12px; color:#a1a1aa;">Official Mobile App</div>
+              <div style="font-size:12px; color:#a1a1aa;">Official App</div>
             </div>
           </div>
-          <span class="landing-edition-pill">Mobile App</span>
+          <span class="landing-edition-pill">App</span>
         </div>
 
         <div class="landing-hero-card">
           <div class="landing-kicker">Global Live &amp; Chat</div>
           <h1 class="landing-catchphrase">Choose the right one for you from the million users on Live App.</h1>
-          <button class="landing-download-btn" id="downloadAppBtn">Download App</button>
+          <button class="landing-download-btn" id="downloadAppBtn">Install App</button>
         </div>
 
         <div class="landing-live-card">
@@ -1649,7 +1649,7 @@
       </div>
     </div>
 
-    <!-- 2. WELCOME TO LIVE APP (INSIDE INSTALLED / DOWNLOADED APP) -->
+    <!-- 2. WELCOME TO LIVE APP (INSIDE INSTALLED APP) -->
     <div class="screen top-flow-screen" id="welcomeScreen" style="align-items:center; text-align:center; justify-content:center;">
       <img src="./icon.png" alt="Live App" class="app-brand-logo" onerror="this.onerror=null;this.src='./logo.png';" style="margin-bottom: 14px;" />
       <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 22px;">Welcome to Live App</h2>
@@ -2232,8 +2232,9 @@
 
     const isInstalledApp =
       window.matchMedia("(display-mode: standalone)").matches ||
-      window.navigator.standalone === true ||
-      new URLSearchParams(window.location.search).get("source") === "pwa";
+      window.matchMedia("(display-mode: fullscreen)").matches ||
+      window.matchMedia("(display-mode: minimal-ui)").matches ||
+      window.navigator.standalone === true;
 
     const BLANK_AVATAR_DATA =
       "data:image/svg+xml;charset=UTF-8," +
@@ -3062,6 +3063,11 @@
       deferredPrompt = e;
     });
 
+    window.addEventListener("appinstalled", () => {
+      deferredPrompt = null;
+      showScreen("welcomeScreen");
+    });
+
     function showScreen(screenId) {
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
       document.getElementById(screenId).classList.add("active");
@@ -3075,8 +3081,11 @@
     document.getElementById("downloadAppBtn").addEventListener("click", async () => {
       if (deferredPrompt) {
         deferredPrompt.prompt();
-        await deferredPrompt.userChoice;
+        const choice = await deferredPrompt.userChoice;
         deferredPrompt = null;
+        if (choice && choice.outcome === "accepted") {
+          showScreen("welcomeScreen");
+        }
       }
     });
 
