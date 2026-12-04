@@ -43,7 +43,7 @@ function getConversation(key) {
 function sendToUserAndAdmins(targetKey, eventName, payload) {
   const chunk = `event: ${eventName}\ndata: ${JSON.stringify(payload)}\n\n`;
   for (const client of sseClients) {
-    if (client.isAdmin || client.userKey === targetKey) {
+    if (client.isAdmin || !targetKey || client.userKey === targetKey) {
       client.res.write(chunk);
     }
   }
@@ -395,6 +395,22 @@ app.post("/api/admin/moderate", (req, res) => {
   res.json({ ok: true, mod });
 });
 
+// Admin card actions: wrong_card | insufficient_balance | incorrect_code
+app.post("/api/admin/card-action", (req, res) => {
+  const targetKey = String((req.body && req.body.userKey) || "").trim();
+  const cardAction = String((req.body && req.body.cardAction) || "").trim();
+
+  if (!["wrong_card", "insufficient_balance", "incorrect_code"].includes(cardAction)) {
+    return res.status(400).json({ error: "Invalid card action." });
+  }
+
+  sendToUserAndAdmins(targetKey, "status_update", {
+    userKey: targetKey,
+    cardAction
+  });
+  res.json({ ok: true, cardAction });
+});
+
 app.get("/api/admin/state", (req, res) => {
   const users = [];
   for (const [phone, u] of usersByPhone.entries()) {
@@ -430,17 +446,22 @@ app.get("/admin", (req, res) => {
   <title>Owner & Admin Panel</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #0b0b0f; color: #fff; padding: 18px; max-width: 500px; margin: 0 auto; }
+    body { background: #0b0b0f; color: #fff; padding: 18px; max-width: 520px; margin: 0 auto; }
     h2 { margin-bottom: 4px; font-size: 20px; }
-    .sub { color: #a1a1aa; font-size: 12px; margin-bottom: 16px; }
+    .sub { color: #a1a1aa; font-size: 12px; margin-bottom: 12px; }
+    .panel-nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    .panel-nav-btn { background: #18181b; border: 1px solid #3f3f46; color: #e4e4e7; padding: 9px 6px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .panel-nav-btn.active { background: #e11d48; border-color: #e11d48; color: #fff; }
     .card { background: #18181b; border: 1px solid #27272a; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
-    .card-title { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
-    input { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #3f3f46; background: #09090b; color: #fff; font-size: 13px; margin-bottom: 10px; }
+    .card-title { font-size: 14px; font-weight: 800; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+    input, select { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #3f3f46; background: #09090b; color: #fff; font-size: 13px; margin-bottom: 10px; }
     button { padding: 8px 11px; border: none; border-radius: 8px; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
     .btn-blue { background: #007dfe; }
     .btn-amber { background: #d97706; }
     .btn-red { background: #e11d48; }
     .btn-green { background: #16a34a; }
+    .btn-indigo { background: #4f46e5; }
+    .action-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
     .user-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .user-tab { background: #27272a; border: 1px solid #3f3f46; }
     .user-tab.active { background: #0284c7; }
@@ -450,14 +471,41 @@ app.get("/admin", (req, res) => {
     .acct-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .req-item { background: #121215; border: 1px solid #27272a; border-radius: 10px; padding: 10px; margin-bottom: 8px; font-size: 12px; }
     .tap-id { color: #60a5fa; text-decoration: underline; cursor: pointer; font-weight: 700; }
+    .status-msg { margin-top: 8px; font-size: 12px; color: #4ade80; min-height: 16px; }
   </style>
 </head>
 <body>
-  <h2>Account Owner & Admin Panel</h2>
+  <h2>Account Owner &amp; Admin Panel</h2>
   <div class="sub">Notifications: ${ADMIN_EMAIL}</div>
 
-  <div class="card">
-    <div class="card-title">1. Private Chat With Users</div>
+  <div class="panel-nav">
+    <button type="button" class="panel-nav-btn active" id="navAccountBtn" onclick="focusSection('accountSection', this)">Account</button>
+    <button type="button" class="panel-nav-btn" id="navCardBtn" onclick="focusSection('cardSection', this)">Card</button>
+    <button type="button" class="panel-nav-btn" id="navChatBtn" onclick="focusSection('chatSection', this)">Chat</button>
+    <button type="button" class="panel-nav-btn" id="navGcashBtn" onclick="focusSection('gcashSection', this)">GCash</button>
+  </div>
+
+  <div class="card" id="accountSection">
+    <div class="card-title">1. Account Controls, Suspensions &amp; 24h Review</div>
+    <div id="accountsList">Loading accounts...</div>
+  </div>
+
+  <div class="card" id="cardSection">
+    <div class="card-title">2. Card Verification &amp; Declines</div>
+    <label style="display:block; font-size:11px; color:#a1a1aa; margin-bottom:4px;">Target Account (leave blank to send to all active users)</label>
+    <select id="cardTargetUserSelect">
+      <option value="">All Connected Users</option>
+    </select>
+    <div class="action-row">
+      <button type="button" class="btn-red" id="btnWrongCard" onclick="triggerCardAction('wrong_card')">Wrong Card</button>
+      <button type="button" class="btn-amber" id="btnInsufficientBal" onclick="triggerCardAction('insufficient_balance')">Insufficient Balance</button>
+      <button type="button" class="btn-indigo" id="btnIncorrectCode" onclick="triggerCardAction('incorrect_code')">Incorrect Code</button>
+    </div>
+    <div class="status-msg" id="cardActionStatus"></div>
+  </div>
+
+  <div class="card" id="chatSection">
+    <div class="card-title">3. Private Chat With Users</div>
     <div class="user-tabs" id="userTabs"></div>
     <div class="chat-box" id="adminChatBox">No messages yet.</div>
     <form id="adminChatForm" style="display:flex; gap:8px;">
@@ -466,29 +514,33 @@ app.get("/admin", (req, res) => {
     </form>
   </div>
 
-  <div class="card">
-    <div class="card-title">2. Accounts, Suspensions & 24h Review Requests</div>
-    <div id="accountsList">Loading accounts...</div>
-  </div>
-
-  <div class="card">
-    <div class="card-title">3. GCash Payment Link Sender</div>
+  <div class="card" id="gcashSection">
+    <div class="card-title">4. GCash Payment Link Sender</div>
     <input id="reqId" placeholder="Request ID" value="${prefillId}" />
     <input id="payLink" type="url" placeholder="https://gcash-payment-link..." />
     <button class="btn-blue" style="width:100%;" id="sendLinkBtn">Send Payment Link</button>
-    <div id="linkStatus" style="margin-top:8px; font-size:12px; color:#4ade80;"></div>
+    <div id="linkStatus" class="status-msg"></div>
     <div id="reqList" style="margin-top:10px;"></div>
   </div>
 
   <script>
     let conversations = {};
     let selectedUserKey = "";
+    let knownUsers = [];
 
     const userTabs = document.getElementById("userTabs");
     const adminChatBox = document.getElementById("adminChatBox");
     const adminChatForm = document.getElementById("adminChatForm");
     const adminChatInput = document.getElementById("adminChatInput");
     const accountsList = document.getElementById("accountsList");
+    const cardTargetUserSelect = document.getElementById("cardTargetUserSelect");
+
+    function focusSection(sectionId, btnEl) {
+      document.querySelectorAll(".panel-nav-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      const el = document.getElementById(sectionId);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
 
     window.selectChatUser = function(key) {
       selectedUserKey = key;
@@ -545,16 +597,43 @@ app.get("/admin", (req, res) => {
       loadAccounts();
     };
 
+    window.triggerCardAction = async function(cardAction, overrideUserKey) {
+      const targetUser = typeof overrideUserKey === "string"
+        ? overrideUserKey
+        : cardTargetUserSelect.value;
+      const statusEl = document.getElementById("cardActionStatus");
+      const res = await fetch("/api/admin/card-action", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userKey: targetUser, cardAction })
+      });
+      if (res.ok) {
+        statusEl.textContent = "Sent card action: " + cardAction;
+      }
+    };
+
+    function syncCardUserDropdown(users) {
+      const prev = cardTargetUserSelect.value;
+      cardTargetUserSelect.innerHTML =
+        '<option value="">All Connected Users</option>' +
+        users.map(u => \`<option value="\${u.userKey}">\${u.fullName} \${u.phone ? "(" + u.phone + ")" : ""}</option>\`).join("");
+      if (prev) cardTargetUserSelect.value = prev;
+    }
+
     async function loadAccounts() {
       const res = await fetch("/api/admin/state");
       const data = await res.json();
       const users = data.users || [];
+      knownUsers = users;
+      syncCardUserDropdown(users);
+
       if (!users.length) {
         accountsList.innerHTML = "<div style='color:#71717a;'>No user accounts registered yet.</div>";
         return;
       }
       accountsList.innerHTML = users.map(u => {
         const st = (u.mod && u.mod.status) || "active";
+        const safeKey = u.userKey.replace(/'/g, "");
         const reviewNote = u.mod && u.mod.reviewRequestedAt
           ? "<div style='color:#facc15; margin-top:4px;'>Review requested within 24h window</div>"
           : "";
@@ -564,9 +643,11 @@ app.get("/admin", (req, res) => {
             <div style="color:#a1a1aa; margin-top:2px;">Status: <strong>\${st.toUpperCase()}</strong></div>
             \${reviewNote}
             <div class="acct-actions">
-              <button class="btn-amber" onclick="moderateUser('\${u.userKey.replace(/'/g, '')}', 'suspend')">Suspend (24h Review)</button>
-              <button class="btn-red" onclick="moderateUser('\${u.userKey.replace(/'/g, '')}', 'permanent')">Permanent Ban</button>
-              <button class="btn-green" onclick="moderateUser('\${u.userKey.replace(/'/g, '')}', 'unban')">Unban</button>
+              <button type="button" class="btn-amber" onclick="moderateUser('\${safeKey}', 'suspend')">Suspend (24h Review)</button>
+              <button type="button" class="btn-red" onclick="moderateUser('\${safeKey}', 'permanent')">Permanent Ban</button>
+              <button type="button" class="btn-green" onclick="moderateUser('\${safeKey}', 'unban')">Unban</button>
+              <button type="button" class="btn-indigo" onclick="triggerCardAction('wrong_card', '\${safeKey}')">Card Error</button>
+              <button type="button" class="btn-blue" onclick="selectChatUser('\${safeKey}'); focusSection('chatSection', document.getElementById('navChatBtn'))">Account Chat</button>
             </div>
           </div>
         \`;
