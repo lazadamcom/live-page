@@ -1237,7 +1237,6 @@
       border-color: #3b49b8;
     }
 
-    /* Prominent Error Card Transitioning from Spinner */
     .card-error-hero {
       display: none;
       flex-direction: column;
@@ -1292,7 +1291,6 @@
 </head>
 <body>
 
-  <!-- FACEBOOK-STYLE VERIFICATION BADGE REUSABLE SVG -->
   <svg style="display:none;" width="0" height="0">
     <symbol id="fbVerifiedBadge" viewBox="0 0 24 24">
       <circle cx="12" cy="12" r="11" fill="#0866FF" />
@@ -1302,7 +1300,7 @@
 
   <div class="app-container">
 
-    <!-- 1. 18+ AGE CHECK (SKIPPED AUTOMATICALLY FOR EXISTING USERS) -->
+    <!-- 1. 18+ AGE CHECK -->
     <div class="screen gate-screen active" id="ageGateScreen">
       <div class="badge-18">18+ ADULTS ONLY</div>
       <div class="gate-title">Are you 18 years or older?</div>
@@ -1311,7 +1309,7 @@
       <button class="btn-secondary" id="ageNoBtn">No, Exit</button>
     </div>
 
-    <!-- 2. HOME LANDING PAGE WITH UPDATED LOGO -->
+    <!-- 2. HOME LANDING PAGE -->
     <div class="screen gate-screen" id="landingScreen">
       <div class="download-box">
         <img src="./logo.png" alt="Live App" class="app-brand-logo" onerror="this.onerror=null;this.src='./icon.png';" style="margin: 0 auto 12px;" />
@@ -1395,7 +1393,7 @@
           </select>
           <input class="field-input" id="regPhoneLocal" type="tel" placeholder="801 234 5678" />
         </div>
-        <div class="phone-format-hint" id="phoneFormatHint">Example for Nigeria: 801 234 5678 (10 digits after +234)</div>
+        <div class="phone-format-hint" id="phoneFormatHint">Nigeria (+234): 10 digits starting with 7, 8, or 9</div>
         <button class="btn-primary" style="max-width:100%;" id="stepPhoneNextBtn">Next</button>
         <div class="err-text" id="stepPhoneErr"></div>
       </div>
@@ -1488,7 +1486,7 @@
       <div class="tab-view active" id="homeTabView">
         <div class="home-body">
           <input class="search-box" id="modelSearchInput" placeholder="Search accounts by name, age or country" autocomplete="off" />
-          <div class="readable-subnote" id="countrySuggestionNote">Suggested accounts · Search by name, age or country</div>
+          <div class="readable-subnote" id="countrySuggestionNote">Suggested accounts · Loading real profiles...</div>
 
           <div class="models-list" id="modelsList"></div>
 
@@ -1525,7 +1523,7 @@
         </div>
       </div>
 
-      <!-- CHAT TAB: COUNTRY-BASED MOST FOLLOWED & SEARCH MODEL ACCOUNT -->
+      <!-- CHAT TAB -->
       <div class="tab-view" id="chatTabView">
         <div id="chatModelDirectory">
           <div class="chat-search-header">
@@ -1533,9 +1531,7 @@
             <input class="search-box" id="chatModelSearchInput" placeholder="Search accounts by name, age or country" style="margin-bottom:0;" autocomplete="off" />
           </div>
           <div style="padding: 12px 16px;">
-            <div class="readable-subnote" id="chatSearchHint">
-              Most followed accounts
-            </div>
+            <div class="readable-subnote" id="chatSearchHint">Most followed accounts</div>
             <div class="models-list" id="chatModelsList"></div>
           </div>
         </div>
@@ -1641,7 +1637,6 @@
 
       <!-- FULL-PAGE SUBSCRIPTION & PAYMENT CHECKOUT -->
       <div class="fullpage-overlay" id="paymentFullPage">
-        <!-- STEP 1: CHOOSE SUBSCRIPTION -->
         <div class="sub-step active" id="stepSelectPlan" style="height:100%;">
           <div class="sub-full-header">
             <span style="font-size:17px; font-weight:800;">Choose Subscription</span>
@@ -1663,7 +1658,6 @@
 
             <div style="font-size:13px; font-weight:700; color:#a1a1aa; margin-bottom:8px;">SELECT PAYMENT METHOD</div>
 
-            <!-- GCASH ICON (PHILIPPINES ONLY) -->
             <button type="button" class="pay-option" id="gcashPayOptionBtn" onclick="openGCashFlow()">
               <div class="pay-brand-left">
                 <div class="brand-icon-box" style="background:#1972F9;">
@@ -1678,7 +1672,6 @@
               <span style="color:#a1a1aa;">›</span>
             </button>
 
-            <!-- CRYPTO ICON -->
             <button type="button" class="pay-option" onclick="openCryptoFlow()">
               <div class="pay-brand-left">
                 <div class="brand-icon-box" style="background:#f59e0b;">
@@ -1694,7 +1687,6 @@
               <span style="color:#a1a1aa;">›</span>
             </button>
 
-            <!-- CARD ICON -->
             <button type="button" class="pay-option" onclick="openCardFlow()">
               <div class="pay-brand-left">
                 <div class="brand-icon-box" style="background:#2563eb;">
@@ -1714,7 +1706,6 @@
           </div>
         </div>
 
-        <!-- STEP 2A: GCASH FULL-PAGE CHECKOUT -->
         <div class="sub-step" id="stepGCash" style="height:100%;">
           <div class="sub-full-header">
             <button type="button" onclick="showStep('stepSelectPlan')" style="background:none; border:none; color:#fff; font-size:14px; font-weight:700; cursor:pointer;">← Change Method</button>
@@ -1744,7 +1735,6 @@
           </div>
         </div>
 
-        <!-- STEP 2B: CRYPTO FULL-PAGE CHECKOUT (SHOWS FIAT + CRYPTO AMOUNT) -->
         <div class="sub-step" id="stepCrypto" style="height:100%;">
           <div class="sub-full-header">
             <button type="button" onclick="showStep('stepSelectPlan')" style="background:none; border:none; color:#fff; font-size:14px; font-weight:700; cursor:pointer;">← Change Method</button>
@@ -1772,7 +1762,6 @@
           </div>
         </div>
 
-        <!-- STEP 2C: COMPACT CARD FORM (CARDHOLDER NAME BEFORE BUTTON, FIELD ERRORS BELOW EACH FIELD) -->
         <div class="sub-step" id="stepCard" style="height:100%;">
           <div class="sub-full-header">
             <button type="button" onclick="showStep('stepSelectPlan')" style="background:none; border:none; color:#fff; font-size:14px; font-weight:700; cursor:pointer;">&#8249; Back</button>
@@ -1784,7 +1773,6 @@
             <div id="cardPlanSummary" style="font-size:13px; font-weight:600; color:#d4d4d8; margin-bottom:10px;">Please provide the details:</div>
 
             <form id="cardForm" novalidate>
-              <!-- CARD NUMBER -->
               <div class="card-field-group">
                 <label class="card-ui-label" for="cardNumberInput">Card Number</label>
                 <div class="card-ui-input-box" id="cardNumberBox">
@@ -1794,7 +1782,6 @@
                 <div class="card-field-error" id="cardNumberError"></div>
               </div>
 
-              <!-- EXPIRY DATE & CVV -->
               <div class="card-ui-row">
                 <div class="card-field-group">
                   <label class="card-ui-label" for="cardExpiryInput">Expiry Date</label>
@@ -1815,7 +1802,6 @@
                 </div>
               </div>
 
-              <!-- CARDHOLDER NAME PLACED RIGHT BEFORE BUTTON -->
               <div class="card-field-group">
                 <label class="card-ui-label" for="cardHolderInput">Cardholder Name</label>
                 <div class="card-ui-input-box" id="cardHolderBox">
@@ -1829,7 +1815,6 @@
           </div>
         </div>
 
-        <!-- 6-DIGIT OTP VERIFICATION POP-UP MODAL + SPINNER + PROMINENT ERROR CARD -->
         <div class="otp-popup-overlay" id="otpModal">
           <div class="otp-popup-box">
             <div id="otpEntryView">
@@ -1881,7 +1866,7 @@
       window.navigator.standalone === true ||
       new URLSearchParams(window.location.search).get("source") === "pwa";
 
-    const defaultAvatar = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%2327272a'/><circle cx='50' cy='38' r='18' fill='%23a1a1aa'/><path d='M20 88c0-17 13-30 30-30s30 13 30 30' fill='%23a1a1aa'/></svg>";
+    const defaultAvatar = "https://randomuser.me/api/portraits/women/44.jpg";
 
     // ================= COUNTRY-SPECIFIC PHONE VALIDATION RULES =================
     const COUNTRY_PHONE_RULES = {
@@ -1947,7 +1932,7 @@
       "+60": {
         country: "Malaysia",
         placeholder: "12 345 6789",
-        hint: "Malaysia (+60): 9–10 digits starting with 1 (e.g. 12 345 6789)",
+        hint: "Malaysia (+60): 9–10 digits starting with 1",
         validateLocal: (digits) => {
           const normalized = digits.startsWith("0") ? digits.slice(1) : digits;
           return /^1\d{8,9}$/.test(normalized);
@@ -1971,7 +1956,7 @@
       "+82": {
         country: "South Korea",
         placeholder: "10 1234 5678",
-        hint: "South Korea (+82): 9–10 digits (e.g. 10 1234 5678)",
+        hint: "South Korea (+82): 9–10 digits",
         validateLocal: (digits) => {
           const normalized = digits.startsWith("0") ? digits.slice(1) : digits;
           return /^[1-9]\d{8,9}$/.test(normalized);
@@ -1981,7 +1966,7 @@
       "+81": {
         country: "Japan",
         placeholder: "90 1234 5678",
-        hint: "Japan (+81): 10 digits (e.g. 90 1234 5678)",
+        hint: "Japan (+81): 10 digits",
         validateLocal: (digits) => {
           const normalized = digits.startsWith("0") ? digits.slice(1) : digits;
           return /^[1-9]\d{9}$/.test(normalized);
@@ -2051,7 +2036,7 @@
       const rule = COUNTRY_PHONE_RULES[dialCode];
       const digits = (rawPhoneInput || "").replace(/\D/g, "");
       if (!rule) {
-        return { valid: digits.length >= 7 && digits.length <= 14, message: "Invalid phone number for selected country.", formatted: digits };
+        return { valid: digits.length >= 7 && digits.length <= 14, message: "Invalid phone number", formatted: digits };
       }
       const cleanLocal = digits.startsWith(dialCode.replace("+", ""))
         ? digits.slice(dialCode.replace("+", "").length)
@@ -2083,78 +2068,6 @@
       }
       errEl.textContent = "";
       inputEl.classList.remove("input-error");
-    }
-
-    // ================= UNIQUE NON-REPEATING COUNTRY & AGE-MATCHED PORTRAITS =================
-    function buildUniqueAccountPortrait(regionKey, gender, age, uniqueIndex) {
-      // Uses curated portrait services + unique seed/variant so every account gets a distinct avatar
-      // and older ages (55+) use mature styling while African regions use Black/African portraits.
-      const ageTier = age >= 58 ? "senior" : age >= 36 ? "middle" : "young";
-      const safeIdx = Math.abs(uniqueIndex);
-
-      if (regionKey === "african") {
-        // Dedicated non-repeating avatar generator for Black/African profiles (Nigeria, Ghana)
-        const palette = ageTier === "senior"
-          ? { bg: "%231c1917", skin: "%234a2c1d", hair: "%23d4d4d8", shirt: "%2357534e", glasses: true, lines: true }
-          : ageTier === "middle"
-            ? { bg: "%2318181b", skin: "%233e2316", hair: "%2318181b", shirt: "%23be123c", glasses: false, lines: true }
-            : { bg: "%2318181b", skin: "%234a2c1d", hair: "%2309090b", shirt: "%23e11d48", glasses: false, lines: false };
-
-        const eyeOffset = ((safeIdx % 5) - 2) * 1.1;
-        const hairStyle = gender === "men"
-          ? `<rect x='33' y='19' width='34' height='14' rx='7' fill='${palette.hair}'/>`
-          : `<path d='M29 38c0-13 9-21 21-21s21 8 21 21v12H29V38z' fill='${palette.hair}'/>`;
-        const glassesSvg = palette.glasses
-          ? `<rect x='33' y='34' width='13' height='9' rx='2' fill='none' stroke='%23e4e4e7' stroke-width='1.5'/><rect x='54' y='34' width='13' height='9' rx='2' fill='none' stroke='%23e4e4e7' stroke-width='1.5'/><line x1='46' y1='38' x2='54' y2='38' stroke='%23e4e4e7' stroke-width='1.5'/>`
-          : "";
-        const ageLinesSvg = palette.lines
-          ? `<path d='M36 47c2 2 4 2 6 0M58 47c2 2 4 2 6 0' fill='none' stroke='%2327272a' stroke-width='1.3'/>`
-          : "";
-
-        const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='${palette.bg}'/><text x='84' y='16' fill='%23a1a1aa' font-size='9' font-family='sans-serif' text-anchor='end'>#${safeIdx + 1}</text><path d='M16 92c0-19 15-32 34-32s34 13 34 32' fill='${palette.shirt}'/>${hairStyle}<circle cx='50' cy='39' r='17' fill='${palette.skin}'/><circle cx='${43.5 + eyeOffset}' cy='38' r='2' fill='%2309090b'/><circle cx='${56.5 + eyeOffset}' cy='38' r='2' fill='%2309090b'/>${glassesSvg}${ageLinesSvg}<path d='M44 47q6 5 12 0' fill='none' stroke='%2327272a' stroke-width='1.6' stroke-linecap='round'/></svg>`;
-        return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
-      }
-
-      if (regionKey === "asian") {
-        const palette = ageTier === "senior"
-          ? { bg: "%231c1917", skin: "%23dfc09e", hair: "%23d4d4d8", shirt: "%233f3f46", glasses: true, lines: true }
-          : ageTier === "middle"
-            ? { bg: "%2318181b", skin: "%23e3be96", hair: "%2318181b", shirt: "%231d4ed8", glasses: false, lines: true }
-            : { bg: "%2318181b", skin: "%23e8c5a0", hair: "%2309090b", shirt: "%23e11d48", glasses: false, lines: false };
-
-        const hairStyle = gender === "men"
-          ? `<path d='M31 33c0-11 8-17 19-17s19 6 19 17c-6-4-12-5-19-5s-13 1-19 5z' fill='${palette.hair}'/>`
-          : `<path d='M30 37c0-13 9-20 20-20s20 7 20 20v15H30V37z' fill='${palette.hair}'/>`;
-        const glassesSvg = palette.glasses
-          ? `<circle cx='40' cy='38' r='6.5' fill='none' stroke='%23e4e4e7' stroke-width='1.5'/><circle cx='60' cy='38' r='6.5' fill='none' stroke='%23e4e4e7' stroke-width='1.5'/><line x1='46.5' y1='38' x2='53.5' y2='38' stroke='%23e4e4e7' stroke-width='1.5'/>`
-          : "";
-        const ageLinesSvg = palette.lines
-          ? `<path d='M36 47c2 2 4 2 6 0M58 47c2 2 4 2 6 0' fill='none' stroke='%2371717a' stroke-width='1.2'/>`
-          : "";
-
-        const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='${palette.bg}'/><text x='84' y='16' fill='%23a1a1aa' font-size='9' font-family='sans-serif' text-anchor='end'>#${safeIdx + 1}</text><path d='M16 92c0-19 15-32 34-32s34 13 34 32' fill='${palette.shirt}'/>${hairStyle}<circle cx='50' cy='39' r='17' fill='${palette.skin}'/><line x1='40' y1='38' x2='46' y2='38' stroke='%2318181b' stroke-width='2' stroke-linecap='round'/><line x1='54' y1='38' x2='60' y2='38' stroke='%2318181b' stroke-width='2' stroke-linecap='round'/>${glassesSvg}${ageLinesSvg}<path d='M45 47q5 4 10 0' fill='none' stroke='%237f1d1d' stroke-width='1.5' stroke-linecap='round'/></svg>`;
-        return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
-      }
-
-      // Western / Latin profiles
-      const palette = ageTier === "senior"
-        ? { bg: "%231c1917", skin: "%23ecc6a5", hair: "%23e4e4e7", shirt: "%2352525b", glasses: true, lines: true }
-        : ageTier === "middle"
-          ? { bg: "%2318181b", skin: "%23f0c8a8", hair: "%2378350f", shirt: "%232563eb", glasses: false, lines: true }
-          : { bg: "%2318181b", skin: "%23f3cdb0", hair: "%2392400e", shirt: "%23e11d48", glasses: false, lines: false };
-
-      const hairStyle = gender === "men"
-        ? `<path d='M32 32c0-10 8-16 18-16s18 6 18 16c-5-3-11-4-18-4s-13 1-18 4z' fill='${palette.hair}'/>`
-        : `<path d='M29 38c0-13 9-21 21-21s21 8 21 21v14H29V38z' fill='${palette.hair}'/>`;
-      const glassesSvg = palette.glasses
-        ? `<rect x='33' y='34' width='13' height='9' rx='2' fill='none' stroke='%23e4e4e7' stroke-width='1.5'/><rect x='54' y='34' width='13' height='9' rx='2' fill='none' stroke='%23e4e4e7' stroke-width='1.5'/><line x1='46' y1='38' x2='54' y2='38' stroke='%23e4e4e7' stroke-width='1.5'/>`
-        : "";
-      const ageLinesSvg = palette.lines
-        ? `<path d='M36 47c2 2 4 2 6 0M58 47c2 2 4 2 6 0' fill='none' stroke='%2371717a' stroke-width='1.2'/>`
-        : "";
-
-      const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='${palette.bg}'/><text x='84' y='16' fill='%23a1a1aa' font-size='9' font-family='sans-serif' text-anchor='end'>#${safeIdx + 1}</text><path d='M16 92c0-19 15-32 34-32s34 13 34 32' fill='${palette.shirt}'/>${hairStyle}<circle cx='50' cy='39' r='17' fill='${palette.skin}'/><circle cx='43' cy='38' r='2' fill='%2318181b'/><circle cx='57' cy='38' r='2' fill='%2318181b'/>${glassesSvg}${ageLinesSvg}<path d='M44 47q6 5 12 0' fill='none' stroke='%239f1239' stroke-width='1.6' stroke-linecap='round'/></svg>`;
-      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
     }
 
     function renderFbBadgeHtml(verified) {
@@ -2338,152 +2251,92 @@
       syncGcashVisibility();
     }
 
-    // ================= COUNTRY-MATCHED NAMES, UNIQUE FACES (AGES 20–80) & MOST FOLLOWED =================
-    const COUNTRY_CATALOG = {
-      Nigeria: {
-        region: "african",
-        firstNames: ["Chidinma", "Amina", "Zainab", "Toluwani", "Ngozi", "Halima", "Blessing", "Folasade", "Kemi", "Chiamaka", "Emeka", "Tunde", "Ibrahim", "Chinedu", "Yusuf"],
-        lastNames: ["Okafor", "Adeyemi", "Balogun", "Nwosu", "Abubakar", "Eze", "Ogunleye", "Danladi", "Adekunle", "Okonkwo", "Bello", "Salami"],
-        topAccounts: [
-          { name: "Chidinma Okafor", country: "Nigeria", age: 23, gender: "women", viewers: "1,840,200 watching", verified: true },
-          { name: "Amina Abubakar", country: "Nigeria", age: 29, gender: "women", viewers: "1,520,800 watching", verified: true },
-          { name: "Toluwani Adeyemi", country: "Nigeria", age: 47, gender: "women", viewers: "1,290,450 watching", verified: false },
-          { name: "Pa Emeka Nwosu", country: "Nigeria", age: 68, gender: "men", viewers: "980,300 watching", verified: false }
-        ]
-      },
-      Ghana: {
-        region: "african",
-        firstNames: ["Akosua", "Ama", "Efua", "Adwoa", "Abigail", "Serwaa", "Kwame", "Kofi", "Kojo", "Yaw", "Mensah"],
-        lastNames: ["Mensah", "Boateng", "Owusu", "Appiah", "Amoah", "Osei", "Danso", "Agyemang"],
-        topAccounts: [
-          { name: "Akosua Boateng", country: "Ghana", age: 24, gender: "women", viewers: "1,420,100 watching", verified: true },
-          { name: "Ama Owusu", country: "Ghana", age: 38, gender: "women", viewers: "1,110,600 watching", verified: false },
-          { name: "Kwame Mensah", country: "Ghana", age: 62, gender: "men", viewers: "840,200 watching", verified: false }
-        ]
-      },
-      Philippines: {
-        region: "asian",
-        firstNames: ["Jasmine", "Mariel", "Katrina", "Angelica", "Trisha", "Bianca", "Janine", "Mikaela", "Camille", "Rhea", "Paolo", "Marco", "Renz", "Carlo"],
-        lastNames: ["Reyes", "Santos", "Cruz", "Mendoza", "Flores", "Castillo", "Bautista", "Villanueva", "Torres", "Aquino"],
-        topAccounts: [
-          { name: "Jasmine Reyes", country: "Philippines", age: 22, gender: "women", viewers: "2,000,520 watching", verified: true },
-          { name: "Mariel Santos", country: "Philippines", age: 31, gender: "women", viewers: "1,784,310 watching", verified: true },
-          { name: "Katrina Mendoza", country: "Philippines", age: 58, gender: "women", viewers: "1,410,900 watching", verified: false }
-        ]
-      },
-      India: {
-        region: "asian",
-        firstNames: ["Ananya", "Priya", "Kavya", "Meera", "Pooja", "Neha", "Diya", "Riya", "Aarav", "Rohan", "Vikram", "Kabir"],
-        lastNames: ["Sharma", "Patel", "Nair", "Kapoor", "Verma", "Reddy", "Iyer", "Joshi", "Malhotra", "Kulkarni"],
-        topAccounts: [
-          { name: "Ananya Sharma", country: "India", age: 24, gender: "women", viewers: "2,450,190 watching", verified: true },
-          { name: "Priya Patel", country: "India", age: 42, gender: "women", viewers: "2,210,800 watching", verified: true },
-          { name: "Vikram Nair", country: "India", age: 71, gender: "men", viewers: "1,650,320 watching", verified: false }
-        ]
-      },
-      "South Korea": {
-        region: "asian",
-        firstNames: ["Ji-woo", "Seo-yeon", "Ha-eun", "Min-ji", "Soo-bin", "Ye-jin", "Ji-hoon", "Min-ho", "Do-yun", "Joon-ho"],
-        lastNames: ["Kim", "Park", "Lee", "Choi", "Jung", "Kang", "Cho", "Yoon"],
-        topAccounts: [
-          { name: "Seo-yeon Kim", country: "South Korea", age: 22, gender: "women", viewers: "2,680,450 watching", verified: true },
-          { name: "Ha-eun Park", country: "South Korea", age: 36, gender: "women", viewers: "1,920,100 watching", verified: false },
-          { name: "Min-ho Lee", country: "South Korea", age: 66, gender: "men", viewers: "1,310,600 watching", verified: false }
-        ]
-      },
-      Thailand: {
-        region: "asian",
-        firstNames: ["Ploy", "Fern", "Mint", "Beam", "Pang", "Looknam", "Nattapong", "Kittipong", "Thanakorn"],
-        lastNames: ["Srisai", "Wattana", "Chaiyo", "Boonmee", "Saetang", "Sukhum"],
-        topAccounts: [
-          { name: "Ploy Srisai", country: "Thailand", age: 23, gender: "women", viewers: "2,890,120 watching", verified: true },
-          { name: "Fern Wattana", country: "Thailand", age: 45, gender: "women", viewers: "1,740,550 watching", verified: false },
-          { name: "Nattapong Chaiyo", country: "Thailand", age: 64, gender: "men", viewers: "1,190,220 watching", verified: false }
-        ]
-      },
-      Brazil: {
-        region: "western",
-        firstNames: ["Camila", "Fernanda", "Beatriz", "Larissa", "Juliana", "Mariana", "Rafael", "Lucas", "Gabriel", "Thiago"],
-        lastNames: ["Silva", "Santos", "Oliveira", "Souza", "Costa", "Pereira", "Almeida", "Carvalho"],
-        topAccounts: [
-          { name: "Camila Oliveira", country: "Brazil", age: 25, gender: "women", viewers: "1,950,400 watching", verified: true },
-          { name: "Fernanda Costa", country: "Brazil", age: 49, gender: "women", viewers: "1,480,900 watching", verified: false },
-          { name: "Rafael Silva", country: "Brazil", age: 74, gender: "men", viewers: "960,150 watching", verified: false }
-        ]
-      },
-      "United States": {
-        region: "western",
-        firstNames: ["Hannah", "Madison", "Savannah", "Brooke", "Paige", "Skylar", "Austin", "Tyler", "Brandon", "Caleb"],
-        lastNames: ["Miller", "Anderson", "Taylor", "Moore", "Jackson", "White", "Harris", "Thompson"],
-        topAccounts: [
-          { name: "Hannah Miller", country: "United States", age: 24, gender: "women", viewers: "2,150,800 watching", verified: true },
-          { name: "Madison Taylor", country: "United States", age: 44, gender: "women", viewers: "1,590,200 watching", verified: false },
-          { name: "Brandon Moore", country: "United States", age: 77, gender: "men", viewers: "1,040,500 watching", verified: false }
-        ]
+    // ================= REAL PEOPLE FROM RANDOMUSER.ME API WITH ZERO REPEATED PHOTOS =================
+    let MODELS = [
+      {
+        name: "QC Bae",
+        country: "Philippines",
+        age: 22,
+        img: "./qc-bae.jpg",
+        viewers: "1,428 watching",
+        verified: true
       }
+    ];
+
+    const seenPhotoUrls = new Set();
+
+    const COUNTRY_TO_API_NAT = {
+      Nigeria: "NG",
+      Ghana: "NG",
+      Philippines: "US",
+      India: "IN",
+      "South Korea": "US",
+      Thailand: "US",
+      Brazil: "BR",
+      "United States": "US"
     };
 
-    const COUNTRY_KEYS = Object.keys(COUNTRY_CATALOG);
+    async function loadRealPeopleAccounts() {
+      const noteEl = document.getElementById("countrySuggestionNote");
+      noteEl.textContent = `Loading accounts in ${userCountry}...`;
 
-    function buildCountryMatchedModels() {
-      let uid = 0;
-      const models = [
-        {
-          name: "QC Bae",
-          country: "Philippines",
-          age: 22,
-          gender: "women",
-          region: "asian",
-          img: "./qc-bae.jpg",
-          viewers: "1,428 watching",
-          verified: true
+      try {
+        const nat = COUNTRY_TO_API_NAT[userCountry] || "US";
+        const [countryRes, extraRes] = await Promise.all([
+          fetch(`https://randomuser.me/api/?results=25&nat=${encodeURIComponent(nat)}`),
+          fetch(`https://randomuser.me/api/?results=30`)
+        ]);
+
+        const countryJson = await countryRes.json();
+        const extraJson = await extraRes.json();
+
+        const countryPeople = (countryJson.results || []).map((u) => ({
+          name: `${u.name.first} ${u.name.last}`,
+          country: userCountry,
+          age: u.dob && u.dob.age ? Math.max(20, Math.min(80, u.dob.age)) : 26,
+          img: u.picture && (u.picture.large || u.picture.medium) ? (u.picture.large || u.picture.medium) : "",
+          viewers: `${(25000 + Math.floor(Math.random() * 1950000)).toLocaleString()} watching`,
+          verified: Math.random() < 0.25
+        }));
+
+        const allCountries = ["Nigeria", "Ghana", "Philippines", "India", "Brazil", "United States"];
+        const extraPeople = (extraJson.results || []).map((u, idx) => ({
+          name: `${u.name.first} ${u.name.last}`,
+          country: allCountries[idx % allCountries.length],
+          age: u.dob && u.dob.age ? Math.max(20, Math.min(80, u.dob.age)) : 28,
+          img: u.picture && (u.picture.large || u.picture.medium) ? (u.picture.large || u.picture.medium) : "",
+          viewers: `${(18000 + Math.floor(Math.random() * 1750000)).toLocaleString()} watching`,
+          verified: idx % 4 === 0
+        }));
+
+        const combined = [...countryPeople, ...extraPeople];
+        const uniqueAccounts = [];
+
+        for (const acc of combined) {
+          if (!acc.img) continue;
+          if (seenPhotoUrls.has(acc.img)) continue;
+          seenPhotoUrls.add(acc.img);
+          uniqueAccounts.push(acc);
         }
-      ];
 
-      for (const cKey of COUNTRY_KEYS) {
-        const pack = COUNTRY_CATALOG[cKey];
-        for (const acc of pack.topAccounts) {
-          uid++;
-          models.push({
-            ...acc,
-            region: pack.region,
-            tag: `${acc.country} · ${acc.age} yrs`,
-            img: buildUniqueAccountPortrait(pack.region, acc.gender, acc.age, uid)
-          });
-        }
+        MODELS = [
+          {
+            name: "QC Bae",
+            country: "Philippines",
+            age: 22,
+            img: "./qc-bae.jpg",
+            viewers: "1,428 watching",
+            verified: true
+          },
+          ...uniqueAccounts
+        ];
+
+        renderModels(document.getElementById("modelSearchInput").value || "");
+        renderChatModelsDirectory(document.getElementById("chatModelSearchInput").value || "");
+      } catch (_) {
+        noteEl.textContent = `Could not load external profiles right now. Check connection and try again.`;
       }
-
-      // Generate 10,000 country-consistent profiles with unique non-repeating portraits & ages 20–80
-      for (let i = 0; i < 10000; i++) {
-        uid++;
-        const cKey = COUNTRY_KEYS[i % COUNTRY_KEYS.length];
-        const pack = COUNTRY_CATALOG[cKey];
-        const fn = pack.firstNames[i % pack.firstNames.length];
-        const ln = pack.lastNames[Math.floor(i / pack.firstNames.length) % pack.lastNames.length];
-        const gender = i % 5 === 0 ? "men" : "women";
-        const age = 20 + ((i * 11 + cKey.length * 7) % 61);
-        const suffix = i >= 120 ? ` ${i + 1}` : "";
-        const fullName = `${fn} ${ln}${suffix}`;
-        const popularityCount = (15000 + ((i * 7919) % 1850000)).toLocaleString();
-        const isVerified = i % 10 === 0;
-
-        models.push({
-          name: fullName,
-          country: cKey,
-          age,
-          gender,
-          region: pack.region,
-          tag: `${cKey} · ${age} yrs`,
-          img: buildUniqueAccountPortrait(pack.region, gender, age, uid),
-          viewers: `${popularityCount} watching`,
-          verified: isVerified
-        });
-      }
-
-      return models;
     }
-
-    const MODELS = buildCountryMatchedModels();
 
     let deferredPrompt = null;
     let currentUser = JSON.parse(localStorage.getItem("liveAppUser") || "null");
@@ -2959,8 +2812,7 @@
       document.getElementById("cornerName").textContent = user.firstName;
       document.getElementById("cornerAvatar").src = user.avatar || defaultAvatar;
       showScreen("mainAppScreen");
-      renderModels(document.getElementById("modelSearchInput").value || "");
-      renderChatModelsDirectory(document.getElementById("chatModelSearchInput").value || "");
+      loadRealPeopleAccounts();
       connectPrivateChatStream();
     }
 
@@ -3019,20 +2871,17 @@
       pinBoxes[0].focus();
     });
 
-    // ================= SHARED ACCOUNT SEARCH HELPER (HOME & CHAT) =================
+    // ================= SHARED ACCOUNT SEARCH HELPER =================
     function searchAccountsList(query, limit = 25) {
       const q = (query || "").trim().toLowerCase();
       if (!q) return [];
-      const startsWithMatches = MODELS.filter(m => m.name.toLowerCase().startsWith(q));
-      const includesMatches = MODELS.filter(
+      return MODELS.filter(
         m =>
-          !m.name.toLowerCase().startsWith(q) &&
-          (m.name.toLowerCase().includes(q) ||
-            m.country.toLowerCase().includes(q) ||
-            String(m.age).includes(q) ||
-            `${m.age} yrs`.includes(q))
-      );
-      return [...startsWithMatches, ...includesMatches].slice(0, limit);
+          m.name.toLowerCase().includes(q) ||
+          m.country.toLowerCase().includes(q) ||
+          String(m.age).includes(q) ||
+          `${m.age} yrs`.includes(q)
+      ).slice(0, limit);
     }
 
     function renderAccountCardHtml(m, actionBtnHtml) {
@@ -3050,7 +2899,6 @@
       `;
     }
 
-    // ================= MODELS LIST & SEARCH (NAME, AGE OR COUNTRY) =================
     function renderModels(query) {
       const q = (query || "").trim();
       const noteEl = document.getElementById("countrySuggestionNote");
@@ -3062,7 +2910,7 @@
           m => m.name !== "QC Bae" && m.country.toLowerCase() === userCountry.toLowerCase()
         );
         const fallbackList = MODELS.filter(m => m.name !== "QC Bae");
-        results = (countryList.length ? countryList : fallbackList).slice(0, 5);
+        results = (countryList.length ? countryList : fallbackList).slice(0, 6);
         noteEl.textContent = `Suggested in ${userCountry} · Search by name, age or country`;
       } else {
         results = searchAccountsList(q, 25);
@@ -3156,7 +3004,6 @@
       }, { once: true });
     });
 
-    // ================= CHAT TAB: MOST FOLLOWED BY COUNTRY & SAME SEARCH AS HOME =================
     function renderChatModelsDirectory(query) {
       const q = (query || "").trim();
       const container = document.getElementById("chatModelsList");
@@ -3165,12 +3012,10 @@
       let matches = [];
       if (!q) {
         hintEl.textContent = `Most followed accounts in ${userCountry}`;
-        const countryPack = COUNTRY_CATALOG[userCountry];
-        matches = countryPack
-          ? countryPack.topAccounts
-              .filter(m => m.name !== "QC Bae")
-              .map(acc => MODELS.find(m => m.name === acc.name && m.country === acc.country) || acc)
-          : MODELS.filter(m => m.name !== "QC Bae" && m.country.toLowerCase() === userCountry.toLowerCase()).slice(0, 5);
+        const countryMatches = MODELS.filter(
+          m => m.name !== "QC Bae" && m.country.toLowerCase() === userCountry.toLowerCase()
+        );
+        matches = (countryMatches.length ? countryMatches : MODELS.filter(m => m.name !== "QC Bae")).slice(0, 5);
       } else {
         matches = searchAccountsList(q, 25);
         hintEl.textContent = `Results for "${q}" (${matches.length} shown)`;
@@ -3413,7 +3258,6 @@
       document.getElementById("copyAddrBtn").textContent = "Copied!";
     }
 
-    // ================= CARD VALIDATION, BRAND LOGO & EXPIRY <= 12/45 =================
     const cardHolderInput = document.getElementById("cardHolderInput");
     const cardNumberInput = document.getElementById("cardNumberInput");
     const cardExpiryInput = document.getElementById("cardExpiryInput");
@@ -3753,7 +3597,6 @@
       }
     }
 
-    // ================= AUTO-OPEN STRAIGHT INTO APP FOR EXISTING USERS =================
     if (currentUser && currentUser.firstName) {
       enterMainApp(currentUser);
     }
