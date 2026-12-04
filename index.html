@@ -626,6 +626,8 @@
       border: 2px solid #e11d48;
       background: #27272a;
       cursor: pointer;
+      display: block;
+      flex-shrink: 0;
     }
 
     .model-name {
@@ -760,6 +762,7 @@
       object-position: top center;
       border: 2px solid #fb7185;
       background: #27272a;
+      display: block;
     }
 
     .testimony-couple-avatars img + img {
@@ -1006,6 +1009,7 @@
       border-radius: 50%;
       object-fit: cover;
       background: #27272a;
+      display: block;
     }
 
     .chat-bubble {
@@ -2507,39 +2511,146 @@
       deferredPrompt = null;
     });
 
-    function buildPortraitFallbackSvg(seedNum, isFemale) {
-      const hair = isFemale ? ["#3b1d2a", "#5c2c16", "#1e1b2e", "#7c3f1d"][seedNum % 4] : ["#1e293b", "#451a03", "#111827", "#3f2e21"][seedNum % 4];
-      const skin = ["#f5cba7", "#eab69f", "#d49a6a", "#8d5524", "#c68642"][seedNum % 5];
-      const shirt = ["#e11d48", "#2563eb", "#0d9488", "#7c3aed", "#d97706"][seedNum % 5];
+    /* ================= REGION-ACCURATE PORTRAIT SYSTEM (ZERO BLINK / ZERO RETRY LOOP) ================= */
+    const REGION_TONES = {
+      eastAsia: {
+        skin: ["#f7d7c4", "#f3cbb6", "#ecd0bd", "#e5c1a8"],
+        hair: ["#14151a", "#231a16", "#2b211c", "#18181b"],
+        eyes: "#17171c"
+      },
+      southeastAsia: {
+        skin: ["#dfab84", "#cf966b", "#bc8157", "#e3b48f"],
+        hair: ["#141316", "#211915", "#191614", "#2a1e17"],
+        eyes: "#1b1613"
+      },
+      nordic: {
+        skin: ["#fae4d8", "#f5d7c8", "#f0cfc0", "#fceae0"],
+        hair: ["#e6c88a", "#d4ae6a", "#c49652", "#8a683b"],
+        eyes: "#2563eb"
+      },
+      westernEuropean: {
+        skin: ["#f5d5c3", "#ecc6b0", "#e2b59b", "#f8e0d2"],
+        hair: ["#5c3a21", "#8c5832", "#3b2618", "#c89b54"],
+        eyes: "#2b4c7e"
+      },
+      anglo: {
+        skin: ["#f4d1be", "#e8be9f", "#d6a482", "#9c633b"],
+        hair: ["#4a2e1b", "#7c4d2b", "#261912", "#b88446"],
+        eyes: "#2c4a6b"
+      }
+    };
+
+    const COUNTRY_REGION_MAP = {
+      "South Korea": "eastAsia",
+      "Japan": "eastAsia",
+      "Malaysia": "southeastAsia",
+      "Philippines": "southeastAsia",
+      "Singapore": "southeastAsia",
+      "Sweden": "nordic",
+      "Norway": "nordic",
+      "Denmark": "nordic",
+      "Germany": "westernEuropean",
+      "France": "westernEuropean",
+      "Netherlands": "westernEuropean",
+      "Switzerland": "westernEuropean",
+      "United States": "anglo",
+      "Canada": "anglo",
+      "United Kingdom": "anglo",
+      "Australia": "anglo",
+      "New Zealand": "anglo",
+      "Ireland": "westernEuropean"
+    };
+
+    const PORTRAIT_CACHE = new Map();
+
+    function buildRegionAccuratePortrait(country, gender, seedNum) {
+      const regionKey = COUNTRY_REGION_MAP[country] || "anglo";
+      const reg = REGION_TONES[regionKey];
+      const isFemale = gender === "Female";
+      const cacheKey = `${regionKey}_${isFemale ? "F" : "M"}_${seedNum}`;
+      if (PORTRAIT_CACHE.has(cacheKey)) {
+        return PORTRAIT_CACHE.get(cacheKey);
+      }
+
+      const skin = reg.skin[seedNum % reg.skin.length];
+      const hair = reg.hair[(seedNum * 3) % reg.hair.length];
+      const eyes = reg.eyes;
+      const shirts = ["#be123c", "#1d4ed8", "#0f766e", "#6d28d9", "#b45309", "#1e293b"];
+      const shirt = shirts[(seedNum * 5 + country.length) % shirts.length];
+
+      let hairLayer = "";
+      if (isFemale) {
+        if (regionKey === "eastAsia" || regionKey === "southeastAsia") {
+          hairLayer = `
+            <path d="M28 52 C28 20, 92 20, 92 52 L95 96 C82 94, 76 86, 74 74 L46 74 C44 86, 38 94, 25 96 Z" fill="${hair}"/>
+            <path d="M36 42 C46 31, 74 31, 84 42 C72 37, 48 37, 36 42 Z" fill="${hair}"/>
+          `;
+        } else if (regionKey === "nordic") {
+          hairLayer = `
+            <path d="M30 50 C30 20, 90 20, 90 50 L92 92 C80 90, 76 82, 75 72 L45 72 C44 82, 40 90, 28 92 Z" fill="${hair}"/>
+            <path d="M37 36 Q60 28 83 36" stroke="${hair}" stroke-width="6" fill="none" stroke-linecap="round"/>
+          `;
+        } else {
+          hairLayer = `
+            <path d="M29 51 C29 21, 91 21, 91 51 L93 94 C81 92, 76 83, 75 72 L45 72 C44 83, 39 92, 27 94 Z" fill="${hair}"/>
+            <path d="M38 40 C50 30, 70 30, 82 40" stroke="${hair}" stroke-width="5" fill="none" stroke-linecap="round"/>
+          `;
+        }
+      } else {
+        if (regionKey === "eastAsia" || regionKey === "southeastAsia") {
+          hairLayer = `
+            <path d="M35 48 C35 23, 85 23, 85 48 C83 34, 70 30, 60 30 C50 30, 37 34, 35 48 Z" fill="${hair}"/>
+            <path d="M36 44 L40 33 L80 33 L84 44" fill="${hair}"/>
+          `;
+        } else {
+          hairLayer = `
+            <path d="M35 48 C35 22, 85 22, 85 48 C82 32, 38 32, 35 48 Z" fill="${hair}"/>
+          `;
+        }
+      }
+
+      const eyeLayer = (regionKey === "eastAsia" || regionKey === "southeastAsia")
+        ? `
+          <path d="M46 53 Q50 50 54 53" stroke="${eyes}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <path d="M66 53 Q70 50 74 53" stroke="${eyes}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        `
+        : `
+          <circle cx="50" cy="52" r="2.8" fill="${eyes}"/>
+          <circle cx="70" cy="52" r="2.8" fill="${eyes}"/>
+        `;
+
+      const browLayer = `
+        <path d="M45 47 Q50 44.5 55 47" stroke="${hair}" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M65 47 Q70 44.5 75 47" stroke="${hair}" stroke-width="2" fill="none" stroke-linecap="round"/>
+      `;
+
+      const mouthLayer = isFemale
+        ? `<path d="M54 66 Q60 70.5 66 66" stroke="#b94a5a" stroke-width="2.3" fill="none" stroke-linecap="round"/>`
+        : `<path d="M54 66 Q60 69 66 66" stroke="#7c4a3a" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
-        <rect width="120" height="120" rx="60" fill="#18181f"/>
-        <ellipse cx="60" cy="108" rx="40" ry="26" fill="${shirt}"/>
+        <rect width="120" height="120" rx="60" fill="#14141c"/>
+        ${isFemale ? hairLayer : ""}
+        <ellipse cx="60" cy="108" rx="42" ry="26" fill="${shirt}"/>
         <rect x="51" y="70" width="18" height="18" rx="6" fill="${skin}"/>
-        ${isFemale ? `<ellipse cx="60" cy="56" rx="28" ry="32" fill="${hair}"/>` : ""}
-        <ellipse cx="60" cy="54" rx="22" ry="26" fill="${skin}"/>
-        <path d="M38 48 C38 26, 82 26, 82 48 C78 36, 42 36, 38 48 Z" fill="${hair}"/>
-        <circle cx="51" cy="53" r="2.6" fill="#18181b"/>
-        <circle cx="69" cy="53" r="2.6" fill="#18181b"/>
-        <path d="M53 65 Q60 70 67 65" stroke="#7f1d1d" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <ellipse cx="60" cy="54" rx="22.5" ry="26.5" fill="${skin}"/>
+        ${!isFemale ? hairLayer : ""}
+        ${browLayer}
+        ${eyeLayer}
+        <path d="M60 53 L58.5 60 L61.5 60.5" stroke="#8a5a44" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        ${mouthLayer}
       </svg>`;
-      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+
+      const dataUrl = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+      PORTRAIT_CACHE.set(cacheKey, dataUrl);
+      return dataUrl;
     }
 
-    const BLANK_AVATAR_DATA = buildPortraitFallbackSvg(1, true);
+    const BLANK_AVATAR_DATA = buildRegionAccuratePortrait("United States", "Female", 1);
 
-    function handlePortraitError(imgEl, seedNum, isFemale) {
-      const stage = Number(imgEl.dataset.faceStage || "0") + 1;
-      imgEl.dataset.faceStage = String(stage);
-      const genderPath = isFemale ? "women" : "men";
-      const portraitId = ((seedNum - 1) % 95) + 1;
-      if (stage === 1) {
-        imgEl.src = `https://randomuser.me/api/portraits/${genderPath}/${portraitId}.jpg`;
-      } else if (stage === 2) {
-        imgEl.src = `https://i.pravatar.cc/150?img=${((seedNum - 1) % 70) + 1}`;
-      } else {
-        imgEl.onerror = null;
-        imgEl.src = buildPortraitFallbackSvg(seedNum, isFemale);
-      }
+    function handleStaticAvatarError(imgEl, country, gender, seedNum) {
+      imgEl.onerror = null;
+      imgEl.src = buildRegionAccuratePortrait(country || "United States", gender || "Female", seedNum || 1);
     }
 
     const TESTIMONY_SLIDES = [
@@ -2548,40 +2659,48 @@
         quote: "After years of feeling stuck after a long breakup, I opened Live App on a quiet Sunday night and found someone who truly listens and makes me smile every single day.",
         couple: "Claire & Henrik",
         route: "Matched from London → Stockholm · Together 9 months",
-        imgA: "https://randomuser.me/api/portraits/women/26.jpg",
-        imgB: "https://randomuser.me/api/portraits/men/32.jpg",
-        seedA: 26,
-        seedB: 32
+        countryA: "United Kingdom",
+        genderA: "Female",
+        seedA: 12,
+        countryB: "Sweden",
+        genderB: "Male",
+        seedB: 18
       },
       {
         badge: "Love Across Borders",
         quote: "Distance never stopped us once we started talking live. We went from late-night video chats across oceans to planning our life together in person.",
         couple: "Mateo & Sofia",
         route: "Connected from Toronto → Madrid · Global Match",
-        imgA: "https://randomuser.me/api/portraits/men/45.jpg",
-        imgB: "https://randomuser.me/api/portraits/women/65.jpg",
-        seedA: 45,
-        seedB: 65
+        countryA: "Canada",
+        genderA: "Male",
+        seedA: 24,
+        countryB: "Philippines",
+        genderB: "Female",
+        seedB: 31
       },
       {
         badge: "Second Chances",
         quote: "I thought starting over in my thirties was intimidating, but Live App made meeting genuine people effortless. We're engaged and moving in together next spring.",
         couple: "Hannah & Liam",
         route: "Matched from Sydney → Dublin · Engaged",
-        imgA: "https://randomuser.me/api/portraits/women/19.jpg",
-        imgB: "https://randomuser.me/api/portraits/men/54.jpg",
-        seedA: 19,
-        seedB: 54
+        countryA: "Australia",
+        genderA: "Female",
+        seedA: 41,
+        countryB: "Ireland",
+        genderB: "Male",
+        seedB: 48
       },
       {
         badge: "Worldwide Connection",
         quote: "No matter which country you're in, real chemistry shows right away. Live App connected me with the sweetest partner across the globe.",
         couple: "Freja & Noah",
         route: "Connected from Oslo → Vancouver · Worldwide Love",
-        imgA: "https://randomuser.me/api/portraits/women/52.jpg",
-        imgB: "https://randomuser.me/api/portraits/men/22.jpg",
-        seedA: 52,
-        seedB: 22
+        countryA: "Norway",
+        genderA: "Female",
+        seedA: 53,
+        countryB: "Canada",
+        genderB: "Male",
+        seedB: 62
       }
     ];
 
@@ -2597,12 +2716,15 @@
       if (!slide || !bodyEl) return;
       if (badgeEl) badgeEl.textContent = slide.badge;
 
+      const avatarA = buildRegionAccuratePortrait(slide.countryA, slide.genderA, slide.seedA);
+      const avatarB = buildRegionAccuratePortrait(slide.countryB, slide.genderB, slide.seedB);
+
       bodyEl.innerHTML = `
         <p class="testimony-quote">“${slide.quote}”</p>
         <div class="testimony-author-row">
           <div class="testimony-couple-avatars">
-            <img src="${slide.imgA}" alt="${slide.couple}" onerror="handlePortraitError(this, ${slide.seedA}, true)" />
-            <img src="${slide.imgB}" alt="${slide.couple}" onerror="handlePortraitError(this, ${slide.seedB}, false)" />
+            <img src="${avatarA}" alt="${slide.couple}" />
+            <img src="${avatarB}" alt="${slide.couple}" />
           </div>
           <div>
             <div class="testimony-author-name">${slide.couple}</div>
@@ -3044,172 +3166,104 @@
       Malaysia: {
         femaleFirst: ["Aisyah", "Nurul", "Amira", "Farah", "Hana", "Syafiqah", "Qistina", "Balqis", "Iman", "Nadia", "Sofea", "Aina", "Mei Ling", "Kavitha", "Zulaikha", "Damia", "Batrisyia", "Adlina", "Siti", "Priya"],
         maleFirst: ["Adam", "Aiman", "Danish", "Hakim", "Irfan", "Harith", "Faris", "Luqman", "Rizqi", "Zarif", "Wei Jie", "Jun Hao", "Arjun", "Roshan", "Amirul", "Nabil", "Fikri", "Syamil", "Kah Chun", "Dinesh"],
-        last: ["Abdullah", "Rahman", "Ismail", "Hassan", "Tan", "Lim", "Lee", "Subramaniam", "Mutu", "Zainal", "Mohamad", "Yusof", "Cheah", "Ong", "Azman", "Krishnan"],
-        palette: ["#0f766e", "#047857", "#1d4ed8", "#b45309"],
-        accent: "#5eead4"
+        last: ["Abdullah", "Rahman", "Ismail", "Hassan", "Tan", "Lim", "Lee", "Subramaniam", "Mutu", "Zainal", "Mohamad", "Yusof", "Cheah", "Ong", "Azman", "Krishnan"]
       },
       Philippines: {
         femaleFirst: ["Sofia", "Bea", "Alyssa", "Camille", "Trisha", "Kyla", "Danica", "Nicole", "Patricia", "Angelica", "Denise", "Jasmine", "Bianca", "Clarissa", "Giselle", "Marisol", "Janelle", "Celine", "Tanya", "Rhea"],
         maleFirst: ["Miguel", "Gabriel", "Rafael", "Lorenzo", "Joaquin", "Mateo", "Angelo", "Christian", "Paolo", "Marco", "Adrian", "Jericho", "Kevin", "Carlo", "Enzo", "Dominic", "Renz", "Jomar", "Nico", "Alden"],
-        last: ["Reyes", "Santos", "Cruz", "Mendoza", "Bautista", "Villanueva", "Ramos", "Aquino", "Morales", "Navarro", "Castro", "Flores", "Garcia", "Torres", "Dela Cruz", "Soriano"],
-        palette: ["#1d4ed8", "#be123c", "#eab308", "#0f766e"],
-        accent: "#93c5fd"
+        last: ["Reyes", "Santos", "Cruz", "Mendoza", "Bautista", "Villanueva", "Ramos", "Aquino", "Morales", "Navarro", "Castro", "Flores", "Garcia", "Torres", "Dela Cruz", "Soriano"]
       },
       Singapore: {
         femaleFirst: ["Rachel", "Cheryl", "Valerie", "Nadiah", "Clarissa", "Michelle", "Jolene", "Serene", "Pei Ling", "Xin Yi", "Mei Xuan", "Hui Min", "Chloe", "Nicole", "Natalie", "Hannah", "Shermaine", "Jia En", "Aishah", "Priyanka"],
         maleFirst: ["Wei Ming", "Jia Hao", "Ryan", "Ethan", "Marcus", "Daniel", "Sean", "Jovan", "Aravind", "Syafiq", "Zhi Hao", "Kevin", "Bryan", "Kenneth", "Isaac", "Aaron", "Yong Kang", "Rafi", "Darius", "Gavin"],
-        last: ["Tan", "Lim", "Ng", "Koh", "Ong", "Lee", "Chua", "Goh", "Teo", "Wong", "Chan", "Ho", "Yap", "Sim", "Rahman", "Nair"],
-        palette: ["#e11d48", "#dc2626", "#2563eb", "#0d9488"],
-        accent: "#fda4af"
+        last: ["Tan", "Lim", "Ng", "Koh", "Ong", "Lee", "Chua", "Goh", "Teo", "Wong", "Chan", "Ho", "Yap", "Sim", "Rahman", "Nair"]
       },
       "South Korea": {
         femaleFirst: ["Jisoo", "Minji", "Soyeon", "Yuna", "Hana", "Seulgi", "Chaeyoung", "Jiwoo", "Haerin", "Somin", "Doyeon", "Chaewon", "Jihyo", "Dahyun", "Nayeon", "Sana", "Eunbi", "Yerin", "Subin", "Jiae"],
         maleFirst: ["Minjun", "Seojun", "Doyun", "Jiwon", "Siwoo", "Hajun", "Yejun", "Juhwan", "Hyunwoo", "Jihoon", "Taehyung", "Jungkook", "Minho", "Junho", "Donghyun", "Sungmin", "Jaehyun", "Woobin", "Seungmin", "Chanwoo"],
-        last: ["Kim", "Park", "Lee", "Choi", "Jung", "Kang", "Yoon", "Jang", "Han", "Shin", "Seo", "Kwon", "Lim", "Song", "Oh", "Hwang"],
-        palette: ["#7c3aed", "#2563eb", "#db2777", "#0891b2"],
-        accent: "#f0abfc"
+        last: ["Kim", "Park", "Lee", "Choi", "Jung", "Kang", "Yoon", "Jang", "Han", "Shin", "Seo", "Kwon", "Lim", "Song", "Oh", "Hwang"]
       },
       Japan: {
         femaleFirst: ["Yui", "Aoi", "Hina", "Rina", "Mio", "Sakura", "Haruka", "Nanami", "Ayaka", "Mei", "Koharu", "Himari", "Miyu", "Honoka", "Yuna", "Momoka", "Moe", "Kana", "Sora", "Akari"],
         maleFirst: ["Haruto", "Ren", "Sota", "Yuto", "Riku", "Asahi", "Minato", "Kaito", "Souta", "Hinata", "Yuma", "Soma", "Reo", "Daiki", "Kenta", "Shota", "Takumi", "Hayato", "Ryo", "Koki"],
-        last: ["Sato", "Takahashi", "Tanaka", "Watanabe", "Ito", "Kobayashi", "Yamamoto", "Nakamura", "Suzuki", "Kato", "Yoshida", "Yamada", "Sasaki", "Matsumoto", "Inoue", "Kimura"],
-        palette: ["#be123c", "#4338ca", "#0f766e", "#b45309"],
-        accent: "#fda4af"
+        last: ["Sato", "Takahashi", "Tanaka", "Watanabe", "Ito", "Kobayashi", "Yamamoto", "Nakamura", "Suzuki", "Kato", "Yoshida", "Yamada", "Sasaki", "Matsumoto", "Inoue", "Kimura"]
       },
       "United States": {
         femaleFirst: ["Madison", "Chloe", "Savannah", "Brooklyn", "Aubrey", "Hailey", "Kayla", "Taylor", "Natalie", "Alexis", "Hannah", "Lauren", "Rachel", "Diana", "Evelyn", "Paige", "Sierra", "Brooke", "Sydney", "Mackenzie"],
         maleFirst: ["Liam", "Noah", "Mason", "Ethan", "Logan", "Lucas", "Jackson", "Aiden", "Carter", "Wyatt", "Caleb", "Hunter", "Owen", "Connor", "Isaac", "Luke", "Caden", "Grayson", "Levi", "Colton"],
-        last: ["Brooks", "Bennett", "Cole", "Hayes", "Reed", "Morgan", "Foster", "Jenkins", "Price", "Russell", "Carter", "Mitchell", "Parker", "Collins", "Washington", "Adams"],
-        palette: ["#2563eb", "#1d4ed8", "#3b82f6", "#1e40af"],
-        accent: "#60a5fa"
+        last: ["Brooks", "Bennett", "Cole", "Hayes", "Reed", "Morgan", "Foster", "Jenkins", "Price", "Russell", "Carter", "Mitchell", "Parker", "Collins", "Washington", "Adams"]
       },
       Canada: {
         femaleFirst: ["Charlotte", "Olivia", "Chloe", "Emma", "Sophia", "Mila", "Zoey", "Nora", "Bella", "Audrey", "Piper", "Maya", "Lillian", "Sadie", "Ellie", "Claire", "Genevieve", "Camille", "Zara", "Ruby"],
         maleFirst: ["Liam", "Oliver", "Benjamin", "Lucas", "Jack", "Thomas", "William", "Leo", "Nathan", "Samuel", "Gabriel", "Owen", "Hudson", "Max", "Felix", "Arthur", "Xavier", "Etienne", "Cole", "Reid"],
-        last: ["Tremblay", "Roy", "Gagnon", "Bouchard", "Gauthier", "Morin", "Lavoie", "Fortin", "Pelletier", "Belanger", "Fraser", "MacLeod", "Campbell", "Stewart", "Patel", "Singh"],
-        palette: ["#dc2626", "#b91c1c", "#ef4444", "#991b1b"],
-        accent: "#fca5a5"
+        last: ["Tremblay", "Roy", "Gagnon", "Bouchard", "Gauthier", "Morin", "Lavoie", "Fortin", "Pelletier", "Belanger", "Fraser", "MacLeod", "Campbell", "Stewart", "Patel", "Singh"]
       },
       "United Kingdom": {
         femaleFirst: ["Amelia", "Freya", "Isla", "Poppy", "Ruby", "Sienna", "Maisie", "Evie", "Grace", "Millie", "Rosie", "Daisy", "Phoebe", "Holly", "Imogen", "Florence", "Bethany", "Ellie", "Molly", "Lily"],
         maleFirst: ["Oliver", "George", "Harry", "Jack", "Charlie", "Leo", "Jacob", "Alfie", "Freddie", "Oscar", "Arthur", "Henry", "Theo", "Archie", "Finley", "Edward", "Callum", "Alfie", "Reuben", "Toby"],
-        last: ["Clarke", "Turner", "Walker", "Evans", "Hughes", "Davies", "Wright", "Robinson", "Thompson", "Taylor", "Green", "Hall", "Wood", "Jackson", "Ali", "Patel"],
-        palette: ["#4f46e5", "#4338ca", "#6366f1", "#3730a3"],
-        accent: "#a5b4fc"
+        last: ["Clarke", "Turner", "Walker", "Evans", "Hughes", "Davies", "Wright", "Robinson", "Thompson", "Taylor", "Green", "Hall", "Wood", "Jackson", "Ali", "Patel"]
       },
       Australia: {
         femaleFirst: ["Chloe", "Tahlia", "Maddison", "Zoe", "Georgia", "Sienna", "Paige", "Lily", "Charli", "Matilda", "Harper", "Zara", "Indi", "Summer", "Evie", "Amber", "Bella", "Ruby", "Mia", "Ivy"],
         maleFirst: ["Oliver", "Noah", "Jack", "Leo", "William", "Charlie", "Luca", "Thomas", "Henry", "Hudson", "Archer", "Hunter", "Lachlan", "Max", "Cooper", "Callum", "Declan", "Flynn", "Jaxon", "Zac"],
-        last: ["Williams", "Brown", "Taylor", "Wilson", "Martin", "White", "Anderson", "Thomas", "Moore", "Jackson", "Harris", "King", "Ryan", "Campbell", "Nguyen", "Lee"],
-        palette: ["#0d9488", "#0f766e", "#14b8a6", "#115e59"],
-        accent: "#5eead4"
+        last: ["Williams", "Brown", "Taylor", "Wilson", "Martin", "White", "Anderson", "Thomas", "Moore", "Jackson", "Harris", "King", "Ryan", "Campbell", "Nguyen", "Lee"]
       },
       "New Zealand": {
         femaleFirst: ["Isla", "Charlotte", "Harper", "Mia", "Ava", "Ella", "Sophie", "Ruby", "Zoe", "Grace", "Willow", "Hazel", "Indie", "Bella", "Lucy", "Chloe", "Aroha", "Maia", "Tui", "Pippa"],
         maleFirst: ["Oliver", "Leo", "Jack", "Noah", "Liam", "Charlie", "George", "Lucas", "Hunter", "Mason", "Finn", "Cooper", "Nikau", "Toby", "Oscar", "Sam", "Manaia", "Kauri", "Lachlan", "Eli"],
-        last: ["Smith", "Wilson", "Williams", "Brown", "Taylor", "Thomson", "Anderson", "Harris", "Walker", "Reid", "Campbell", "Mitchell", "Robertson", "Stewart", "Hemi", "Wiremu"],
-        palette: ["#059669", "#047857", "#10b981", "#065f46"],
-        accent: "#6ee7b7"
+        last: ["Smith", "Wilson", "Williams", "Brown", "Taylor", "Thomson", "Anderson", "Harris", "Walker", "Reid", "Campbell", "Mitchell", "Robertson", "Stewart", "Hemi", "Wiremu"]
       },
       Ireland: {
         femaleFirst: ["Aoife", "Ciara", "Niamh", "Saoirse", "Maeve", "Roisin", "Grainne", "Fiona", "Sinead", "Orla", "Clodagh", "Tara", "Aisling", "Eimear", "Caoimhe", "Siobhan", "Meabh", "Croia", "Fia", "Riona"],
         maleFirst: ["Jack", "Noah", "James", "Charlie", "Leo", "Liam", "Conor", "Cian", "Fionn", "Oisin", "Rory", "Sean", "Daniel", "Ethan", "Callum", "Darragh", "Tadhg", "Cillian", "Eoin", "Padraig"],
-        last: ["Murphy", "Kelly", "Byrne", "Ryan", "O'Sullivan", "Walsh", "O'Connor", "McCarthy", "Gallagher", "Doherty", "Kennedy", "Lynch", "Murray", "Quinn", "Doyle", "Brennan"],
-        palette: ["#16a34a", "#15803d", "#22c55e", "#166534"],
-        accent: "#86efac"
+        last: ["Murphy", "Kelly", "Byrne", "Ryan", "O'Sullivan", "Walsh", "O'Connor", "McCarthy", "Gallagher", "Doherty", "Kennedy", "Lynch", "Murray", "Quinn", "Doyle", "Brennan"]
       },
       Germany: {
         femaleFirst: ["Lena", "Hannah", "Mia", "Lea", "Sophie", "Emma", "Clara", "Lina", "Marie", "Anna", "Jana", "Katharina", "Amelie", "Johanna", "Frieda", "Maja", "Lotta", "Emilia", "Ida", "Luisa"],
         maleFirst: ["Noah", "Leon", "Paul", "Matteo", "Finn", "Felix", "Jonas", "Lukas", "Julian", "Maximilian", "Ben", "Tim", "Moritz", "Niklas", "Tobias", "Jan", "Emil", "Anton", "Jakob", "Lian"],
-        last: ["Muller", "Schmidt", "Schneider", "Fischer", "Weber", "Wagner", "Becker", "Hoffmann", "Schulz", "Koch", "Richter", "Klein", "Wolf", "Schroeder", "Neumann", "Schwarz"],
-        palette: ["#ca8a04", "#a16207", "#eab308", "#854d0e"],
-        accent: "#fde047"
+        last: ["Muller", "Schmidt", "Schneider", "Fischer", "Weber", "Wagner", "Becker", "Hoffmann", "Schulz", "Koch", "Richter", "Klein", "Wolf", "Schroeder", "Neumann", "Schwarz"]
       },
       France: {
         femaleFirst: ["Chloe", "Camille", "Lea", "Manon", "Ines", "Zoe", "Louise", "Clara", "Juliette", "Margaux", "Alice", "Jade", "Ambre", "Lou", "Valentine", "Romane", "Agathe", "Lucie", "Heloise", "Apolline"],
         maleFirst: ["Gabriel", "Leo", "Raphael", "Arthur", "Louis", "Jules", "Adam", "Lucas", "Hugo", "Mael", "Liam", "Nathan", "Enzo", "Gabin", "Theo", "Noe", "Sacha", "Victor", "Gaspard", "Clement"],
-        last: ["Laurent", "Moreau", "Simon", "Michel", "Lefebvre", "Garcia", "David", "Bertrand", "Roux", "Vincent", "Fournier", "Girard", "Lambert", "Bonnet", "Dupont", "Chevalier"],
-        palette: ["#7c3aed", "#6d28d9", "#8b5cf6", "#5b21b6"],
-        accent: "#c4b5fd"
+        last: ["Laurent", "Moreau", "Simon", "Michel", "Lefebvre", "Garcia", "David", "Bertrand", "Roux", "Vincent", "Fournier", "Girard", "Lambert", "Bonnet", "Dupont", "Chevalier"]
       },
       Netherlands: {
         femaleFirst: ["Emma", "Julia", "Sophie", "Tess", "Lotte", "Fenna", "Lieke", "Sanne", "Noa", "Mila", "Sara", "Isa", "Evi", "Roos", "Bente", "Fleur", "Lise", "Nienke", "Yfke", "Maud"],
         maleFirst: ["Noah", "Sem", "Liam", "Lucas", "Finn", "Milan", "Levi", "Daan", "Luuk", "Bram", "Mees", "Sam", "Jens", "Max", "Stijn", "Thijs", "Jurre", "Mats", "Ties", "Guus"],
-        last: ["De Vries", "Jansen", "De Jong", "Van Dijk", "Bakker", "Visser", "Smit", "Meijer", "De Boer", "Mulder", "De Groot", "Bos", "Vos", "Peters", "Hendriks", "Van Leeuwen"],
-        palette: ["#ea580c", "#c2410c", "#f97316", "#9a3412"],
-        accent: "#fdba74"
+        last: ["De Vries", "Jansen", "De Jong", "Van Dijk", "Bakker", "Visser", "Smit", "Meijer", "De Boer", "Mulder", "De Groot", "Bos", "Vos", "Peters", "Hendriks", "Van Leeuwen"]
       },
       Switzerland: {
         femaleFirst: ["Elena", "Mia", "Lea", "Nina", "Sina", "Alina", "Chiara", "Elina", "Noemi", "Valerie", "Lara", "Anina", "Selina", "Mara", "Livia", "Jael", "Gianna", "Flavia", "Nadia", "Sarina"],
         maleFirst: ["Noah", "Liam", "Leon", "Luca", "Nico", "Julian", "Lukas", "Matteo", "Jan", "Jonas", "David", "Samuel", "Tim", "Marc", "Fabian", "Simon", "Loris", "Dario", "Yanick", "Robin"],
-        last: ["Muller", "Meier", "Schmid", "Keller", "Weber", "Huber", "Schneider", "Meyer", "Steiner", "Fischer", "Baumann", "Frei", "Brunner", "Gerber", "Bianchi", "Rossi"],
-        palette: ["#e11d48", "#be123c", "#f43f5e", "#9f1239"],
-        accent: "#fda4af"
+        last: ["Muller", "Meier", "Schmid", "Keller", "Weber", "Huber", "Schneider", "Meyer", "Steiner", "Fischer", "Baumann", "Frei", "Brunner", "Gerber", "Bianchi", "Rossi"]
       },
       Sweden: {
         femaleFirst: ["Alice", "Maja", "Elsa", "Astrid", "Wilma", "Freja", "Alma", "Olivia", "Stella", "Ella", "Ebba", "Saga", "Klara", "Linnea", "Tilde", "Nova", "Sigrid", "Vera", "Nellie", "Meja"],
         maleFirst: ["William", "Liam", "Noah", "Hugo", "Oliver", "Lucas", "Oscar", "Viktor", "Albin", "Elias", "Axel", "Leo", "Filip", "Vincent", "Ludvig", "Emil", "Alfred", "Theo", "Harry", "Milo"],
-        last: ["Johansson", "Andersson", "Karlsson", "Nilsson", "Eriksson", "Larsson", "Olsson", "Persson", "Svensson", "Gustafsson", "Pettersson", "Jonsson", "Lindqvist", "Berg", "Holm", "Nystrom"],
-        palette: ["#0284c7", "#0369a1", "#0ea5e9", "#075985"],
-        accent: "#7dd3fc"
+        last: ["Johansson", "Andersson", "Karlsson", "Nilsson", "Eriksson", "Larsson", "Olsson", "Persson", "Svensson", "Gustafsson", "Pettersson", "Jonsson", "Lindqvist", "Berg", "Holm", "Nystrom"]
       },
       Norway: {
         femaleFirst: ["Nora", "Emma", "Ella", "Maja", "Olivia", "Sofie", "Ingrid", "Lea", "Leah", "Tiril", "Frida", "Hedda", "Ida", "Astrid", "Mille", "Eline", "Vilde", "Tuva", "Selma", "Oda"],
         maleFirst: ["Noah", "Oliver", "Emil", "Lucas", "Jakob", "Filip", "Henrik", "Aksel", "William", "Sander", "Tobias", "Liam", "Kasper", "Mikkel", "Magnus", "Eirik", "Sverre", "Theodor", "Oskar", "Johannes"],
-        last: ["Hansen", "Johansen", "Olsen", "Larsen", "Andersen", "Pedersen", "Nilsen", "Kristiansen", "Jensen", "Karlsen", "Johnsen", "Solberg", "Haugen", "Bakke", "Moen", "Lie"],
-        palette: ["#0369a1", "#1d4ed8", "#38bdf8", "#1e3a8a"],
-        accent: "#bae6fd"
+        last: ["Hansen", "Johansen", "Olsen", "Larsen", "Andersen", "Pedersen", "Nilsen", "Kristiansen", "Jensen", "Karlsen", "Johnsen", "Solberg", "Haugen", "Bakke", "Moen", "Lie"]
       },
       Denmark: {
         femaleFirst: ["Alma", "Freja", "Clara", "Ella", "Ida", "Emma", "Karla", "Agnes", "Olivia", "Sofia", "Nora", "Mathilde", "Astrid", "Luna", "Maja", "Esther", "Asta", "Lily", "Cornelia", "Alberte"],
         maleFirst: ["Noah", "Oscar", "Carl", "Oliver", "Arthur", "William", "Lucas", "Emil", "Alfred", "Valdemar", "Malthe", "Aksel", "Frederik", "Felix", "Viggo", "Storm", "August", "Mads", "Christian", "Lukas"],
-        last: ["Jensen", "Nielsen", "Hansen", "Pedersen", "Andersen", "Christensen", "Larsen", "Sorensen", "Rasmussen", "Jorgensen", "Petersen", "Madsen", "Kristensen", "Olsen", "Thomsen", "Mortensen"],
-        palette: ["#be123c", "#9f1239", "#fb7185", "#881337"],
-        accent: "#fecdd3"
+        last: ["Jensen", "Nielsen", "Hansen", "Pedersen", "Andersen", "Christensen", "Larsen", "Sorensen", "Rasmussen", "Jorgensen", "Petersen", "Madsen", "Kristensen", "Olsen", "Thomsen", "Mortensen"]
       }
     };
 
-    const USED_REAL_FACE_URLS = new Set();
-    let nextRealFaceCursor = { women: 1, men: 1 };
-
-    function getNextUniqueRealFaceUrl(gender) {
-      const isFemale = gender === "Female";
-      const folder = isFemale ? "women" : "men";
-      let num = nextRealFaceCursor[folder] || 1;
-      let url = `https://randomuser.me/api/portraits/${folder}/${num}.jpg`;
-      while (USED_REAL_FACE_URLS.has(url)) {
-        num++;
-        if (num > 95) {
-          return {
-            url: `https://i.pravatar.cc/150?img=${((num - 1) % 70) + 1}`,
-            faceSeed: num,
-            isFemale
-          };
-        }
-        url = `https://randomuser.me/api/portraits/${folder}/${num}.jpg`;
-      }
-      USED_REAL_FACE_URLS.add(url);
-      nextRealFaceCursor[folder] = num + 1;
-      return { url, faceSeed: num, isFemale };
-    }
-
-    function buildAccountPhoto(gender, indexInCountry, useRealFace) {
-      const isFemale = gender === "Female";
-      if (useRealFace) {
-        return getNextUniqueRealFaceUrl(gender);
-      }
-      const seedNum = indexInCountry + (isFemale ? 10 : 70);
+    function buildAccountPhoto(country, gender, indexInCountry) {
       return {
-        url: buildPortraitFallbackSvg(seedNum, isFemale),
-        faceSeed: seedNum,
-        isFemale
+        url: buildRegionAccuratePortrait(country, gender, indexInCountry),
+        faceSeed: indexInCountry,
+        isFemale: gender === "Female"
       };
     }
 
     function buildDirectory() {
-      USED_REAL_FACE_URLS.clear();
-      nextRealFaceCursor = { women: 1, men: 1 };
-
       const list = [];
       const countries = Object.keys(COUNTRY_PROFILES);
       const totalTarget = 100000;
@@ -3248,8 +3302,7 @@
           const fName = firstPool[(i * 7 + cIdx * 13) % firstPool.length];
           const lName = cfg.last[(i * 11 + cIdx * 17) % cfg.last.length];
           const fullName = `${fName} ${lName}`;
-          const useRealFace = (i % 10) < 8;
-          const photoInfo = buildAccountPhoto(gender, i + 1, useRealFace);
+          const photoInfo = buildAccountPhoto(country, gender, i + 1 + cIdx * 19);
           const isLive = (i % 10) < 4;
           const viewersNum = 450 + ((globalId * 1973) % 48000);
           const videosCount = 28 + ((globalId * 37) % 240);
@@ -3887,10 +3940,9 @@
 
       document.getElementById("accDetailHeaderTitle").textContent = acc.name;
       const mainPhotoEl = document.getElementById("accDetailMainPhoto");
-      mainPhotoEl.dataset.faceStage = "0";
       mainPhotoEl.src = acc.img;
       mainPhotoEl.alt = acc.name;
-      mainPhotoEl.onerror = () => handlePortraitError(mainPhotoEl, acc.faceSeed || 1, acc.isFemale !== false);
+      mainPhotoEl.onerror = () => handleStaticAvatarError(mainPhotoEl, acc.country, acc.gender, acc.faceSeed || 1);
 
       document.getElementById("accDetailName").textContent = acc.name;
       document.getElementById("accDetailBadge").innerHTML = renderFbBadgeHtml(acc.verified);
@@ -3915,9 +3967,12 @@
       const tiles = Array.from({ length: 6 }, (_, idx) => {
         const isVid = idx % 2 === 0;
         const label = isVid ? `▶ Video #${idx + 1}` : `🖼 Photo #${idx + 1}`;
+        const tileImg = acc.name === "QC Bae"
+          ? "./qc.jpg"
+          : buildRegionAccuratePortrait(acc.country, acc.gender, (acc.faceSeed || 1) + idx);
         return `
           <div class="acc-locked-tile" onclick="handleLockedAccountMediaClick('${isVid ? "videos" : "photos"}')">
-            <img src="${acc.img}" alt="${label}" onerror="handlePortraitError(this, ${(acc.faceSeed || 1) + idx}, ${acc.isFemale !== false})" />
+            <img src="${tileImg}" alt="${label}" />
             <div class="acc-locked-tile-badge">
               <span>🔒</span>
               <span>${label}</span>
@@ -4020,7 +4075,7 @@
       return `
         <div class="model-card">
           <div class="model-left" onclick="openAccountProfileByName('${safeName}')">
-            <img class="model-avatar" src="${m.img}" alt="${m.name}" onerror="handlePortraitError(this, ${m.faceSeed || 1}, ${m.isFemale !== false})" />
+            <img class="model-avatar" src="${m.img}" alt="${m.name}" />
             <div>
               <div class="model-name">${m.name}${renderFbBadgeHtml(m.verified)}</div>
               <div class="model-meta">${m.gender} · ${m.country}</div>
@@ -4232,7 +4287,6 @@
 
       const avatarEl = document.getElementById("activeChatModelAvatar");
       avatarEl.src = activeChatModel.img;
-      avatarEl.onerror = () => handlePortraitError(avatarEl, activeChatModel.faceSeed || 1, activeChatModel.isFemale !== false);
 
       const isSub = Boolean(currentUser && currentUser.isSubscribed);
       document.getElementById("chatSubscribeGateBanner").style.display = isSub ? "none" : "block";
