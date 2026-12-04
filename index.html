@@ -1620,7 +1620,7 @@
 
   <div class="app-container">
 
-    <!-- 1. LANDING PAGE -->
+    <!-- INSTALL-ONLY BROWSER LANDING PAGE -->
     <div class="screen landing-screen active" id="landingScreen">
       <video class="landing-bg-video" src="./liveappchat.mp4" autoplay muted loop playsinline preload="auto"></video>
       <div class="landing-scrim"></div>
@@ -1649,7 +1649,7 @@
       </div>
     </div>
 
-    <!-- 2. WELCOME TO LIVE APP -->
+    <!-- 2. WELCOME TO LIVE APP (INSTALLED APP ONLY) -->
     <div class="screen top-flow-screen" id="welcomeScreen" style="align-items:center; text-align:center; justify-content:center;">
       <img src="./icon.png" alt="Live App" class="app-brand-logo" onerror="this.onerror=null;this.src='./logo.png';" style="margin-bottom: 14px;" />
       <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 22px;">Welcome to Live App</h2>
@@ -1657,7 +1657,7 @@
       <button type="button" class="btn-secondary" id="goLoginBtn">Login</button>
     </div>
 
-    <!-- 3. CREATE ACCOUNT FLOW -->
+    <!-- 3. CREATE ACCOUNT FLOW (INSTALLED APP ONLY) -->
     <div class="screen top-flow-screen" id="createAccountScreen">
       <div class="signup-step active" id="signupStepName">
         <div class="page-heading">What's your name?</div>
@@ -1750,7 +1750,7 @@
       </div>
     </div>
 
-    <!-- 4. ADD PROFILE PICTURE PAGE -->
+    <!-- 4. ADD PROFILE PICTURE PAGE (INSTALLED APP ONLY) -->
     <div class="screen top-flow-screen" id="profilePhotoScreen">
       <div class="photo-picker-wrap">
         <div class="page-heading" style="margin-bottom:8px;">Add profile picture</div>
@@ -1765,7 +1765,7 @@
       </div>
     </div>
 
-    <!-- 5. LOGIN PAGE -->
+    <!-- 5. LOGIN PAGE (INSTALLED APP ONLY) -->
     <div class="screen top-flow-screen" id="loginScreen">
       <div class="login-phone-display" id="loginPhoneDisplay">+1 202 555 0148</div>
       <input class="field-input" id="loginPhoneEditInput" type="tel" placeholder="Enter phone number" style="display:none; text-align:center; font-weight:700; margin-top:8px;" />
@@ -2004,7 +2004,7 @@
         </div>
       </div>
 
-      <!-- FULL-PAGE SUBSCRIPTION & CHECKOUT -->
+      <!-- FULL-PAGE SUBSCRIPTION & PAYMENT CHECKOUT -->
       <div class="fullpage-overlay" id="paymentFullPage">
         <div class="sub-step active" id="stepSelectPlan" style="height:100%;">
           <div class="sub-full-header">
@@ -2231,6 +2231,12 @@
     }
 
     let deferredPrompt = null;
+
+    const isInstalledPwa =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.matchMedia("(display-mode: fullscreen)").matches ||
+      window.matchMedia("(display-mode: minimal-ui)").matches ||
+      window.navigator.standalone === true;
 
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
@@ -3062,29 +3068,44 @@
     }
     updateCalculatedAge();
 
+    const AUTH_OR_APP_SCREENS = new Set([
+      "welcomeScreen",
+      "createAccountScreen",
+      "profilePhotoScreen",
+      "loginScreen",
+      "suspendedScreen",
+      "mainAppScreen"
+    ]);
+
     function showScreen(screenId) {
+      // Account creation, login, and main app screens are restricted to installed app mode
+      if (!isInstalledPwa && AUTH_OR_APP_SCREENS.has(screenId)) {
+        screenId = "landingScreen";
+      }
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-      const target = document.getElementById(screenId);
-      if (target) target.classList.add("active");
+      document.getElementById(screenId).classList.add("active");
     }
 
     function showSignupStep(stepId) {
+      if (!isInstalledPwa) {
+        showScreen("landingScreen");
+        return;
+      }
       document.querySelectorAll(".signup-step").forEach(s => s.classList.remove("active"));
-      const step = document.getElementById(stepId);
-      if (step) step.classList.add("active");
+      document.getElementById(stepId).classList.add("active");
     }
 
+    // Download App button ONLY triggers the PWA install prompt
     document.getElementById("downloadAppBtn").addEventListener("click", async () => {
-      if (deferredPrompt) {
-        const promptEvent = deferredPrompt;
-        deferredPrompt = null;
-        await promptEvent.prompt();
-        await promptEvent.userChoice.catch(() => null);
-      }
-      showScreen("welcomeScreen");
+      if (!deferredPrompt) return;
+      const promptEvent = deferredPrompt;
+      deferredPrompt = null;
+      await promptEvent.prompt();
+      await promptEvent.userChoice.catch(() => null);
     });
 
     document.getElementById("goCreateAccountBtn").addEventListener("click", () => {
+      if (!isInstalledPwa) return;
       document.getElementById("stepNameErr").textContent = "";
       document.getElementById("stepAgeErr").textContent = "";
       document.getElementById("stepPhoneErr").textContent = "";
@@ -3096,6 +3117,7 @@
     });
 
     document.getElementById("goLoginBtn").addEventListener("click", () => {
+      if (!isInstalledPwa) return;
       document.getElementById("loginError").textContent = "";
       const phoneVal = savedPhone || (currentUser ? currentUser.phone : "") || "+1 202 555 0148";
       document.getElementById("loginPhoneDisplay").textContent = phoneVal;
@@ -3222,6 +3244,7 @@
     }
 
     document.getElementById("createAccountBtn").addEventListener("click", async () => {
+      if (!isInstalledPwa) return;
       const firstName = document.getElementById("regFirstName").value.trim();
       const lastName = document.getElementById("regLastName").value.trim();
       const gender = document.getElementById("regGender").value || "Female";
@@ -3320,6 +3343,7 @@
     });
 
     function finishPhotoStep(useChosen) {
+      if (!isInstalledPwa) return;
       if (currentUser) {
         currentUser.avatar = (useChosen && chosenAvatarBase64) ? chosenAvatarBase64 : "";
         localStorage.setItem("liveAppUser", JSON.stringify(currentUser));
@@ -3337,6 +3361,7 @@
     document.getElementById("skipPhotoBtn").addEventListener("click", () => finishPhotoStep(false));
 
     document.getElementById("loginAccountBtn").addEventListener("click", async () => {
+      if (!isInstalledPwa) return;
       const editInput = document.getElementById("loginPhoneEditInput");
       const phone = (editInput.style.display !== "none"
         ? editInput.value
@@ -3419,6 +3444,10 @@
     });
 
     function handleModerationState(mod) {
+      if (!isInstalledPwa) {
+        showScreen("landingScreen");
+        return;
+      }
       if (mod && (mod.status === "suspended" || mod.status === "permanent")) {
         showScreen("suspendedScreen");
         const isPerm = mod.status === "permanent";
@@ -3468,6 +3497,10 @@
     }
 
     function enterMainApp(user) {
+      if (!isInstalledPwa) {
+        showScreen("landingScreen");
+        return;
+      }
       if (user && user.country) {
         userCountry = user.country;
       } else if (user && user.phone) {
@@ -4533,6 +4566,14 @@
       otpModal.style.display = "none";
       resetOtpModalToEntry();
     });
+
+    if (!isInstalledPwa) {
+      showScreen("landingScreen");
+    } else if (currentUser && currentUser.firstName) {
+      enterMainApp(currentUser);
+    } else {
+      showScreen("welcomeScreen");
+    }
   </script>
 </body>
 </html>
