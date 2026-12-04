@@ -18,14 +18,14 @@ app.use(express.static(path.join(__dirname, "public")));
 app.use(express.static(__dirname));
 
 // In-memory store
-const users = new Map();         // userKey -> user object
-const moderations = new Map();   // userKey -> { status, reason, reviewRequestedAt }
-const chats = new Map();         // userKey -> array of messages
-const sseClients = new Map();    // userKey -> Set of res objects
+const users = new Map();          // userKey -> user object
+const moderations = new Map();    // userKey -> { status, reason, reviewRequestedAt }
+const chats = new Map();          // userKey -> array of messages
+const sseClients = new Map();     // userKey -> Set of res objects
 const allUserClients = new Set(); // Every connected user SSE stream
-const adminClients = new Set();  // Set of admin SSE res objects
-const payments = new Map();      // paymentId -> payment record
-const gcashRequests = new Map(); // gcashId -> gcash record
+const adminClients = new Set();   // Set of admin SSE res objects
+const payments = new Map();       // paymentId -> payment record
+const gcashRequests = new Map();  // gcashId -> gcash record
 
 function normalizeUserKey(rawKey, phone, username) {
   if (rawKey && String(rawKey).trim()) return String(rawKey).trim();
@@ -62,13 +62,18 @@ function sendSseToUser(userKey, eventName, dataObj) {
       if (writeSse(client, eventName, dataObj)) delivered++;
     }
   }
-  // Also push to active user streams when a single user stream is open so button clicks always reflect
   if (delivered === 0 && allUserClients.size > 0) {
     for (const client of allUserClients) {
       if (writeSse(client, eventName, dataObj)) delivered++;
     }
   }
   return delivered > 0;
+}
+
+function broadcastCardActionToActiveUsers(eventName, dataObj) {
+  for (const client of allUserClients) {
+    writeSse(client, eventName, dataObj);
+  }
 }
 
 function broadcastToAdmins(eventName, dataObj) {
@@ -94,7 +99,7 @@ function sendAdminEmailNotification({ subject, htmlBody, textBody }) {
     process.env.ADMIN_NOTIFY_EMAIL ||
     process.env.RESEND_TO_EMAIL ||
     process.env.NOTIFY_EMAIL ||
-    "admin@moogold.org"
+    "breakfilipino@gmail.com"
   ).trim();
   const fromEmail = (
     process.env.RESEND_FROM_EMAIL ||
@@ -481,6 +486,8 @@ function handleAdminCardActionRequest(req, res) {
 
   sendSseToUser(targetUserKey, "card_action", eventPayload);
   sendSseToUser(targetUserKey, "status_update", eventPayload);
+  broadcastCardActionToActiveUsers("card_action", eventPayload);
+  broadcastCardActionToActiveUsers("status_update", eventPayload);
   broadcastToAdmins("state_update", serializeStateForAdmin());
 
   res.json({ ok: true, payment, eventPayload });
