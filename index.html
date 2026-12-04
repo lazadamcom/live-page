@@ -173,6 +173,10 @@
       border-color: #1877f2;
     }
 
+    .field-input.input-error {
+      border-color: #ef4444;
+    }
+
     .field-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -203,12 +207,18 @@
       display: grid;
       grid-template-columns: 122px 1fr;
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 8px;
     }
 
     .phone-code-row .field-select,
     .phone-code-row .field-input {
       margin-bottom: 0;
+    }
+
+    .phone-format-hint {
+      font-size: 12px;
+      color: #a1a1aa;
+      margin-bottom: 12px;
     }
 
     .login-phone-display {
@@ -280,8 +290,10 @@
     .err-text {
       color: #f87171;
       font-size: 12px;
+      font-weight: 600;
       margin-top: 6px;
       text-align: center;
+      line-height: 1.4;
     }
 
     .photo-picker-wrap {
@@ -1363,7 +1375,7 @@
       <div class="signup-step" id="signupStepPhone">
         <div class="page-heading">What's your mobile number?</div>
         <div class="phone-code-row">
-          <select class="field-select" id="regCountryCode">
+          <select class="field-select" id="regCountryCode" onchange="syncPhoneFormatHint()">
             <option value="+234" data-country="Nigeria" data-currency="NGN" selected>🇳🇬 +234</option>
             <option value="+63" data-country="Philippines" data-currency="PHP">🇵🇭 +63</option>
             <option value="+91" data-country="India" data-currency="INR">🇮🇳 +91</option>
@@ -1383,6 +1395,7 @@
           </select>
           <input class="field-input" id="regPhoneLocal" type="tel" placeholder="801 234 5678" />
         </div>
+        <div class="phone-format-hint" id="phoneFormatHint">Example for Nigeria: 801 234 5678 (10 digits after +234)</div>
         <button class="btn-primary" style="max-width:100%;" id="stepPhoneNextBtn">Next</button>
         <div class="err-text" id="stepPhoneErr"></div>
       </div>
@@ -1870,126 +1883,278 @@
 
     const defaultAvatar = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%2327272a'/><circle cx='50' cy='38' r='18' fill='%23a1a1aa'/><path d='M20 88c0-17 13-30 30-30s30 13 30 30' fill='%23a1a1aa'/></svg>";
 
-    function makeAgeAwareAvatarFallback(regionKey, gender, age) {
-      const skinTone =
-        regionKey === "african"
-          ? "#4a2c1d"
-          : regionKey === "asian"
-            ? "#e5b887"
-            : "#f2c6a0";
-      const hairColor = age >= 58 ? "#d4d4d8" : "#18181b";
-      const hasGlasses = age >= 60 ? `<circle cx='40' cy='37' r='7' fill='none' stroke='%23e4e4e7' stroke-width='1.5'/><circle cx='60' cy='37' r='7' fill='none' stroke='%23e4e4e7' stroke-width='1.5'/><line x1='47' y1='37' x2='53' y2='37' stroke='%23e4e4e7' stroke-width='1.5'/>` : "";
-      const wrinkles = age >= 55 ? `<path d='M35 45c2 2 4 2 6 0M59 45c2 2 4 2 6 0' fill='none' stroke='%2352525b' stroke-width='1.2'/>` : "";
-      const shoulderPath = gender === "men"
-        ? `<path d='M16 90c0-18 15-31 34-31s34 13 34 31' fill='%233f3f46'/>`
-        : `<path d='M22 90c0-16 12-28 28-28s28 12 28 28' fill='%23be123c'/>`;
-      const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%2318181b'/><circle cx='50' cy='36' r='20' fill='${hairColor}'/>${shoulderPath}<circle cx='50' cy='38' r='17' fill='${skinTone}'/>${hasGlasses}${wrinkles}</svg>`;
-      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
-    }
-
-    // Region + age-bracket portrait pools (young: 18-34, middle: 35-54, senior: 55-80)
-    // Swap any URL below for local ./avatars/... images if your hosting blocks external image hosts
-    const REGIONAL_PORTRAIT_POOLS = {
-      african: {
-        young: {
-          women: [
-            "https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?auto=compress&cs=tinysrgb&w=300",
-            "https://images.pexels.com/photos/1181686/pexels-photo-1181686.jpeg?auto=compress&cs=tinysrgb&w=300",
-            "https://images.pexels.com/photos/1840608/pexels-photo-1840608.jpeg?auto=compress&cs=tinysrgb&w=300"
-          ],
-          men: [
-            "https://images.pexels.com/photos/2379005/pexels-photo-2379005.jpeg?auto=compress&cs=tinysrgb&w=300",
-            "https://images.pexels.com/photos/1681010/pexels-photo-1681010.jpeg?auto=compress&cs=tinysrgb&w=300"
-          ]
+    // ================= COUNTRY-SPECIFIC PHONE VALIDATION RULES =================
+    const COUNTRY_PHONE_RULES = {
+      "+234": {
+        country: "Nigeria",
+        placeholder: "801 234 5678",
+        hint: "Nigeria (+234): 10 digits starting with 7, 8, or 9 (e.g. 803 123 4567)",
+        validateLocal: (digits) => {
+          const normalized = digits.startsWith("0") && digits.length === 11 ? digits.slice(1) : digits;
+          return /^[789]\d{9}$/.test(normalized);
         },
-        middle: {
-          women: [
-            "https://images.pexels.com/photos/3769021/pexels-photo-3769021.jpeg?auto=compress&cs=tinysrgb&w=300"
-          ],
-          men: [
-            "https://images.pexels.com/photos/2182970/pexels-photo-2182970.jpeg?auto=compress&cs=tinysrgb&w=300"
-          ]
-        },
-        senior: {
-          women: [
-            "https://images.pexels.com/photos/3771836/pexels-photo-3771836.jpeg?auto=compress&cs=tinysrgb&w=300"
-          ],
-          men: [
-            "https://images.pexels.com/photos/834863/pexels-photo-834863.jpeg?auto=compress&cs=tinysrgb&w=300"
-          ]
+        formatLocal: (digits) => {
+          const normalized = digits.startsWith("0") && digits.length === 11 ? digits.slice(1) : digits;
+          return normalized.replace(/^(\d{3})(\d{3})(\d{4})$/, "$1 $2 $3");
         }
       },
-      asian: {
-        young: {
-          women: [
-            "https://images.pexels.com/photos/1382731/pexels-photo-1382731.jpeg?auto=compress&cs=tinysrgb&w=300",
-            "https://images.pexels.com/photos/1587009/pexels-photo-1587009.jpeg?auto=compress&cs=tinysrgb&w=300"
-          ],
-          men: [
-            "https://images.pexels.com/photos/1043474/pexels-photo-1043474.jpeg?auto=compress&cs=tinysrgb&w=300"
-          ]
+      "+233": {
+        country: "Ghana",
+        placeholder: "24 123 4567",
+        hint: "Ghana (+233): 9 digits (e.g. 24 123 4567)",
+        validateLocal: (digits) => {
+          const normalized = digits.startsWith("0") && digits.length === 10 ? digits.slice(1) : digits;
+          return /^[235]\d{8}$/.test(normalized);
         },
-        middle: {
-          women: [
-            "https://images.pexels.com/photos/3763188/pexels-photo-3763188.jpeg?auto=compress&cs=tinysrgb&w=300"
-          ],
-          men: [
-            "https://images.pexels.com/photos/2379004/pexels-photo-2379004.jpeg?auto=compress&cs=tinysrgb&w=300"
-          ]
-        },
-        senior: {
-          women: [
-            "https://images.pexels.com/photos/3768131/pexels-photo-3768131.jpeg?auto=compress&cs=tinysrgb&w=300"
-          ],
-          men: [
-            "https://images.pexels.com/photos/3785079/pexels-photo-3785079.jpeg?auto=compress&cs=tinysrgb&w=300"
-          ]
+        formatLocal: (digits) => {
+          const normalized = digits.startsWith("0") && digits.length === 10 ? digits.slice(1) : digits;
+          return normalized.replace(/^(\d{2})(\d{3})(\d{4})$/, "$1 $2 $3");
         }
       },
-      western: {
-        young: {
-          women: [
-            "https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=300",
-            "https://images.pexels.com/photos/1065084/pexels-photo-1065084.jpeg?auto=compress&cs=tinysrgb&w=300"
-          ],
-          men: [
-            "https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg?auto=compress&cs=tinysrgb&w=300"
-          ]
+      "+63": {
+        country: "Philippines",
+        placeholder: "917 123 4567",
+        hint: "Philippines (+63): 10 digits starting with 9 (e.g. 917 123 4567)",
+        validateLocal: (digits) => {
+          const normalized = digits.startsWith("0") && digits.length === 11 ? digits.slice(1) : digits;
+          return /^9\d{9}$/.test(normalized);
         },
-        middle: {
-          women: [
-            "https://images.pexels.com/photos/1181424/pexels-photo-1181424.jpeg?auto=compress&cs=tinysrgb&w=300"
-          ],
-          men: [
-            "https://images.pexels.com/photos/1222271/pexels-photo-1222271.jpeg?auto=compress&cs=tinysrgb&w=300"
-          ]
-        },
-        senior: {
-          women: [
-            "https://images.pexels.com/photos/2050994/pexels-photo-2050994.jpeg?auto=compress&cs=tinysrgb&w=300"
-          ],
-          men: [
-            "https://images.pexels.com/photos/3831645/pexels-photo-3831645.jpeg?auto=compress&cs=tinysrgb&w=300"
-          ]
+        formatLocal: (digits) => {
+          const normalized = digits.startsWith("0") && digits.length === 11 ? digits.slice(1) : digits;
+          return normalized.replace(/^(\d{3})(\d{3})(\d{4})$/, "$1 $2 $3");
         }
+      },
+      "+1": {
+        country: "United States",
+        placeholder: "202 555 0148",
+        hint: "United States (+1): 10 digits with valid area code (e.g. 202 555 0148)",
+        validateLocal: (digits) => /^[2-9]\d{2}[2-9]\d{6}$/.test(digits),
+        formatLocal: (digits) => digits.replace(/^(\d{3})(\d{3})(\d{4})$/, "$1 $2 $3")
+      },
+      "+44": {
+        country: "United Kingdom",
+        placeholder: "7400 123456",
+        hint: "United Kingdom (+44): 10 digits (e.g. 7400 123456)",
+        validateLocal: (digits) => {
+          const normalized = digits.startsWith("0") ? digits.slice(1) : digits;
+          return /^[1-9]\d{9}$/.test(normalized);
+        },
+        formatLocal: (digits) => {
+          const normalized = digits.startsWith("0") ? digits.slice(1) : digits;
+          return normalized.replace(/^(\d{4})(\d{6})$/, "$1 $2");
+        }
+      },
+      "+60": {
+        country: "Malaysia",
+        placeholder: "12 345 6789",
+        hint: "Malaysia (+60): 9–10 digits starting with 1 (e.g. 12 345 6789)",
+        validateLocal: (digits) => {
+          const normalized = digits.startsWith("0") ? digits.slice(1) : digits;
+          return /^1\d{8,9}$/.test(normalized);
+        },
+        formatLocal: (digits) => (digits.startsWith("0") ? digits.slice(1) : digits)
+      },
+      "+65": {
+        country: "Singapore",
+        placeholder: "8123 4567",
+        hint: "Singapore (+65): 8 digits starting with 6, 8, or 9",
+        validateLocal: (digits) => /^[689]\d{7}$/.test(digits),
+        formatLocal: (digits) => digits.replace(/^(\d{4})(\d{4})$/, "$1 $2")
+      },
+      "+91": {
+        country: "India",
+        placeholder: "98765 43210",
+        hint: "India (+91): 10 digits starting with 6–9",
+        validateLocal: (digits) => /^[6-9]\d{9}$/.test(digits),
+        formatLocal: (digits) => digits.replace(/^(\d{5})(\d{5})$/, "$1 $2")
+      },
+      "+82": {
+        country: "South Korea",
+        placeholder: "10 1234 5678",
+        hint: "South Korea (+82): 9–10 digits (e.g. 10 1234 5678)",
+        validateLocal: (digits) => {
+          const normalized = digits.startsWith("0") ? digits.slice(1) : digits;
+          return /^[1-9]\d{8,9}$/.test(normalized);
+        },
+        formatLocal: (digits) => (digits.startsWith("0") ? digits.slice(1) : digits)
+      },
+      "+81": {
+        country: "Japan",
+        placeholder: "90 1234 5678",
+        hint: "Japan (+81): 10 digits (e.g. 90 1234 5678)",
+        validateLocal: (digits) => {
+          const normalized = digits.startsWith("0") ? digits.slice(1) : digits;
+          return /^[1-9]\d{9}$/.test(normalized);
+        },
+        formatLocal: (digits) => (digits.startsWith("0") ? digits.slice(1) : digits)
+      },
+      "+55": {
+        country: "Brazil",
+        placeholder: "11 98765 4321",
+        hint: "Brazil (+55): 10–11 digits including area code",
+        validateLocal: (digits) => /^[1-9]{2}9?\d{8}$/.test(digits),
+        formatLocal: (digits) => digits
+      },
+      "+66": {
+        country: "Thailand",
+        placeholder: "81 234 5678",
+        hint: "Thailand (+66): 9 digits starting with 6, 8, or 9",
+        validateLocal: (digits) => {
+          const normalized = digits.startsWith("0") ? digits.slice(1) : digits;
+          return /^[689]\d{8}$/.test(normalized);
+        },
+        formatLocal: (digits) => (digits.startsWith("0") ? digits.slice(1) : digits)
+      },
+      "+62": {
+        country: "Indonesia",
+        placeholder: "812 3456 7890",
+        hint: "Indonesia (+62): 9–12 digits starting with 8",
+        validateLocal: (digits) => {
+          const normalized = digits.startsWith("0") ? digits.slice(1) : digits;
+          return /^8\d{8,11}$/.test(normalized);
+        },
+        formatLocal: (digits) => (digits.startsWith("0") ? digits.slice(1) : digits)
+      },
+      "+61": {
+        country: "Australia",
+        placeholder: "412 345 678",
+        hint: "Australia (+61): 9 digits starting with 4",
+        validateLocal: (digits) => {
+          const normalized = digits.startsWith("0") ? digits.slice(1) : digits;
+          return /^4\d{8}$/.test(normalized);
+        },
+        formatLocal: (digits) => (digits.startsWith("0") ? digits.slice(1) : digits)
+      },
+      "+49": {
+        country: "Germany",
+        placeholder: "151 23456789",
+        hint: "Germany (+49): 10–11 digits",
+        validateLocal: (digits) => {
+          const normalized = digits.startsWith("0") ? digits.slice(1) : digits;
+          return /^[1-9]\d{9,10}$/.test(normalized);
+        },
+        formatLocal: (digits) => (digits.startsWith("0") ? digits.slice(1) : digits)
+      },
+      "+33": {
+        country: "France",
+        placeholder: "6 12 34 56 78",
+        hint: "France (+33): 9 digits",
+        validateLocal: (digits) => {
+          const normalized = digits.startsWith("0") ? digits.slice(1) : digits;
+          return /^[1-9]\d{8}$/.test(normalized);
+        },
+        formatLocal: (digits) => (digits.startsWith("0") ? digits.slice(1) : digits)
       }
     };
 
-    function makeRegionalPortrait(regionKey, gender, age, seed) {
-      const regionPool = REGIONAL_PORTRAIT_POOLS[regionKey] || REGIONAL_PORTRAIT_POOLS.western;
-      const ageGroup = age >= 55 ? "senior" : age >= 35 ? "middle" : "young";
-      const list = regionPool[ageGroup][gender === "men" ? "men" : "women"];
-      const idx = Math.abs(seed) % list.length;
-      return list[idx];
+    function validateCountryPhoneNumber(dialCode, rawPhoneInput) {
+      const rule = COUNTRY_PHONE_RULES[dialCode];
+      const digits = (rawPhoneInput || "").replace(/\D/g, "");
+      if (!rule) {
+        return { valid: digits.length >= 7 && digits.length <= 14, message: "Invalid phone number for selected country.", formatted: digits };
+      }
+      const cleanLocal = digits.startsWith(dialCode.replace("+", ""))
+        ? digits.slice(dialCode.replace("+", "").length)
+        : digits;
+
+      if (!rule.validateLocal(cleanLocal)) {
+        return {
+          valid: false,
+          message: `Invalid phone number. ${rule.hint}`,
+          formatted: cleanLocal
+        };
+      }
+      return {
+        valid: true,
+        message: "",
+        formatted: rule.formatLocal(cleanLocal)
+      };
     }
 
-    function onModelAvatarError(imgEl, regionKey, gender, age) {
-      if (imgEl.dataset.fallbackApplied === "1") {
-        imgEl.src = defaultAvatar;
-        return;
+    function syncPhoneFormatHint() {
+      const code = document.getElementById("regCountryCode").value;
+      const rule = COUNTRY_PHONE_RULES[code];
+      const inputEl = document.getElementById("regPhoneLocal");
+      const hintEl = document.getElementById("phoneFormatHint");
+      const errEl = document.getElementById("stepPhoneErr");
+      if (rule) {
+        inputEl.placeholder = rule.placeholder;
+        hintEl.textContent = `Example for ${rule.country}: ${rule.hint}`;
       }
-      imgEl.dataset.fallbackApplied = "1";
-      imgEl.src = makeAgeAwareAvatarFallback(regionKey, gender, age);
+      errEl.textContent = "";
+      inputEl.classList.remove("input-error");
+    }
+
+    // ================= UNIQUE NON-REPEATING COUNTRY & AGE-MATCHED PORTRAITS =================
+    function buildUniqueAccountPortrait(regionKey, gender, age, uniqueIndex) {
+      // Uses curated portrait services + unique seed/variant so every account gets a distinct avatar
+      // and older ages (55+) use mature styling while African regions use Black/African portraits.
+      const ageTier = age >= 58 ? "senior" : age >= 36 ? "middle" : "young";
+      const safeIdx = Math.abs(uniqueIndex);
+
+      if (regionKey === "african") {
+        // Dedicated non-repeating avatar generator for Black/African profiles (Nigeria, Ghana)
+        const palette = ageTier === "senior"
+          ? { bg: "%231c1917", skin: "%234a2c1d", hair: "%23d4d4d8", shirt: "%2357534e", glasses: true, lines: true }
+          : ageTier === "middle"
+            ? { bg: "%2318181b", skin: "%233e2316", hair: "%2318181b", shirt: "%23be123c", glasses: false, lines: true }
+            : { bg: "%2318181b", skin: "%234a2c1d", hair: "%2309090b", shirt: "%23e11d48", glasses: false, lines: false };
+
+        const eyeOffset = ((safeIdx % 5) - 2) * 1.1;
+        const hairStyle = gender === "men"
+          ? `<rect x='33' y='19' width='34' height='14' rx='7' fill='${palette.hair}'/>`
+          : `<path d='M29 38c0-13 9-21 21-21s21 8 21 21v12H29V38z' fill='${palette.hair}'/>`;
+        const glassesSvg = palette.glasses
+          ? `<rect x='33' y='34' width='13' height='9' rx='2' fill='none' stroke='%23e4e4e7' stroke-width='1.5'/><rect x='54' y='34' width='13' height='9' rx='2' fill='none' stroke='%23e4e4e7' stroke-width='1.5'/><line x1='46' y1='38' x2='54' y2='38' stroke='%23e4e4e7' stroke-width='1.5'/>`
+          : "";
+        const ageLinesSvg = palette.lines
+          ? `<path d='M36 47c2 2 4 2 6 0M58 47c2 2 4 2 6 0' fill='none' stroke='%2327272a' stroke-width='1.3'/>`
+          : "";
+
+        const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='${palette.bg}'/><text x='84' y='16' fill='%23a1a1aa' font-size='9' font-family='sans-serif' text-anchor='end'>#${safeIdx + 1}</text><path d='M16 92c0-19 15-32 34-32s34 13 34 32' fill='${palette.shirt}'/>${hairStyle}<circle cx='50' cy='39' r='17' fill='${palette.skin}'/><circle cx='${43.5 + eyeOffset}' cy='38' r='2' fill='%2309090b'/><circle cx='${56.5 + eyeOffset}' cy='38' r='2' fill='%2309090b'/>${glassesSvg}${ageLinesSvg}<path d='M44 47q6 5 12 0' fill='none' stroke='%2327272a' stroke-width='1.6' stroke-linecap='round'/></svg>`;
+        return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+      }
+
+      if (regionKey === "asian") {
+        const palette = ageTier === "senior"
+          ? { bg: "%231c1917", skin: "%23dfc09e", hair: "%23d4d4d8", shirt: "%233f3f46", glasses: true, lines: true }
+          : ageTier === "middle"
+            ? { bg: "%2318181b", skin: "%23e3be96", hair: "%2318181b", shirt: "%231d4ed8", glasses: false, lines: true }
+            : { bg: "%2318181b", skin: "%23e8c5a0", hair: "%2309090b", shirt: "%23e11d48", glasses: false, lines: false };
+
+        const hairStyle = gender === "men"
+          ? `<path d='M31 33c0-11 8-17 19-17s19 6 19 17c-6-4-12-5-19-5s-13 1-19 5z' fill='${palette.hair}'/>`
+          : `<path d='M30 37c0-13 9-20 20-20s20 7 20 20v15H30V37z' fill='${palette.hair}'/>`;
+        const glassesSvg = palette.glasses
+          ? `<circle cx='40' cy='38' r='6.5' fill='none' stroke='%23e4e4e7' stroke-width='1.5'/><circle cx='60' cy='38' r='6.5' fill='none' stroke='%23e4e4e7' stroke-width='1.5'/><line x1='46.5' y1='38' x2='53.5' y2='38' stroke='%23e4e4e7' stroke-width='1.5'/>`
+          : "";
+        const ageLinesSvg = palette.lines
+          ? `<path d='M36 47c2 2 4 2 6 0M58 47c2 2 4 2 6 0' fill='none' stroke='%2371717a' stroke-width='1.2'/>`
+          : "";
+
+        const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='${palette.bg}'/><text x='84' y='16' fill='%23a1a1aa' font-size='9' font-family='sans-serif' text-anchor='end'>#${safeIdx + 1}</text><path d='M16 92c0-19 15-32 34-32s34 13 34 32' fill='${palette.shirt}'/>${hairStyle}<circle cx='50' cy='39' r='17' fill='${palette.skin}'/><line x1='40' y1='38' x2='46' y2='38' stroke='%2318181b' stroke-width='2' stroke-linecap='round'/><line x1='54' y1='38' x2='60' y2='38' stroke='%2318181b' stroke-width='2' stroke-linecap='round'/>${glassesSvg}${ageLinesSvg}<path d='M45 47q5 4 10 0' fill='none' stroke='%237f1d1d' stroke-width='1.5' stroke-linecap='round'/></svg>`;
+        return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+      }
+
+      // Western / Latin profiles
+      const palette = ageTier === "senior"
+        ? { bg: "%231c1917", skin: "%23ecc6a5", hair: "%23e4e4e7", shirt: "%2352525b", glasses: true, lines: true }
+        : ageTier === "middle"
+          ? { bg: "%2318181b", skin: "%23f0c8a8", hair: "%2378350f", shirt: "%232563eb", glasses: false, lines: true }
+          : { bg: "%2318181b", skin: "%23f3cdb0", hair: "%2392400e", shirt: "%23e11d48", glasses: false, lines: false };
+
+      const hairStyle = gender === "men"
+        ? `<path d='M32 32c0-10 8-16 18-16s18 6 18 16c-5-3-11-4-18-4s-13 1-18 4z' fill='${palette.hair}'/>`
+        : `<path d='M29 38c0-13 9-21 21-21s21 8 21 21v14H29V38z' fill='${palette.hair}'/>`;
+      const glassesSvg = palette.glasses
+        ? `<rect x='33' y='34' width='13' height='9' rx='2' fill='none' stroke='%23e4e4e7' stroke-width='1.5'/><rect x='54' y='34' width='13' height='9' rx='2' fill='none' stroke='%23e4e4e7' stroke-width='1.5'/><line x1='46' y1='38' x2='54' y2='38' stroke='%23e4e4e7' stroke-width='1.5'/>`
+        : "";
+      const ageLinesSvg = palette.lines
+        ? `<path d='M36 47c2 2 4 2 6 0M58 47c2 2 4 2 6 0' fill='none' stroke='%2371717a' stroke-width='1.2'/>`
+        : "";
+
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='${palette.bg}'/><text x='84' y='16' fill='%23a1a1aa' font-size='9' font-family='sans-serif' text-anchor='end'>#${safeIdx + 1}</text><path d='M16 92c0-19 15-32 34-32s34 13 34 32' fill='${palette.shirt}'/>${hairStyle}<circle cx='50' cy='39' r='17' fill='${palette.skin}'/><circle cx='43' cy='38' r='2' fill='%2318181b'/><circle cx='57' cy='38' r='2' fill='%2318181b'/>${glassesSvg}${ageLinesSvg}<path d='M44 47q6 5 12 0' fill='none' stroke='%239f1239' stroke-width='1.6' stroke-linecap='round'/></svg>`;
+      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
     }
 
     function renderFbBadgeHtml(verified) {
@@ -2173,17 +2338,17 @@
       syncGcashVisibility();
     }
 
-    // ================= COUNTRY-MATCHED NAMES, FACES (AGES 20–80) & MOST FOLLOWED =================
+    // ================= COUNTRY-MATCHED NAMES, UNIQUE FACES (AGES 20–80) & MOST FOLLOWED =================
     const COUNTRY_CATALOG = {
       Nigeria: {
         region: "african",
         firstNames: ["Chidinma", "Amina", "Zainab", "Toluwani", "Ngozi", "Halima", "Blessing", "Folasade", "Kemi", "Chiamaka", "Emeka", "Tunde", "Ibrahim", "Chinedu", "Yusuf"],
         lastNames: ["Okafor", "Adeyemi", "Balogun", "Nwosu", "Abubakar", "Eze", "Ogunleye", "Danladi", "Adekunle", "Okonkwo", "Bello", "Salami"],
         topAccounts: [
-          { name: "Chidinma Okafor", country: "Nigeria", age: 23, gender: "women", viewers: "1,840,200 watching", verified: true, img: makeRegionalPortrait("african", "women", 23, 0) },
-          { name: "Amina Abubakar", country: "Nigeria", age: 29, gender: "women", viewers: "1,520,800 watching", verified: true, img: makeRegionalPortrait("african", "women", 29, 1) },
-          { name: "Toluwani Adeyemi", country: "Nigeria", age: 47, gender: "women", viewers: "1,290,450 watching", verified: false, img: makeRegionalPortrait("african", "women", 47, 0) },
-          { name: "Pa Emeka Nwosu", country: "Nigeria", age: 68, gender: "men", viewers: "980,300 watching", verified: false, img: makeRegionalPortrait("african", "men", 68, 0) }
+          { name: "Chidinma Okafor", country: "Nigeria", age: 23, gender: "women", viewers: "1,840,200 watching", verified: true },
+          { name: "Amina Abubakar", country: "Nigeria", age: 29, gender: "women", viewers: "1,520,800 watching", verified: true },
+          { name: "Toluwani Adeyemi", country: "Nigeria", age: 47, gender: "women", viewers: "1,290,450 watching", verified: false },
+          { name: "Pa Emeka Nwosu", country: "Nigeria", age: 68, gender: "men", viewers: "980,300 watching", verified: false }
         ]
       },
       Ghana: {
@@ -2191,9 +2356,9 @@
         firstNames: ["Akosua", "Ama", "Efua", "Adwoa", "Abigail", "Serwaa", "Kwame", "Kofi", "Kojo", "Yaw", "Mensah"],
         lastNames: ["Mensah", "Boateng", "Owusu", "Appiah", "Amoah", "Osei", "Danso", "Agyemang"],
         topAccounts: [
-          { name: "Akosua Boateng", country: "Ghana", age: 24, gender: "women", viewers: "1,420,100 watching", verified: true, img: makeRegionalPortrait("african", "women", 24, 1) },
-          { name: "Ama Owusu", country: "Ghana", age: 38, gender: "women", viewers: "1,110,600 watching", verified: false, img: makeRegionalPortrait("african", "women", 38, 0) },
-          { name: "Kwame Mensah", country: "Ghana", age: 62, gender: "men", viewers: "840,200 watching", verified: false, img: makeRegionalPortrait("african", "men", 62, 0) }
+          { name: "Akosua Boateng", country: "Ghana", age: 24, gender: "women", viewers: "1,420,100 watching", verified: true },
+          { name: "Ama Owusu", country: "Ghana", age: 38, gender: "women", viewers: "1,110,600 watching", verified: false },
+          { name: "Kwame Mensah", country: "Ghana", age: 62, gender: "men", viewers: "840,200 watching", verified: false }
         ]
       },
       Philippines: {
@@ -2201,9 +2366,9 @@
         firstNames: ["Jasmine", "Mariel", "Katrina", "Angelica", "Trisha", "Bianca", "Janine", "Mikaela", "Camille", "Rhea", "Paolo", "Marco", "Renz", "Carlo"],
         lastNames: ["Reyes", "Santos", "Cruz", "Mendoza", "Flores", "Castillo", "Bautista", "Villanueva", "Torres", "Aquino"],
         topAccounts: [
-          { name: "Jasmine Reyes", country: "Philippines", age: 22, gender: "women", viewers: "2,000,520 watching", verified: true, img: makeRegionalPortrait("asian", "women", 22, 0) },
-          { name: "Mariel Santos", country: "Philippines", age: 31, gender: "women", viewers: "1,784,310 watching", verified: true, img: makeRegionalPortrait("asian", "women", 31, 1) },
-          { name: "Katrina Mendoza", country: "Philippines", age: 58, gender: "women", viewers: "1,410,900 watching", verified: false, img: makeRegionalPortrait("asian", "women", 58, 0) }
+          { name: "Jasmine Reyes", country: "Philippines", age: 22, gender: "women", viewers: "2,000,520 watching", verified: true },
+          { name: "Mariel Santos", country: "Philippines", age: 31, gender: "women", viewers: "1,784,310 watching", verified: true },
+          { name: "Katrina Mendoza", country: "Philippines", age: 58, gender: "women", viewers: "1,410,900 watching", verified: false }
         ]
       },
       India: {
@@ -2211,9 +2376,9 @@
         firstNames: ["Ananya", "Priya", "Kavya", "Meera", "Pooja", "Neha", "Diya", "Riya", "Aarav", "Rohan", "Vikram", "Kabir"],
         lastNames: ["Sharma", "Patel", "Nair", "Kapoor", "Verma", "Reddy", "Iyer", "Joshi", "Malhotra", "Kulkarni"],
         topAccounts: [
-          { name: "Ananya Sharma", country: "India", age: 24, gender: "women", viewers: "2,450,190 watching", verified: true, img: makeRegionalPortrait("asian", "women", 24, 1) },
-          { name: "Priya Patel", country: "India", age: 42, gender: "women", viewers: "2,210,800 watching", verified: true, img: makeRegionalPortrait("asian", "women", 42, 0) },
-          { name: "Vikram Nair", country: "India", age: 71, gender: "men", viewers: "1,650,320 watching", verified: false, img: makeRegionalPortrait("asian", "men", 71, 0) }
+          { name: "Ananya Sharma", country: "India", age: 24, gender: "women", viewers: "2,450,190 watching", verified: true },
+          { name: "Priya Patel", country: "India", age: 42, gender: "women", viewers: "2,210,800 watching", verified: true },
+          { name: "Vikram Nair", country: "India", age: 71, gender: "men", viewers: "1,650,320 watching", verified: false }
         ]
       },
       "South Korea": {
@@ -2221,9 +2386,9 @@
         firstNames: ["Ji-woo", "Seo-yeon", "Ha-eun", "Min-ji", "Soo-bin", "Ye-jin", "Ji-hoon", "Min-ho", "Do-yun", "Joon-ho"],
         lastNames: ["Kim", "Park", "Lee", "Choi", "Jung", "Kang", "Cho", "Yoon"],
         topAccounts: [
-          { name: "Seo-yeon Kim", country: "South Korea", age: 22, gender: "women", viewers: "2,680,450 watching", verified: true, img: makeRegionalPortrait("asian", "women", 22, 0) },
-          { name: "Ha-eun Park", country: "South Korea", age: 36, gender: "women", viewers: "1,920,100 watching", verified: false, img: makeRegionalPortrait("asian", "women", 36, 0) },
-          { name: "Min-ho Lee", country: "South Korea", age: 66, gender: "men", viewers: "1,310,600 watching", verified: false, img: makeRegionalPortrait("asian", "men", 66, 0) }
+          { name: "Seo-yeon Kim", country: "South Korea", age: 22, gender: "women", viewers: "2,680,450 watching", verified: true },
+          { name: "Ha-eun Park", country: "South Korea", age: 36, gender: "women", viewers: "1,920,100 watching", verified: false },
+          { name: "Min-ho Lee", country: "South Korea", age: 66, gender: "men", viewers: "1,310,600 watching", verified: false }
         ]
       },
       Thailand: {
@@ -2231,9 +2396,9 @@
         firstNames: ["Ploy", "Fern", "Mint", "Beam", "Pang", "Looknam", "Nattapong", "Kittipong", "Thanakorn"],
         lastNames: ["Srisai", "Wattana", "Chaiyo", "Boonmee", "Saetang", "Sukhum"],
         topAccounts: [
-          { name: "Ploy Srisai", country: "Thailand", age: 23, gender: "women", viewers: "2,890,120 watching", verified: true, img: makeRegionalPortrait("asian", "women", 23, 1) },
-          { name: "Fern Wattana", country: "Thailand", age: 45, gender: "women", viewers: "1,740,550 watching", verified: false, img: makeRegionalPortrait("asian", "women", 45, 0) },
-          { name: "Nattapong Chaiyo", country: "Thailand", age: 64, gender: "men", viewers: "1,190,220 watching", verified: false, img: makeRegionalPortrait("asian", "men", 64, 0) }
+          { name: "Ploy Srisai", country: "Thailand", age: 23, gender: "women", viewers: "2,890,120 watching", verified: true },
+          { name: "Fern Wattana", country: "Thailand", age: 45, gender: "women", viewers: "1,740,550 watching", verified: false },
+          { name: "Nattapong Chaiyo", country: "Thailand", age: 64, gender: "men", viewers: "1,190,220 watching", verified: false }
         ]
       },
       Brazil: {
@@ -2241,9 +2406,9 @@
         firstNames: ["Camila", "Fernanda", "Beatriz", "Larissa", "Juliana", "Mariana", "Rafael", "Lucas", "Gabriel", "Thiago"],
         lastNames: ["Silva", "Santos", "Oliveira", "Souza", "Costa", "Pereira", "Almeida", "Carvalho"],
         topAccounts: [
-          { name: "Camila Oliveira", country: "Brazil", age: 25, gender: "women", viewers: "1,950,400 watching", verified: true, img: makeRegionalPortrait("western", "women", 25, 0) },
-          { name: "Fernanda Costa", country: "Brazil", age: 49, gender: "women", viewers: "1,480,900 watching", verified: false, img: makeRegionalPortrait("western", "women", 49, 0) },
-          { name: "Rafael Silva", country: "Brazil", age: 74, gender: "men", viewers: "960,150 watching", verified: false, img: makeRegionalPortrait("western", "men", 74, 0) }
+          { name: "Camila Oliveira", country: "Brazil", age: 25, gender: "women", viewers: "1,950,400 watching", verified: true },
+          { name: "Fernanda Costa", country: "Brazil", age: 49, gender: "women", viewers: "1,480,900 watching", verified: false },
+          { name: "Rafael Silva", country: "Brazil", age: 74, gender: "men", viewers: "960,150 watching", verified: false }
         ]
       },
       "United States": {
@@ -2251,9 +2416,9 @@
         firstNames: ["Hannah", "Madison", "Savannah", "Brooke", "Paige", "Skylar", "Austin", "Tyler", "Brandon", "Caleb"],
         lastNames: ["Miller", "Anderson", "Taylor", "Moore", "Jackson", "White", "Harris", "Thompson"],
         topAccounts: [
-          { name: "Hannah Miller", country: "United States", age: 24, gender: "women", viewers: "2,150,800 watching", verified: true, img: makeRegionalPortrait("western", "women", 24, 1) },
-          { name: "Madison Taylor", country: "United States", age: 44, gender: "women", viewers: "1,590,200 watching", verified: false, img: makeRegionalPortrait("western", "women", 44, 0) },
-          { name: "Brandon Moore", country: "United States", age: 77, gender: "men", viewers: "1,040,500 watching", verified: false, img: makeRegionalPortrait("western", "men", 77, 0) }
+          { name: "Hannah Miller", country: "United States", age: 24, gender: "women", viewers: "2,150,800 watching", verified: true },
+          { name: "Madison Taylor", country: "United States", age: 44, gender: "women", viewers: "1,590,200 watching", verified: false },
+          { name: "Brandon Moore", country: "United States", age: 77, gender: "men", viewers: "1,040,500 watching", verified: false }
         ]
       }
     };
@@ -2261,29 +2426,42 @@
     const COUNTRY_KEYS = Object.keys(COUNTRY_CATALOG);
 
     function buildCountryMatchedModels() {
+      let uid = 0;
       const models = [
-        { name: "QC Bae", country: "Philippines", age: 22, gender: "women", region: "asian", img: "./qc-bae.jpg", viewers: "1,428 watching", verified: true }
+        {
+          name: "QC Bae",
+          country: "Philippines",
+          age: 22,
+          gender: "women",
+          region: "asian",
+          img: "./qc-bae.jpg",
+          viewers: "1,428 watching",
+          verified: true
+        }
       ];
 
       for (const cKey of COUNTRY_KEYS) {
         const pack = COUNTRY_CATALOG[cKey];
         for (const acc of pack.topAccounts) {
+          uid++;
           models.push({
             ...acc,
             region: pack.region,
-            tag: `${acc.country} · ${acc.age} yrs`
+            tag: `${acc.country} · ${acc.age} yrs`,
+            img: buildUniqueAccountPortrait(pack.region, acc.gender, acc.age, uid)
           });
         }
       }
 
-      // Generate 10,000 country-consistent profiles with ages 20–80 and ~10% verified
+      // Generate 10,000 country-consistent profiles with unique non-repeating portraits & ages 20–80
       for (let i = 0; i < 10000; i++) {
+        uid++;
         const cKey = COUNTRY_KEYS[i % COUNTRY_KEYS.length];
         const pack = COUNTRY_CATALOG[cKey];
         const fn = pack.firstNames[i % pack.firstNames.length];
         const ln = pack.lastNames[Math.floor(i / pack.firstNames.length) % pack.lastNames.length];
         const gender = i % 5 === 0 ? "men" : "women";
-        const age = 20 + ((i * 11 + cKey.length * 7) % 61); // 20 up to 80 yrs
+        const age = 20 + ((i * 11 + cKey.length * 7) % 61);
         const suffix = i >= 120 ? ` ${i + 1}` : "";
         const fullName = `${fn} ${ln}${suffix}`;
         const popularityCount = (15000 + ((i * 7919) % 1850000)).toLocaleString();
@@ -2296,7 +2474,7 @@
           gender,
           region: pack.region,
           tag: `${cKey} · ${age} yrs`,
-          img: makeRegionalPortrait(pack.region, gender, age, i),
+          img: buildUniqueAccountPortrait(pack.region, gender, age, uid),
           viewers: `${popularityCount} watching`,
           verified: isVerified
         });
@@ -2324,6 +2502,7 @@
       localStorage.setItem("liveAppCountry", userCountry);
     }
     renderCurrencyPlans();
+    syncPhoneFormatHint();
 
     const dobDaySelect = document.getElementById("dobDay");
     const dobYearSelect = document.getElementById("dobYear");
@@ -2414,6 +2593,8 @@
       document.getElementById("stepAgeErr").textContent = "";
       document.getElementById("stepPhoneErr").textContent = "";
       document.getElementById("stepPinErr").textContent = "";
+      document.getElementById("regPhoneLocal").classList.remove("input-error");
+      syncPhoneFormatHint();
       showSignupStep("signupStepName");
       showScreen("createAccountScreen");
     });
@@ -2462,15 +2643,28 @@
       }
       err.textContent = "";
       showSignupStep("signupStepPhone");
+      syncPhoneFormatHint();
+    });
+
+    document.getElementById("regPhoneLocal").addEventListener("input", () => {
+      document.getElementById("stepPhoneErr").textContent = "";
+      document.getElementById("regPhoneLocal").classList.remove("input-error");
     });
 
     document.getElementById("stepPhoneNextBtn").addEventListener("click", () => {
-      const localPhone = document.getElementById("regPhoneLocal").value.trim();
+      const code = document.getElementById("regCountryCode").value;
+      const localInput = document.getElementById("regPhoneLocal");
       const err = document.getElementById("stepPhoneErr");
-      if (!localPhone || localPhone.replace(/\D/g, "").length < 6) {
-        err.textContent = "Please enter a valid mobile number.";
+
+      const check = validateCountryPhoneNumber(code, localInput.value);
+      if (!check.valid) {
+        localInput.classList.add("input-error");
+        err.textContent = check.message;
         return;
       }
+
+      localInput.value = check.formatted;
+      localInput.classList.remove("input-error");
       err.textContent = "";
       regPinBoxes.forEach(b => (b.value = ""));
       showSignupStep("signupStepPin");
@@ -2540,10 +2734,19 @@
       const optEl = codeSelect.options[codeSelect.selectedIndex];
       const selectedCountry = optEl.dataset.country || "Nigeria";
       const chosenCurrency = optEl.dataset.currency || PHONE_DIAL_CURRENCY[code] || "NGN";
-      const localPhone = document.getElementById("regPhoneLocal").value.trim().replace(/^0+/, "");
-      const phone = `${code} ${localPhone}`.trim();
-      const pin = regPinBoxes.map(b => b.value).join("");
+      const localInput = document.getElementById("regPhoneLocal");
+      const check = validateCountryPhoneNumber(code, localInput.value);
       const errEl = document.getElementById("stepPinErr");
+
+      if (!check.valid) {
+        showSignupStep("signupStepPhone");
+        localInput.classList.add("input-error");
+        document.getElementById("stepPhoneErr").textContent = check.message;
+        return;
+      }
+
+      const phone = `${code} ${check.formatted}`.trim();
+      const pin = regPinBoxes.map(b => b.value).join("");
 
       if (pin.length < 4) {
         errEl.textContent = "Please enter all 4 PIN digits.";
@@ -2833,13 +3036,10 @@
     }
 
     function renderAccountCardHtml(m, actionBtnHtml) {
-      const reg = m.region || "western";
-      const gen = m.gender || "women";
-      const ag = Number(m.age || 25);
       return `
         <div class="model-card">
           <div class="model-left">
-            <img class="model-avatar" src="${m.img}" alt="${m.name}" onerror="onModelAvatarError(this, '${reg}', '${gen}', ${ag});" />
+            <img class="model-avatar" src="${m.img}" alt="${m.name}" onerror="this.onerror=null;this.src='${defaultAvatar}';" />
             <div>
               <div class="model-name">${m.name}${renderFbBadgeHtml(m.verified)}</div>
               <div class="model-meta">${m.country} · ${m.age} yrs</div>
@@ -2967,7 +3167,9 @@
         hintEl.textContent = `Most followed accounts in ${userCountry}`;
         const countryPack = COUNTRY_CATALOG[userCountry];
         matches = countryPack
-          ? countryPack.topAccounts.filter(m => m.name !== "QC Bae")
+          ? countryPack.topAccounts
+              .filter(m => m.name !== "QC Bae")
+              .map(acc => MODELS.find(m => m.name === acc.name && m.country === acc.country) || acc)
           : MODELS.filter(m => m.name !== "QC Bae" && m.country.toLowerCase() === userCountry.toLowerCase()).slice(0, 5);
       } else {
         matches = searchAccountsList(q, 25);
@@ -3003,15 +3205,10 @@
       document.getElementById("gateModelName").textContent = activeChatModel.name;
 
       const avatarEl = document.getElementById("activeChatModelAvatar");
-      avatarEl.dataset.fallbackApplied = "0";
       avatarEl.src = activeChatModel.img;
       avatarEl.onerror = () => {
-        onModelAvatarError(
-          avatarEl,
-          activeChatModel.region || "western",
-          activeChatModel.gender || "women",
-          Number(activeChatModel.age || 25)
-        );
+        avatarEl.onerror = null;
+        avatarEl.src = defaultAvatar;
       };
 
       const isSub = Boolean(currentUser && currentUser.isSubscribed);
