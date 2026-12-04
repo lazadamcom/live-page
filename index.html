@@ -1220,6 +1220,7 @@
       position: relative;
       z-index: 2;
       box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
+      cursor: pointer;
     }
 
     .acc-main-photo-box img {
@@ -1230,10 +1231,48 @@
       display: block;
     }
 
+    .full-image-lightbox {
+      position: absolute;
+      inset: 0;
+      z-index: 95;
+      background: rgba(0, 0, 0, 0.94);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .full-image-lightbox.active {
+      display: flex;
+    }
+
+    .full-image-lightbox-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.8), transparent);
+    }
+
+    .full-image-lightbox img {
+      max-width: 100%;
+      max-height: 78vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 12px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.75);
+    }
+
     .acc-reaction-bar {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
       margin: 12px 16px;
     }
 
@@ -2105,7 +2144,7 @@
 
         <div class="acc-hero-banner"></div>
 
-        <div class="acc-main-photo-box">
+        <div class="acc-main-photo-box" onclick="openFullProfileImageViewer()" title="Tap to view full image">
           <img id="accDetailMainPhoto" src="" alt="" />
         </div>
 
@@ -2127,11 +2166,6 @@
             <span>👎</span>
             <span>Dislike</span>
             <span id="reactDislikeCount">0</span>
-          </button>
-          <button type="button" class="acc-react-btn" id="reactFunnyBtn" onclick="toggleAccountReaction('funny')">
-            <span>😂</span>
-            <span>Funny</span>
-            <span id="reactFunnyCount">0</span>
           </button>
         </div>
 
@@ -2163,6 +2197,15 @@
         </div>
 
         <div class="acc-locked-grid" id="accLockedMediaGrid"></div>
+
+        <!-- FULL-SCREEN IMAGE VIEWER WHEN PROFILE PHOTO IS CLICKED -->
+        <div class="full-image-lightbox" id="fullProfileImageLightbox" onclick="closeFullProfileImageViewer(event)">
+          <div class="full-image-lightbox-top">
+            <span style="font-size:14px; font-weight:800; color:#fff;" id="fullImageViewerTitle">Full Photo</span>
+            <button type="button" onclick="closeFullProfileImageViewer(event)" style="background:#27272a; border:none; color:#fff; width:34px; height:34px; border-radius:50%; font-size:18px; cursor:pointer;">&times;</button>
+          </div>
+          <img id="fullProfileImageViewerImg" src="" alt="" onclick="event.stopPropagation()" />
+        </div>
       </div>
 
       <!-- FACEBOOK-STYLE FULL-PAGE USER PROFILE -->
@@ -2460,6 +2503,12 @@
       ];
     }
 
+    function getPinayImagePath(indexOneBased) {
+      const num = ((Math.abs(Number(indexOneBased) || 1) - 1) % 68) + 1;
+      const filename = `Pinay${num}.jpg`;
+      return RESOLVED_ASSET_PATHS[filename] || `./${filename}`;
+    }
+
     function handleAssetLoad(imgEl) {
       const assetName = imgEl.dataset.asset;
       if (assetName && imgEl.currentSrc) {
@@ -2581,11 +2630,6 @@
 
     const PORTRAIT_CACHE = new Map();
 
-    // Curated real photo indices for women and men (including varied ages, not elderly)
-    const REAL_FEMALE_PHOTO_IDS = [
-      44, 47, 49, 65, 68, 26, 32, 35, 39, 41, 17, 21, 24, 52, 56, 63, 72, 76, 81, 89,
-      12, 19, 28, 36, 45, 55, 61, 67, 74, 82, 90, 94
-    ];
     const REAL_MALE_PHOTO_IDS = [
       32, 41, 45, 52, 57, 61, 64, 71, 75, 83, 18, 22, 29, 36, 48, 54, 62, 68, 77, 85,
       11, 16, 25, 34, 43, 51, 59, 66, 73, 79, 88, 92
@@ -2684,14 +2728,15 @@
 
     function buildAccountPhoto(country, gender, seedNum, preferReal = false, ageGroup = "young") {
       const fallbackAvatar = buildIllustratedAvatar(country, gender, seedNum, ageGroup);
+      if (gender === "Female" && country === "Philippines") {
+        return getPinayImagePath(seedNum);
+      }
       if (!preferReal) {
         return fallbackAvatar;
       }
-      const isFemale = gender === "Female";
-      const pool = isFemale ? REAL_FEMALE_PHOTO_IDS : REAL_MALE_PHOTO_IDS;
+      const pool = REAL_MALE_PHOTO_IDS;
       const photoId = pool[Math.abs(seedNum) % pool.length];
-      const folder = isFemale ? "women" : "men";
-      return `https://randomuser.me/api/portraits/${folder}/${photoId}.jpg`;
+      return `https://randomuser.me/api/portraits/men/${photoId}.jpg`;
     }
 
     const BLANK_AVATAR_DATA = buildIllustratedAvatar("United States", "Female", 1, "young");
@@ -2775,14 +2820,17 @@
       if (!slide || !bodyEl) return;
       if (badgeEl) badgeEl.textContent = slide.badge;
 
-      const avatarA = buildIllustratedAvatar(slide.countryA, slide.genderA, slide.seedA, "young");
+      const avatarA = slide.countryA === "Philippines" && slide.genderA === "Female"
+        ? getPinayImagePath(slide.seedA)
+        : buildIllustratedAvatar(slide.countryA, slide.genderA, slide.seedA, "young");
       const avatarB = buildIllustratedAvatar(slide.countryB, slide.genderB, slide.seedB, "young");
+      const fallbackA = buildIllustratedAvatar(slide.countryA, slide.genderA, slide.seedA, "young");
 
       bodyEl.innerHTML = `
         <p class="testimony-quote">“${slide.quote}”</p>
         <div class="testimony-author-row">
           <div class="testimony-couple-avatars">
-            <img src="${avatarA}" alt="${slide.couple}" />
+            <img src="${avatarA}" alt="${slide.couple}" onerror="this.onerror=null;this.src='${fallbackA}';" />
             <img src="${avatarB}" alt="${slide.couple}" />
           </div>
           <div>
@@ -3345,6 +3393,7 @@
       const perCountryBase = Math.floor((totalTarget - 1) / countries.length);
       let remainder = (totalTarget - 1) - perCountryBase * countries.length;
       let globalId = 1;
+      let pinayCounter = 1;
 
       list.push({
         id: `acc_${globalId++}`,
@@ -3352,7 +3401,7 @@
         gender: "Female",
         country: "Philippines",
         ageGroup: "young",
-        img: "./qc.jpg",
+        img: getPinayImagePath(pinayCounter++),
         fallbackAvatar: buildIllustratedAvatar("Philippines", "Female", 1, "young"),
         faceSeed: 1,
         isFemale: true,
@@ -3362,8 +3411,7 @@
         videosCount: 160,
         photosCount: 459,
         likes: 2480,
-        dislikes: 34,
-        funnies: 612
+        dislikes: 34
       });
 
       for (let cIdx = 0; cIdx < countries.length; cIdx++) {
@@ -3392,10 +3440,9 @@
           const lName = shuffledLastNames[(i * 11 + cIdx * 17) % shuffledLastNames.length];
           const fullName = `${fName} ${lName}`;
 
-          // For Philippines: include ~35% slightly older/mature (35-52, not elderly) and ~45% avatars mixed with ~55% real photos
           const ageGroup = (isPh && i % 3 === 1) ? "mature" : "young";
           const preferReal = isPh ? ((i * 3 + cIdx) % 11) < 6 : false;
-          const seedNum = i + 1 + cIdx * 19;
+          const seedNum = (isPh && isFemale) ? (pinayCounter++) : (i + 1 + cIdx * 19);
           const fallbackAvatar = buildIllustratedAvatar(country, gender, seedNum, ageGroup);
           const imgUrl = buildAccountPhoto(country, gender, seedNum, preferReal, ageGroup);
 
@@ -3420,8 +3467,7 @@
             videosCount,
             photosCount,
             likes: 120 + ((globalId * 53) % 3900),
-            dislikes: 4 + ((globalId * 11) % 85),
-            funnies: 25 + ((globalId * 29) % 940)
+            dislikes: 4 + ((globalId * 11) % 85)
           });
           globalId++;
         }
@@ -4035,11 +4081,11 @@
       activeDetailAccount = acc;
 
       const rState = ACCOUNT_REACTIONS_STORE[acc.id] || { picked: "" };
+      const picked = rState.picked === "funny" ? "" : rState.picked;
       const isFriend = Boolean(ACCOUNT_FRIENDS_STORE[acc.id]);
 
-      const likeTotal = acc.likes + (rState.picked === "like" ? 1 : 0);
-      const dislikeTotal = acc.dislikes + (rState.picked === "dislike" ? 1 : 0);
-      const funnyTotal = acc.funnies + (rState.picked === "funny" ? 1 : 0);
+      const likeTotal = acc.likes + (picked === "like" ? 1 : 0);
+      const dislikeTotal = acc.dislikes + (picked === "dislike" ? 1 : 0);
 
       document.getElementById("accDetailHeaderTitle").textContent = acc.name;
       const mainPhotoEl = document.getElementById("accDetailMainPhoto");
@@ -4053,11 +4099,9 @@
 
       document.getElementById("reactLikeCount").textContent = likeTotal.toLocaleString();
       document.getElementById("reactDislikeCount").textContent = dislikeTotal.toLocaleString();
-      document.getElementById("reactFunnyCount").textContent = funnyTotal.toLocaleString();
 
-      document.getElementById("reactLikeBtn").classList.toggle("active", rState.picked === "like");
-      document.getElementById("reactDislikeBtn").classList.toggle("active", rState.picked === "dislike");
-      document.getElementById("reactFunnyBtn").classList.toggle("active", rState.picked === "funny");
+      document.getElementById("reactLikeBtn").classList.toggle("active", picked === "like");
+      document.getElementById("reactDislikeBtn").classList.toggle("active", picked === "dislike");
 
       const friendBtn = document.getElementById("accAddFriendBtn");
       friendBtn.textContent = isFriend ? "✓ Friends" : "+ Add as Friend";
@@ -4070,12 +4114,13 @@
       const tiles = Array.from({ length: 6 }, (_, idx) => {
         const isVid = idx % 2 === 0;
         const label = isVid ? `▶ Video #${idx + 1}` : `🖼 Photo #${idx + 1}`;
-        const tileImg = acc.name === "QC Bae"
-          ? "./qc.jpg"
+        const tileImg = (acc.country === "Philippines" && acc.gender === "Female")
+          ? getPinayImagePath((acc.faceSeed || 1) + idx)
           : buildIllustratedAvatar(acc.country, acc.gender, (acc.faceSeed || 1) + idx, acc.ageGroup || "young");
+        const tileFallback = buildIllustratedAvatar(acc.country, acc.gender, (acc.faceSeed || 1) + idx, acc.ageGroup || "young");
         return `
           <div class="acc-locked-tile" onclick="handleLockedAccountMediaClick('${isVid ? "videos" : "photos"}')">
-            <img src="${tileImg}" alt="${label}" />
+            <img src="${tileImg}" alt="${label}" onerror="this.onerror=null;this.src='${tileFallback}';" />
             <div class="acc-locked-tile-badge">
               <span>🔒</span>
               <span>${label}</span>
@@ -4088,7 +4133,26 @@
       document.getElementById("accountDetailFullPage").classList.add("active");
     }
 
+    function openFullProfileImageViewer() {
+      const mainPhotoEl = document.getElementById("accDetailMainPhoto");
+      const viewerImg = document.getElementById("fullProfileImageViewerImg");
+      const viewerTitle = document.getElementById("fullImageViewerTitle");
+      if (!mainPhotoEl || !viewerImg) return;
+      viewerImg.src = mainPhotoEl.currentSrc || mainPhotoEl.src;
+      viewerImg.alt = activeDetailAccount ? activeDetailAccount.name : "Profile Photo";
+      if (viewerTitle) {
+        viewerTitle.textContent = activeDetailAccount ? activeDetailAccount.name : "Full Photo";
+      }
+      document.getElementById("fullProfileImageLightbox").classList.add("active");
+    }
+
+    function closeFullProfileImageViewer(event) {
+      if (event) event.stopPropagation();
+      document.getElementById("fullProfileImageLightbox").classList.remove("active");
+    }
+
     function closeAccountDetailPage() {
+      document.getElementById("fullProfileImageLightbox").classList.remove("active");
       document.getElementById("accountDetailFullPage").classList.remove("active");
     }
 
