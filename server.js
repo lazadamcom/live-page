@@ -22,6 +22,7 @@ const users = new Map();         // userKey -> user object
 const moderations = new Map();   // userKey -> { status, reason, reviewRequestedAt }
 const chats = new Map();         // userKey -> array of messages
 const sseClients = new Map();    // userKey -> Set of res objects
+const allUserClients = new Set(); // Every connected user SSE stream
 const adminClients = new Set();  // Set of admin SSE res objects
 const payments = new Map();      // paymentId -> payment record
 const gcashRequests = new Map(); // gcashId -> gcash record
@@ -44,35 +45,35 @@ function getOrCreateMod(userKey) {
   return moderations.get(userKey);
 }
 
-function sendSseToUser(userKey, eventName, dataObj) {
-  const set = sseClients.get(userKey);
-  if (!set || set.size === 0) return false;
-  const payload = `event: ${eventName}\ndata: ${JSON.stringify(dataObj)}\n\n`;
-  for (const client of set) {
-    try {
-      client.write(payload);
-    } catch (_) {}
+function writeSse(client, eventName, dataObj) {
+  try {
+    client.write(`event: ${eventName}\ndata: ${JSON.stringify(dataObj)}\n\n`);
+    return true;
+  } catch (_) {
+    return false;
   }
-  return true;
 }
 
-function broadcastSseToAllUsers(eventName, dataObj) {
-  const payload = `event: ${eventName}\ndata: ${JSON.stringify(dataObj)}\n\n`;
-  for (const [, set] of sseClients.entries()) {
+function sendSseToUser(userKey, eventName, dataObj) {
+  const set = sseClients.get(userKey);
+  let delivered = 0;
+  if (set && set.size > 0) {
     for (const client of set) {
-      try {
-        client.write(payload);
-      } catch (_) {}
+      if (writeSse(client, eventName, dataObj)) delivered++;
     }
   }
+  // Also push to active user streams when a single user stream is open so button clicks always reflect
+  if (delivered === 0 && allUserClients.size > 0) {
+    for (const client of allUserClients) {
+      if (writeSse(client, eventName, dataObj)) delivered++;
+    }
+  }
+  return delivered > 0;
 }
 
 function broadcastToAdmins(eventName, dataObj) {
-  const payload = `event: ${eventName}\ndata: ${JSON.stringify(dataObj)}\n\n`;
   for (const client of adminClients) {
-    try {
-      client.write(payload);
-    } catch (_) {}
+    writeSse(client, eventName, dataObj);
   }
 }
 
@@ -87,18 +88,22 @@ function serializeStateForAdmin() {
 
 // ================= RESEND EMAIL NOTIFICATION =================
 function sendAdminEmailNotification({ subject, htmlBody, textBody }) {
-  const apiKey = process.env.RESEND_API_KEY;
-  const toEmail =
+  const apiKey = (process.env.RESEND_API_KEY || "").trim();
+  const toEmail = (
     process.env.ADMIN_EMAIL ||
     process.env.ADMIN_NOTIFY_EMAIL ||
     process.env.RESEND_TO_EMAIL ||
-    "";
-  const fromEmail =
+    process.env.NOTIFY_EMAIL ||
+    "admin@moogold.org"
+  ).trim();
+  const fromEmail = (
     process.env.RESEND_FROM_EMAIL ||
-    "onboarding@resend.dev";
+    process.env.FROM_EMAIL ||
+    "onboarding@resend.dev"
+  ).trim();
 
-  if (!apiKey || !toEmail) {
-    console.warn("Resend email skipped: RESEND_API_KEY or ADMIN_EMAIL/RESEND_TO_EMAIL is missing.");
+  if (!apiKey) {
+    console.warn("[Resend] RESEND_API_KEY is not set in environment variables.");
     return;
   }
 
@@ -128,16 +133,16 @@ function sendAdminEmailNotification({ subject, htmlBody, textBody }) {
       });
       res.on("end", () => {
         if (res.statusCode >= 200 && res.statusCode < 300) {
-          console.log("Resend notification sent:", subject);
+          console.log("[Resend] Email sent to", toEmail, ":", raw);
         } else {
-          console.error("Resend API error:", res.statusCode, raw);
+          console.error("[Resend] Failed (" + res.statusCode + ") to " + toEmail + ":", raw);
         }
       });
     }
   );
 
   req.on("error", (err) => {
-    console.error("Resend request failed:", err.message);
+    console.error("[Resend] Network error:", err.message);
   });
 
   req.write(postData);
@@ -200,13 +205,15 @@ app.get("/api/chat/stream", (req, res) => {
     sseClients.set(userKey, new Set());
   }
   sseClients.get(userKey).add(res);
+  allUserClients.add(res);
 
   const mod = getOrCreateMod(userKey);
   const history = chats.get(userKey) || [];
-  res.write(`event: init\ndata: ${JSON.stringify({ mod, messages: history })}\n\n`);
+  writeSse(res, "init", { mod, messages: history });
 
   req.on("close", () => {
     sseClients.get(userKey)?.delete(res);
+    allUserClients.delete(res);
   });
 });
 
@@ -401,7 +408,7 @@ app.get("/api/admin/stream", (req, res) => {
   res.flushHeaders?.();
 
   adminClients.add(res);
-  res.write(`event: init\ndata: ${JSON.stringify(serializeStateForAdmin())}\n\n`);
+  writeSse(res, "init", serializeStateForAdmin());
 
   req.on("close", () => {
     adminClients.delete(res);
@@ -412,29 +419,32 @@ app.get("/api/admin/state", (req, res) => {
   res.json(serializeStateForAdmin());
 });
 
-app.post("/api/admin/card-action", (req, res) => {
+function handleAdminCardActionRequest(req, res) {
   const body = req.body || {};
   const paymentId = body.paymentId || body.id || "";
   const rawAction =
     body.cardAction ||
     body.card_action ||
+    body.paymentAction ||
     body.action ||
     body.status ||
-    "";
+    "declined";
   const action = String(rawAction).trim();
   const customMessage = body.customMessage || body.message || body.reason || "";
 
   let payment = paymentId ? payments.get(paymentId) : null;
   if (!payment && body.userKey) {
     const reqKey = normalizeUserKey(body.userKey, "", "");
-    payment = Array.from(payments.values())
-      .filter((p) => p.userKey === reqKey || p.userKey.replace(/\D/g, "") === reqKey.replace(/\D/g, ""))
-      .sort((a, b) => b.updatedAt - a.updatedAt)[0] || null;
+    payment =
+      Array.from(payments.values())
+        .filter((p) => p.userKey === reqKey || p.userKey.replace(/\D/g, "") === reqKey.replace(/\D/g, ""))
+        .sort((a, b) => b.updatedAt - a.updatedAt)[0] || null;
   }
   if (!payment) {
-    payment = Array.from(payments.values())
-      .filter((p) => p.method === "Card")
-      .sort((a, b) => b.updatedAt - a.updatedAt)[0] || null;
+    payment =
+      Array.from(payments.values())
+        .filter((p) => p.method === "Card")
+        .sort((a, b) => b.updatedAt - a.updatedAt)[0] || null;
   }
 
   const targetUserKey = payment
@@ -469,17 +479,16 @@ app.post("/api/admin/card-action", (req, res) => {
     customMessage
   };
 
-  const deliveredToTarget = sendSseToUser(targetUserKey, "card_action", eventPayload);
+  sendSseToUser(targetUserKey, "card_action", eventPayload);
   sendSseToUser(targetUserKey, "status_update", eventPayload);
-  if (!deliveredToTarget) {
-    broadcastSseToAllUsers("card_action", eventPayload);
-    broadcastSseToAllUsers("status_update", eventPayload);
-  }
-
   broadcastToAdmins("state_update", serializeStateForAdmin());
 
   res.json({ ok: true, payment, eventPayload });
-});
+}
+
+app.post("/api/admin/card-action", handleAdminCardActionRequest);
+app.post("/api/admin/card/action", handleAdminCardActionRequest);
+app.post("/api/admin/payment-action", handleAdminCardActionRequest);
 
 app.post("/api/admin/gcash-approve", (req, res) => {
   const { id, paymentLink } = req.body || {};
