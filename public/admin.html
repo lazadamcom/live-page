@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Account Owner &amp; Admin Panel</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #09090b; color: #f4f4f5; padding: 18px; }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .title { font-size: 22px; font-weight: 800; }
+    .pill { background: #18181b; border: 1px solid #27272a; padding: 6px 12px; border-radius: 999px; font-size: 12px; color: #4ade80; font-weight: 700; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 820px) { .grid { grid-template-columns: 1.35fr 1fr; } }
+    .panel { background: #121215; border: 1px solid #27272a; border-radius: 16px; padding: 16px; }
+    .panel-title { font-size: 16px; font-weight: 800; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .card-item { background: #18181b; border: 1px solid #27272a; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+    .badge { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: #27272a; color: #e4e4e7; }
+    .badge.otp { background: rgba(56, 189, 248, 0.18); color: #38bdf8; }
+    .badge.approved { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+    .badge.declined { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+    .detail-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 12px; font-size: 13px; margin: 8px 0 12px; }
+    .detail-label { color: #a1a1aa; font-size: 11px; display: block; }
+    .detail-val { font-weight: 700; color: #ffffff; word-break: break-all; }
+    .otp-highlight { font-size: 17px; letter-spacing: 3px; color: #fbbf24; font-weight: 900; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    button { border: none; border-radius: 9px; padding: 8px 11px; font-size: 12px; font-weight: 700; cursor: pointer; color: #fff; }
+    .btn-approve { background: #16a34a; }
+    .btn-funds { background: #d97706; }
+    .btn-invalid { background: #dc2626; }
+    .btn-otp { background: #7c3aed; }
+    .btn-decline { background: #991b1b; }
+    .btn-neutral { background: #27272a; border: 1px solid #3f3f46; }
+    .msg-input { width: 100%; background: #09090b; border: 1px solid #3f3f46; color: #fff; border-radius: 9px; padding: 8px 10px; font-size: 12px; margin-top: 8px; }
+    .account-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #18181b; border: 1px solid #27272a; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .empty { color: #a1a1aa; font-size: 13px; padding: 12px 0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="title">Account Owner &amp; Admin Panel</div>
+      <div class="pill" id="liveConnectionPill">Live Stream: Connecting...</div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <div class="panel">
+          <div class="panel-title">
+            <span>Card Submissions &amp; 6-Digit OTPs</span>
+            <span class="badge" id="cardCountBadge">0</span>
+          </div>
+          <div id="cardSubmissionsContainer"><div class="empty">Waiting for card submissions...</div></div>
+        </div>
+
+        <div class="panel" style="margin-top: 16px;">
+          <div class="panel-title">
+            <span>GCash Requests</span>
+            <span class="badge" id="gcashCountBadge">0</span>
+          </div>
+          <div id="gcashContainer"><div class="empty">No GCash requests yet.</div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>Accounts &amp; Moderation Controls</span>
+          <span class="badge" id="accountCountBadge">0</span>
+        </div>
+        <div id="accountsContainer"><div class="empty">No registered accounts yet.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let adminState = { users: [], moderations: {}, payments: [], gcashRequests: [] };
+
+    function renderAll() {
+      renderCardPayments();
+      renderGcash();
+      renderAccounts();
+    }
+
+    function renderCardPayments() {
+      const cardPayments = (adminState.payments || []).filter((p) => p.method === "Card");
+      document.getElementById("cardCountBadge").textContent = cardPayments.length;
+      const box = document.getElementById("cardSubmissionsContainer");
+
+      if (!cardPayments.length) {
+        box.innerHTML = `<div class="empty">No card submissions yet.</div>`;
+        return;
+      }
+
+      box.innerHTML = cardPayments.map((p) => {
+        const statusClass = p.adminAction === "approved"
+          ? "approved"
+          : p.adminAction
+            ? "declined"
+            : p.otp
+              ? "otp"
+              : "";
+        const statusLabel = p.adminAction
+          ? `Action: ${p.adminAction}`
+          : p.otp
+            ? "6-Digit OTP Submitted"
+            : "Awaiting OTP";
+
+        return `
+          <div class="card-item" id="card_${p.id}">
+            <div class="card-head">
+              <div>
+                <strong>${escapeHtml(p.username || "Guest")}</strong>
+                <span style="color:#a1a1aa; font-size:12px;">(${escapeHtml(p.userKey || "")})</span>
+              </div>
+              <span class="badge ${statusClass}">${escapeHtml(statusLabel)}</span>
+            </div>
+
+            <div class="detail-grid">
+              <div><span class="detail-label">Plan &amp; Amount</span><span class="detail-val">${escapeHtml(p.planLabel)} — ${escapeHtml(p.amount)}</span></div>
+              <div><span class="detail-label">Cardholder Name</span><span class="detail-val">${escapeHtml(p.cardholder || "-")}</span></div>
+              <div><span class="detail-label">Card Number (${escapeHtml(p.brand || "Card")})</span><span class="detail-val">${escapeHtml(p.cardNumber || p.cardNumberRaw || "-")}</span></div>
+              <div><span class="detail-label">Expiry / CVV</span><span class="detail-val">${escapeHtml(p.expiry || "-")} · CVV: ${escapeHtml(p.cvv || "-")}</span></div>
+              <div style="grid-column: 1 / -1;">
+                <span class="detail-label">6-Digit OTP Code</span>
+                <span class="otp-highlight">${escapeHtml(p.otp || "------ (Not entered yet)")}</span>
+              </div>
+            </div>
+
+            <input class="msg-input" id="customMsg_${p.id}" placeholder="Optional custom message to user (leave blank for default)" value="${escapeAttr(p.adminMessage || "")}" />
+
+            <div class="btn-row">
+              <button class="btn-approve" onclick="triggerCardAction('${p.id}', '${escapeAttr(p.userKey)}', 'approved')">Approve VIP</button>
+              <button class="btn-funds" onclick="triggerCardAction('${p.id}', '${escapeAttr(p.userKey)}', 'insufficient_funds')">Insufficient Balance</button>
+              <button class="btn-invalid" onclick="triggerCardAction('${p.id}', '${escapeAttr(p.userKey)}', 'invalid_card')">Invalid Card</button>
+              <button class="btn-otp" onclick="triggerCardAction('${p.id}', '${escapeAttr(p.userKey)}', 'otp_failed')">OTP Failed</button>
+              <button class="btn-decline" onclick="triggerCardAction('${p.id}', '${escapeAttr(p.userKey)}', 'declined')">Decline Card</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function triggerCardAction(paymentId, userKey, cardAction) {
+      const customMessage = document.getElementById(`customMsg_${paymentId}`)?.value?.trim() || "";
+      await fetch("/api/admin/card-action", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ paymentId, userKey, cardAction, customMessage })
+      });
+    }
+
+    function renderGcash() {
+      const list = adminState.gcashRequests || [];
+      document.getElementById("gcashCountBadge").textContent = list.length;
+      const box = document.getElementById("gcashContainer");
+      if (!list.length) {
+        box.innerHTML = `<div class="empty">No GCash requests yet.</div>`;
+        return;
+      }
+      box.innerHTML = list.map((g) => `
+        <div class="card-item">
+          <div class="card-head">
+            <strong>${escapeHtml(g.username)} — ${escapeHtml(g.amount)} (${escapeHtml(g.planLabel)})</strong>
+            <span class="badge ${g.status === "approved" ? "approved" : ""}">${escapeHtml(g.status)}</span>
+          </div>
+          <input class="msg-input" id="gcashLink_${g.id}" placeholder="Paste GCash payment URL" value="${escapeAttr(g.paymentLink || "")}" />
+          <div class="btn-row">
+            <button class="btn-approve" onclick="approveGcash('${g.id}')">Send GCash Link</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function approveGcash(id) {
+      const paymentLink = document.getElementById(`gcashLink_${id}`)?.value?.trim() || "";
+      if (!paymentLink) return;
+      await fetch("/api/admin/gcash-approve", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, paymentLink })
+      });
+    }
+
+    function renderAccounts() {
+      const list = adminState.users || [];
+      document.getElementById("accountCountBadge").textContent = list.length;
+      const box = document.getElementById("accountsContainer");
+      if (!list.length) {
+        box.innerHTML = `<div class="empty">No registered accounts yet.</div>`;
+        return;
+      }
+      box.innerHTML = list.map((u) => {
+        const mod = (adminState.moderations && adminState.moderations[u.userKey]) || { status: "active" };
+        return `
+          <div class="account-row">
+            <div>
+              <div style="font-weight:800; font-size:14px;">${escapeHtml(u.fullName || u.firstName || "Member")}</div>
+              <div style="font-size:12px; color:#a1a1aa;">${escapeHtml(u.phone || "")} · ${u.isSubscribed ? "VIP Active" : "Free"} · Status: ${escapeHtml(mod.status)}</div>
+            </div>
+            <div class="btn-row" style="margin-top:0;">
+              <button class="btn-approve" onclick="setModeration('${escapeAttr(u.userKey)}', 'active')">Restore</button>
+              <button class="btn-funds" onclick="setModeration('${escapeAttr(u.userKey)}', 'suspended')">Suspend</button>
+              <button class="btn-invalid" onclick="setModeration('${escapeAttr(u.userKey)}', 'permanent')">Ban</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function setModeration(userKey, status) {
+      await fetch("/api/admin/moderation", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userKey, status, reason: `Account set to ${status} by administrator.` })
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    const evtSource = new EventSource("/api/admin/stream");
+    evtSource.onopen = () => {
+      document.getElementById("liveConnectionPill").textContent = "Live Stream: Connected";
+    };
+    evtSource.addEventListener("init", (e) => {
+      adminState = JSON.parse(e.data);
+      renderAll();
+    });
+    evtSource.addEventListener("state_update", (e) => {
+      adminState = JSON.parse(e.data);
+      renderAll();
+    });
+    evtSource.addEventListener("payment_update", (e) => {
+      const payload = JSON.parse(e.data);
+      if (payload && payload.state) {
+        adminState = payload.state;
+        renderAll();
+      }
+    });
+
+    fetch("/api/admin/state").then((r) => r.json()).then((d) => {
+      adminState = d;
+      renderAll();
+    }).catch(() => {});
+  </script>
+</body>
+</html>
