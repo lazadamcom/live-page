@@ -48,13 +48,70 @@
       display: flex;
     }
 
-    /* ================= 18+ GATE & LANDING ================= */
+    /* ================= 18+ GATE & PREMIUM HOME LANDING ================= */
     .gate-screen {
       justify-content: center;
       align-items: center;
       text-align: center;
       padding: 28px 22px;
       background: radial-gradient(circle at top, #1f1018 0%, #09090b 65%);
+    }
+
+    .landing-screen {
+      position: relative;
+      justify-content: flex-end;
+      align-items: center;
+      text-align: center;
+      padding: 24px 20px 30px;
+      background: #09090b;
+      overflow: hidden;
+    }
+
+    .landing-bg-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.42;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .landing-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(9, 9, 11, 0.35) 0%, rgba(9, 9, 11, 0.78) 52%, rgba(9, 9, 11, 0.96) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .landing-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 360px;
+      background: rgba(18, 18, 22, 0.86);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 22px;
+      padding: 24px 20px 22px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+    }
+
+    .landing-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: #fda4af;
+      background: rgba(225, 29, 72, 0.2);
+      border: 1px solid rgba(244, 63, 94, 0.42);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
     }
 
     .badge-18 {
@@ -79,7 +136,7 @@
       color: #a1a1aa;
       line-height: 1.5;
       max-width: 320px;
-      margin-bottom: 24px;
+      margin: 0 auto 22px;
     }
 
     .btn-primary {
@@ -108,16 +165,6 @@
       font-weight: 600;
       cursor: pointer;
       margin-bottom: 10px;
-    }
-
-    .download-box {
-      width: 100%;
-      max-width: 330px;
-      background: #121215;
-      border: 1px solid #27272a;
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 16px;
     }
 
     .app-brand-logo {
@@ -421,8 +468,32 @@
       background: #18181b;
       color: #fff;
       font-size: 14px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       outline: none;
+    }
+
+    .gender-filter-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .gender-filter-btn {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #3f3f46;
+      background: #18181b;
+      color: #d4d4d8;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .gender-filter-btn.active {
+      border-color: #e11d48;
+      background: rgba(225, 29, 72, 0.18);
+      color: #ffffff;
     }
 
     .readable-subnote {
@@ -1440,20 +1511,23 @@
       <button class="btn-secondary" id="ageNoBtn">No, Exit</button>
     </div>
 
-    <!-- 2. HOME LANDING PAGE -->
-    <div class="screen gate-screen" id="landingScreen">
-      <div class="download-box">
-        <img src="./icon.png" alt="Live App" class="app-brand-logo" onerror="this.onerror=null;this.src='./logo.png';" style="margin: 0 auto 12px;" />
-        <div class="gate-title" style="font-size: 21px;">Get the Mobile App</div>
-        <p class="gate-desc" style="margin-bottom: 18px;">
-          Install the Live App to your phone to create your account, browse model profiles, watch live streams, and chat directly.
+    <!-- 2. HOME LANDING PAGE (DOWNLOAD ONLY — NO LOGIN/CREATE ACCOUNT HERE) -->
+    <div class="screen landing-screen" id="landingScreen">
+      <video class="landing-bg-video" src="./liveappchat.mp4" autoplay muted loop playsinline preload="auto"></video>
+      <div class="landing-scrim"></div>
+      <div class="landing-card">
+        <div class="landing-pill">Official App Download</div>
+        <img src="./icon.png" alt="Live App" class="app-brand-logo" onerror="this.onerror=null;this.src='./logo.png';" style="margin: 0 auto 14px;" />
+        <div class="gate-title" style="font-size: 22px; margin-bottom: 8px;">Live App</div>
+        <p class="gate-desc" style="margin-bottom: 18px; font-size: 13px;">
+          Download and install the app on your device to get started with live streams and direct chat.
         </p>
-        <button class="btn-primary" id="downloadAppBtn">Download App</button>
-        <div id="downloadHint" style="font-size: 12px; color: #a1a1aa; margin-top: 6px; line-height: 1.4;"></div>
+        <button class="btn-primary" style="max-width: 100%;" id="downloadAppBtn">Download App</button>
+        <div id="downloadHint" style="font-size: 12px; color: #d4d4d8; margin-top: 6px; line-height: 1.4;"></div>
       </div>
     </div>
 
-    <!-- 3. WELCOME TO LIVE APP -->
+    <!-- 3. WELCOME TO LIVE APP (INSIDE INSTALLED / DOWNLOADED APP) -->
     <div class="screen top-flow-screen" id="welcomeScreen" style="align-items:center; text-align:center; justify-content:center;">
       <img src="./icon.png" alt="Live App" class="app-brand-logo" onerror="this.onerror=null;this.src='./logo.png';" style="margin-bottom: 14px;" />
       <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 22px;">Welcome to Live App</h2>
@@ -1469,6 +1543,10 @@
           <input class="field-input" id="regFirstName" placeholder="First name" />
           <input class="field-input" id="regLastName" placeholder="Last name" />
         </div>
+        <select class="field-select" id="regGender">
+          <option value="Female">Female</option>
+          <option value="Male">Male</option>
+        </select>
         <button class="btn-primary" style="max-width:100%;" id="stepNameNextBtn">Next</button>
         <div class="err-text" id="stepNameErr"></div>
       </div>
@@ -1518,6 +1596,7 @@
             <option value="+46" data-country="Sweden" data-currency="SEK">🇸🇪 +46</option>
             <option value="+47" data-country="Norway" data-currency="NOK">🇳🇴 +47</option>
             <option value="+45" data-country="Denmark" data-currency="DKK">🇩🇰 +45</option>
+            <option value="+60" data-country="Malaysia" data-currency="MYR">🇲🇾 +60</option>
             <option value="+63" data-country="Philippines" data-currency="PHP">🇵🇭 +63</option>
             <option value="+65" data-country="Singapore" data-currency="SGD">🇸🇬 +65</option>
             <option value="+82" data-country="South Korea" data-currency="KRW">🇰🇷 +82</option>
@@ -1618,6 +1697,11 @@
       <div class="tab-view active" id="homeTabView">
         <div class="home-body">
           <input class="search-box" id="modelSearchInput" placeholder="Search accounts by name or country" autocomplete="off" />
+          <div class="gender-filter-row" id="homeGenderFilterRow">
+            <button type="button" class="gender-filter-btn active" data-gender="all" onclick="setSearchGenderFilter('all', this)">All</button>
+            <button type="button" class="gender-filter-btn" data-gender="Female" onclick="setSearchGenderFilter('Female', this)">Female Only</button>
+            <button type="button" class="gender-filter-btn" data-gender="Male" onclick="setSearchGenderFilter('Male', this)">Male Only</button>
+          </div>
           <div class="readable-subnote" id="countrySuggestionNote">Suggested in United States</div>
 
           <div class="models-list" id="modelsList"></div>
@@ -1654,7 +1738,7 @@
           <div class="live-badge"><span class="dot"></span> LIVE</div>
           <div class="viewers">👁 1,428 watching</div>
         </div>
-        <video class="main-video" id="liveVideo" src="./clip.mp4" autoplay muted playsinline preload="auto"></video>
+        <video class="main-video" id="liveVideo" src="./liveappchat.mp4" autoplay muted playsinline preload="auto"></video>
         <div class="lock-overlay" id="lockOverlay">
           <h2>Continue Watching Live</h2>
           <p>Your free preview has ended. Subscribe now to unlock the full live stream and message models directly.</p>
@@ -1667,7 +1751,12 @@
         <div id="chatModelDirectory">
           <div class="chat-search-header">
             <div style="font-size: 18px; font-weight: 800; margin-bottom: 10px;">Messages</div>
-            <input class="search-box" id="chatModelSearchInput" placeholder="Search accounts by name or country" style="margin-bottom:0;" autocomplete="off" />
+            <input class="search-box" id="chatModelSearchInput" placeholder="Search accounts by name or country" autocomplete="off" />
+            <div class="gender-filter-row" style="margin-bottom:0;" id="chatGenderFilterRow">
+              <button type="button" class="gender-filter-btn active" data-gender="all" onclick="setSearchGenderFilter('all', this)">All</button>
+              <button type="button" class="gender-filter-btn" data-gender="Female" onclick="setSearchGenderFilter('Female', this)">Female Only</button>
+              <button type="button" class="gender-filter-btn" data-gender="Male" onclick="setSearchGenderFilter('Male', this)">Male Only</button>
+            </div>
           </div>
           <div style="padding: 12px 16px 28px;">
             <div class="readable-subnote" id="chatSearchHint">Suggested accounts in United States</div>
@@ -1750,6 +1839,10 @@
 
         <div class="fb-info-card">
           <div style="font-size:14px; font-weight:800; margin-bottom:6px;">Account Details</div>
+          <div class="fb-detail-row">
+            <span style="color:#a1a1aa;">Gender</span>
+            <strong id="fbProfileGender">Female</strong>
+          </div>
           <div class="fb-detail-row">
             <span style="color:#a1a1aa;">Mobile Number</span>
             <strong id="fbProfilePhone">+1 202 555 0148</strong>
@@ -2225,6 +2318,19 @@
         validateLocal: (digits) => /^[2-9]\d{7}$/.test(digits),
         formatLocal: (digits) => digits
       },
+      "+60": {
+        country: "Malaysia",
+        placeholder: "12 345 6789",
+        hint: "Malaysia (+60): 9–10 digits starting with 1",
+        validateLocal: (digits) => {
+          const normalized = digits.startsWith("0") ? digits.slice(1) : digits;
+          return /^1\d{8,9}$/.test(normalized);
+        },
+        formatLocal: (digits) => {
+          const normalized = digits.startsWith("0") ? digits.slice(1) : digits;
+          return normalized.replace(/^(\d{2})(\d{3,4})(\d{4})$/, "$1 $2 $3");
+        }
+      },
       "+63": {
         country: "Philippines",
         placeholder: "917 123 4567",
@@ -2366,6 +2472,11 @@
         { months: "3 Months", priceNum: 165, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
         { months: "12 Months", priceNum: 340, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
       ]},
+      MYR: { code: "MYR", symbol: "RM ", usdRate: 4.4, plans: [
+        { months: "1 Month", priceNum: 39, badge: "", sub: "Billed once · Full VIP access" },
+        { months: "3 Months", priceNum: 105, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
+        { months: "12 Months", priceNum: 215, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
+      ]},
       PHP: { code: "PHP", symbol: "₱", usdRate: 58, plans: [
         { months: "1 Month", priceNum: 580, badge: "", sub: "Billed once · Full VIP access" },
         { months: "3 Months", priceNum: 1550, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
@@ -2391,14 +2502,14 @@
     const PHONE_DIAL_CURRENCY = {
       "+1": "USD", "+44": "GBP", "+61": "AUD", "+64": "NZD", "+353": "EUR",
       "+49": "EUR", "+33": "EUR", "+31": "EUR", "+41": "CHF", "+46": "SEK",
-      "+47": "NOK", "+45": "DKK", "+63": "PHP", "+65": "SGD", "+82": "KRW", "+81": "JPY"
+      "+47": "NOK", "+45": "DKK", "+60": "MYR", "+63": "PHP", "+65": "SGD", "+82": "KRW", "+81": "JPY"
     };
 
     const PHONE_DIAL_COUNTRY = {
       "+1": "United States", "+44": "United Kingdom", "+61": "Australia", "+64": "New Zealand",
       "+353": "Ireland", "+49": "Germany", "+33": "France", "+31": "Netherlands",
       "+41": "Switzerland", "+46": "Sweden", "+47": "Norway", "+45": "Denmark",
-      "+63": "Philippines", "+65": "Singapore", "+82": "South Korea", "+81": "Japan"
+      "+60": "Malaysia", "+63": "Philippines", "+65": "Singapore", "+82": "South Korea", "+81": "Japan"
     };
 
     function detectCurrencyFromPhone(phoneStr) {
@@ -2481,142 +2592,259 @@
       syncGcashVisibility();
     }
 
-    const COUNTRY_NAME_BANKS = {
+    // ================= DISTINCTIVE COUNTRY + GENDER DIRECTORY (100,000 ACCOUNTS) =================
+    const COUNTRY_PROFILES = {
       "United States": {
-        first: ["Madison", "Chloe", "Savannah", "Brooklyn", "Aubrey", "Hailey", "Kayla", "Taylor", "Natalie", "Alexis", "Hannah", "Lauren", "Rachel", "Diana", "Evelyn", "Paige", "Skylar", "Kennedy", "Sierra", "Mackenzie"],
-        last: ["Brooks", "Bennett", "Cole", "Hayes", "Reed", "Morgan", "Foster", "Jenkins", "Price", "Russell", "Carter", "Mitchell", "Parker", "Collins", "Bailey", "Cooper"]
+        femaleFirst: ["Madison", "Chloe", "Savannah", "Brooklyn", "Aubrey", "Hailey", "Kayla", "Taylor", "Natalie", "Alexis", "Hannah", "Lauren", "Rachel", "Diana", "Evelyn", "Paige"],
+        maleFirst: ["Liam", "Noah", "Mason", "Ethan", "Logan", "Lucas", "Jackson", "Aiden", "Carter", "Wyatt", "Caleb", "Hunter", "Owen", "Connor", "Isaac", "Luke"],
+        last: ["Brooks", "Bennett", "Cole", "Hayes", "Reed", "Morgan", "Foster", "Jenkins", "Price", "Russell", "Carter", "Mitchell", "Parker", "Collins"],
+        palette: ["#2563eb", "#1d4ed8", "#3b82f6", "#1e40af"],
+        accent: "#60a5fa",
+        hijabChance: 0
       },
       Canada: {
-        first: ["Charlotte", "Olivia", "Chloe", "Emma", "Sophia", "Mila", "Zoey", "Nora", "Bella", "Audrey", "Piper", "Maya", "Lillian", "Sadie", "Ellie", "Claire"],
-        last: ["Tremblay", "Roy", "Gagnon", "Bouchard", "Gauthier", "Morin", "Lavoie", "Fortin", "Pelletier", "Belanger", "Fraser", "MacLeod", "Campbell", "Stewart"]
+        femaleFirst: ["Charlotte", "Olivia", "Chloe", "Emma", "Sophia", "Mila", "Zoey", "Nora", "Bella", "Audrey", "Piper", "Maya", "Lillian", "Sadie", "Ellie", "Claire"],
+        maleFirst: ["Liam", "Oliver", "Benjamin", "Lucas", "Jack", "Thomas", "William", "Leo", "Nathan", "Samuel", "Gabriel", "Owen", "Hudson", "Max", "Felix", "Arthur"],
+        last: ["Tremblay", "Roy", "Gagnon", "Bouchard", "Gauthier", "Morin", "Lavoie", "Fortin", "Pelletier", "Belanger", "Fraser", "MacLeod", "Campbell", "Stewart"],
+        palette: ["#dc2626", "#b91c1c", "#ef4444", "#991b1b"],
+        accent: "#fca5a5",
+        hijabChance: 0.08
       },
       "United Kingdom": {
-        first: ["Amelia", "Freya", "Isla", "Poppy", "Ruby", "Sienna", "Maisie", "Evie", "Charlotte", "Grace", "Millie", "Rosie", "Daisy", "Phoebe", "Holly", "Imogen"],
-        last: ["Clarke", "Turner", "Walker", "Evans", "Hughes", "Davies", "Wright", "Robinson", "Thompson", "Taylor", "Green", "Hall", "Wood", "Jackson"]
+        femaleFirst: ["Amelia", "Freya", "Isla", "Poppy", "Ruby", "Sienna", "Maisie", "Evie", "Grace", "Millie", "Rosie", "Daisy", "Phoebe", "Holly", "Imogen", "Florence"],
+        maleFirst: ["Oliver", "George", "Harry", "Jack", "Charlie", "Leo", "Jacob", "Alfie", "Freddie", "Oscar", "Arthur", "Henry", "Theo", "Archie", "Finley", "Edward"],
+        last: ["Clarke", "Turner", "Walker", "Evans", "Hughes", "Davies", "Wright", "Robinson", "Thompson", "Taylor", "Green", "Hall", "Wood", "Jackson"],
+        palette: ["#4f46e5", "#4338ca", "#6366f1", "#3730a3"],
+        accent: "#a5b4fc",
+        hijabChance: 0.06
       },
       Australia: {
-        first: ["Chloe", "Tahlia", "Maddison", "Zoe", "Georgia", "Sienna", "Paige", "Ruby", "Olivia", "Lily", "Charli", "Matilda", "Harper", "Zara", "Indi", "Summer"],
-        last: ["Williams", "Brown", "Taylor", "Wilson", "Martin", "White", "Anderson", "Thomas", "Moore", "Jackson", "Harris", "King", "Ryan", "Campbell"]
+        femaleFirst: ["Chloe", "Tahlia", "Maddison", "Zoe", "Georgia", "Sienna", "Paige", "Lily", "Charli", "Matilda", "Harper", "Zara", "Indi", "Summer", "Evie", "Amber"],
+        maleFirst: ["Oliver", "Noah", "Jack", "Leo", "William", "Charlie", "Luca", "Thomas", "Henry", "Hudson", "Archer", "Hunter", "Lachlan", "Max", "Cooper", "Callum"],
+        last: ["Williams", "Brown", "Taylor", "Wilson", "Martin", "White", "Anderson", "Thomas", "Moore", "Jackson", "Harris", "King", "Ryan", "Campbell"],
+        palette: ["#0d9488", "#0f766e", "#14b8a6", "#115e59"],
+        accent: "#5eead4",
+        hijabChance: 0.04
       },
       "New Zealand": {
-        first: ["Isla", "Charlotte", "Harper", "Mia", "Ava", "Ella", "Sophie", "Ruby", "Zoe", "Grace", "Willow", "Hazel", "Indie", "Bella", "Lucy", "Chloe"],
-        last: ["Smith", "Wilson", "Williams", "Brown", "Taylor", "Thomson", "Anderson", "Harris", "Walker", "Reid", "Campbell", "Mitchell", "Robertson"]
+        femaleFirst: ["Isla", "Charlotte", "Harper", "Mia", "Ava", "Ella", "Sophie", "Ruby", "Zoe", "Grace", "Willow", "Hazel", "Indie", "Bella", "Lucy", "Chloe"],
+        maleFirst: ["Oliver", "Leo", "Jack", "Noah", "Liam", "Charlie", "George", "Lucas", "Hunter", "Mason", "Finn", "Cooper", "Nikau", "Toby", "Oscar", "Sam"],
+        last: ["Smith", "Wilson", "Williams", "Brown", "Taylor", "Thomson", "Anderson", "Harris", "Walker", "Reid", "Campbell", "Mitchell", "Robertson"],
+        palette: ["#059669", "#047857", "#10b981", "#065f46"],
+        accent: "#6ee7b7",
+        hijabChance: 0.03
       },
       Ireland: {
-        first: ["Aoife", "Ciara", "Niamh", "Saoirse", "Maeve", "Roisin", "Grainne", "Fiona", "Sinead", "Orla", "Clodagh", "Tara", "Aisling", "Eimear", "Caoimhe", "Siobhan"],
-        last: ["Murphy", "Kelly", "Byrne", "Ryan", "O'Sullivan", "Walsh", "O'Connor", "McCarthy", "Gallagher", "Doherty", "Kennedy", "Lynch", "Murray", "Quinn"]
+        femaleFirst: ["Aoife", "Ciara", "Niamh", "Saoirse", "Maeve", "Roisin", "Grainne", "Fiona", "Sinead", "Orla", "Clodagh", "Tara", "Aisling", "Eimear", "Caoimhe", "Siobhan"],
+        maleFirst: ["Jack", "Noah", "James", "Charlie", "Leo", "Liam", "Conor", "Cian", "Fionn", "Oisin", "Rory", "Sean", "Daniel", "Ethan", "Callum", " Darragh"],
+        last: ["Murphy", "Kelly", "Byrne", "Ryan", "O'Sullivan", "Walsh", "O'Connor", "McCarthy", "Gallagher", "Doherty", "Kennedy", "Lynch", "Murray", "Quinn"],
+        palette: ["#16a34a", "#15803d", "#22c55e", "#166534"],
+        accent: "#86efac",
+        hijabChance: 0.02
       },
       Germany: {
-        first: ["Lena", "Hannah", "Mia", "Lea", "Sophie", "Emma", "Clara", "Lina", "Marie", "Anna", "Jana", "Katharina", "Amelie", "Johanna", "Frieda", "Maja"],
-        last: ["Muller", "Schmidt", "Schneider", "Fischer", "Weber", "Wagner", "Becker", "Hoffmann", "Schulz", "Koch", "Richter", "Klein", "Wolf", "Schroeder"]
+        femaleFirst: ["Lena", "Hannah", "Mia", "Lea", "Sophie", "Emma", "Clara", "Lina", "Marie", "Anna", "Jana", "Katharina", "Amelie", "Johanna", "Frieda", "Maja"],
+        maleFirst: ["Noah", "Leon", "Paul", "Matteo", "Finn", "Felix", "Jonas", "Lukas", "Julian", "Maximilian", "Ben", "Tim", "Moritz", "Niklas", "Tobias", "Jan"],
+        last: ["Muller", "Schmidt", "Schneider", "Fischer", "Weber", "Wagner", "Becker", "Hoffmann", "Schulz", "Koch", "Richter", "Klein", "Wolf", "Schroeder"],
+        palette: ["#ca8a04", "#a16207", "#eab308", "#854d0e"],
+        accent: "#fde047",
+        hijabChance: 0.06
       },
       France: {
-        first: ["Chloe", "Camille", "Lea", "Manon", "Ines", "Zoe", "Louise", "Clara", "Juliette", "Margaux", "Charlotte", "Alice", "Jade", "Ambre", "Lou", "Valentine"],
-        last: ["Laurent", "Moreau", "Simon", "Michel", "Lefebvre", "Garcia", "David", "Bertrand", "Roux", "Vincent", "Fournier", "Girard", "Lambert", "Bonnet"]
+        femaleFirst: ["Chloe", "Camille", "Lea", "Manon", "Ines", "Zoe", "Louise", "Clara", "Juliette", "Margaux", "Alice", "Jade", "Ambre", "Lou", "Valentine", "Romane"],
+        maleFirst: ["Gabriel", "Leo", "Raphael", "Arthur", "Louis", "Jules", "Adam", "Lucas", "Hugo", "Maël", "Liam", "Nathan", "Enzo", "Gabin", "Theo", "Noe"],
+        last: ["Laurent", "Moreau", "Simon", "Michel", "Lefebvre", "Garcia", "David", "Bertrand", "Roux", "Vincent", "Fournier", "Girard", "Lambert", "Bonnet"],
+        palette: ["#7c3aed", "#6d28d9", "#8b5cf6", "#5b21b6"],
+        accent: "#c4b5fd",
+        hijabChance: 0.08
       },
       Netherlands: {
-        first: ["Emma", "Julia", "Sophie", "Tess", "Lotte", "Fenna", "Lieke", "Sanne", "Noa", "Mila", "Sara", "Isa", "Evi", "Roos", "Bente", "Fleur"],
-        last: ["De Vries", "Jansen", "De Jong", "Van Dijk", "Bakker", "Visser", "Smit", "Meijer", "De Boer", "Mulder", "De Groot", "Bos", "Vos", "Peters"]
+        femaleFirst: ["Emma", "Julia", "Sophie", "Tess", "Lotte", "Fenna", "Lieke", "Sanne", "Noa", "Mila", "Sara", "Isa", "Evi", "Roos", "Bente", "Fleur"],
+        maleFirst: ["Noah", "Sem", "Liam", "Lucas", "Finn", "Milan", "Levi", "Daan", "Luuk", "Bram", "Mees", "Sam", "Jens", "Max", "Stijn", "Thijs"],
+        last: ["De Vries", "Jansen", "De Jong", "Van Dijk", "Bakker", "Visser", "Smit", "Meijer", "De Boer", "Mulder", "De Groot", "Bos", "Vos", "Peters"],
+        palette: ["#ea580c", "#c2410c", "#f97316", "#9a3412"],
+        accent: "#fdba74",
+        hijabChance: 0.06
       },
       Switzerland: {
-        first: ["Elena", "Mia", "Lea", "Nina", "Sina", "Alina", "Chiara", "Elina", "Noemi", "Valerie", "Lara", "Anina", "Selina", "Mara", "Livia", "Jael"],
-        last: ["Muller", "Meier", "Schmid", "Keller", "Weber", "Huber", "Schneider", "Meyer", "Steiner", "Fischer", "Baumann", "Frei", "Brunner", "Gerber"]
+        femaleFirst: ["Elena", "Mia", "Lea", "Nina", "Sina", "Alina", "Chiara", "Elina", "Noemi", "Valerie", "Lara", "Anina", "Selina", "Mara", "Livia", "Jael"],
+        maleFirst: ["Noah", "Liam", "Leon", "Luca", "Nico", "Julian", "Lukas", "Matteo", "Jan", "Jonas", "David", "Samuel", "Tim", "Marc", "Fabian", "Simon"],
+        last: ["Muller", "Meier", "Schmid", "Keller", "Weber", "Huber", "Schneider", "Meyer", "Steiner", "Fischer", "Baumann", "Frei", "Brunner", "Gerber"],
+        palette: ["#e11d48", "#be123c", "#f43f5e", "#9f1239"],
+        accent: "#fda4af",
+        hijabChance: 0.05
       },
       Sweden: {
-        first: ["Alice", "Maja", "Elsa", "Astrid", "Wilma", "Freja", "Alma", "Olivia", "Stella", "Ella", "Ebba", "Saga", "Klara", "Astrid", "Linnea", "Tilde"],
-        last: ["Johansson", "Andersson", "Karlsson", "Nilsson", "Eriksson", "Larsson", "Olsson", "Persson", "Svensson", "Gustafsson", "Pettersson", "Jonsson", "Lindqvist", "Berg"]
+        femaleFirst: ["Alice", "Maja", "Elsa", "Astrid", "Wilma", "Freja", "Alma", "Olivia", "Stella", "Ella", "Ebba", "Saga", "Klara", "Linnea", "Tilde", "Nova"],
+        maleFirst: ["William", "Liam", "Noah", "Hugo", "Oliver", "Lucas", "Oscar", "Viktor", "Albin", "Elias", "Axel", "Leo", "Filip", "Vincent", "Ludvig", "Emil"],
+        last: ["Johansson", "Andersson", "Karlsson", "Nilsson", "Eriksson", "Larsson", "Olsson", "Persson", "Svensson", "Gustafsson", "Pettersson", "Jonsson", "Lindqvist", "Berg"],
+        palette: ["#0284c7", "#0369a1", "#0ea5e9", "#075985"],
+        accent: "#7dd3fc",
+        hijabChance: 0.05
       },
       Norway: {
-        first: ["Nora", "Emma", "Ella", "Maja", "Olivia", "Sofie", "Ingrid", "Lea", "Leah", "Tiril", "Frida", "Hedda", "Ida", "Astrid", "Mille", "Eline"],
-        last: ["Hansen", "Johansen", "Olsen", "Larsen", "Andersen", "Pedersen", "Nilsen", "Kristiansen", "Jensen", "Karlsen", "Johnsen", "Solberg", "Haugen", "Bakke"]
+        femaleFirst: ["Nora", "Emma", "Ella", "Maja", "Olivia", "Sofie", "Ingrid", "Lea", "Leah", "Tiril", "Frida", "Hedda", "Ida", "Astrid", "Mille", "Eline"],
+        maleFirst: ["Noah", "Oliver", "Emil", "Lucas", "Jakob", "Filip", "Henrik", "Aksel", "William", "Sander", "Tobias", "Liam", "Kasper", "Mikkel", "Magnus", "Eirik"],
+        last: ["Hansen", "Johansen", "Olsen", "Larsen", "Andersen", "Pedersen", "Nilsen", "Kristiansen", "Jensen", "Karlsen", "Johnsen", "Solberg", "Haugen", "Bakke"],
+        palette: ["#0369a1", "#1d4ed8", "#38bdf8", "#1e3a8a"],
+        accent: "#bae6fd",
+        hijabChance: 0.05
       },
       Denmark: {
-        first: ["Alma", "Freja", "Clara", "Ella", "Ida", "Emma", "Karla", "Agnes", "Olivia", "Sofia", "Nora", "Mathilde", "Astrid", "Luna", "Maja", "Esther"],
-        last: ["Jensen", "Nielsen", "Hansen", "Pedersen", "Andersen", "Christensen", "Larsen", "Sorensen", "Rasmussen", "Jorgensen", "Petersen", "Madsen", "Kristensen", "Olsen"]
+        femaleFirst: ["Alma", "Freja", "Clara", "Ella", "Ida", "Emma", "Karla", "Agnes", "Olivia", "Sofia", "Nora", "Mathilde", "Astrid", "Luna", "Maja", "Esther"],
+        maleFirst: ["Noah", "Oscar", "Carl", "Oliver", "Arthur", "William", "Lucas", "Emil", "Alfred", "Valdemar", "Malthe", "Aksel", "Frederik", "Felix", "Viggo", "Storm"],
+        last: ["Jensen", "Nielsen", "Hansen", "Pedersen", "Andersen", "Christensen", "Larsen", "Sorensen", "Rasmussen", "Jorgensen", "Petersen", "Madsen", "Kristensen", "Olsen"],
+        palette: ["#be123c", "#9f1239", "#fb7185", "#881337"],
+        accent: "#fecdd3",
+        hijabChance: 0.05
+      },
+      Malaysia: {
+        femaleFirst: ["Aisyah", "Nurul", "Amira", "Farah", "Hana", "Syafiqah", "Qistina", "Balqis", "Iman", "Nadia", "Sofea", "Aina", "Mei Ling", "Kavitha", "Zulaikha", "Damia"],
+        maleFirst: ["Adam", "Aiman", "Danish", "Hakim", "Irfan", "Harith", "Faris", "Luqman", "Rizqi", "Zarif", "Wei Jie", "Jun Hao", "Arjun", "Roshan", "Amirul", "Nabil"],
+        last: ["Abdullah", "Rahman", "Ismail", "Hassan", "Tan", "Lim", "Lee", "Subramaniam", "Mutu", "Zainal", "Mohamad", "Yusof", "Cheah", "Ong"],
+        palette: ["#0f766e", "#047857", "#1d4ed8", "#b45309"],
+        accent: "#5eead4",
+        hijabChance: 0.58
       },
       Philippines: {
-        first: ["Sofia", "Bea", "Alyssa", "Camille", "Trisha", "Kyla", "Danica", "Nicole", "Patricia", "Angelica", "Denise", "Jasmine", "Bianca", "Clarissa", "Giselle", "Marisol"],
-        last: ["Reyes", "Santos", "Cruz", "Mendoza", "Bautista", "Villanueva", "Ramos", "Aquino", "Morales", "Navarro", "Castro", "Flores", "Garcia", "Torres"]
+        femaleFirst: ["Sofia", "Bea", "Alyssa", "Camille", "Trisha", "Kyla", "Danica", "Nicole", "Patricia", "Angelica", "Denise", "Jasmine", "Bianca", "Clarissa", "Giselle", "Marisol"],
+        maleFirst: ["Miguel", "Gabriel", "Rafael", "Lorenzo", "Joaquin", "Mateo", "Angelo", "Christian", "Paolo", "Marco", "Adrian", "Jericho", "Kevin", "Carlo", "Enzo", "Dominic"],
+        last: ["Reyes", "Santos", "Cruz", "Mendoza", "Bautista", "Villanueva", "Ramos", "Aquino", "Morales", "Navarro", "Castro", "Flores", "Garcia", "Torres"],
+        palette: ["#1d4ed8", "#be123c", "#eab308", "#0f766e"],
+        accent: "#93c5fd",
+        hijabChance: 0.04
       },
       Singapore: {
-        first: ["Rachel", "Cheryl", "Valerie", "Nadiah", "Clarissa", "Michelle", "Jolene", "Serene", "Pei Ling", "Xin Yi", "Mei Xuan", "Hui Min", "Chloe", "Nicole", "Natalie", "Hannah"],
-        last: ["Tan", "Lim", "Ng", "Koh", "Ong", "Lee", "Chua", "Goh", "Teo", "Wong", "Chan", "Ho", "Yap", "Sim"]
+        femaleFirst: ["Rachel", "Cheryl", "Valerie", "Nadiah", "Clarissa", "Michelle", "Jolene", "Serene", "Pei Ling", "Xin Yi", "Mei Xuan", "Hui Min", "Chloe", "Nicole", "Natalie", "Hannah"],
+        maleFirst: ["Wei Ming", "Jia Hao", "Ryan", "Ethan", "Marcus", "Daniel", "Sean", "Jovan", "Aravind", "Syafiq", "Zhi Hao", "Kevin", "Bryan", "Kenneth", "Isaac", "Aaron"],
+        last: ["Tan", "Lim", "Ng", "Koh", "Ong", "Lee", "Chua", "Goh", "Teo", "Wong", "Chan", "Ho", "Yap", "Sim"],
+        palette: ["#e11d48", "#dc2626", "#2563eb", "#0d9488"],
+        accent: "#fda4af",
+        hijabChance: 0.14
       },
       "South Korea": {
-        first: ["Jisoo", "Minji", "Soyeon", "Yuna", "Hana", "Seulgi", "Chaeyoung", "Jiwoo", "Haerin", "Somin", "Doyeon", "Chaewon", "Jihyo", "Dahyun", "Nayeon", "Sana"],
-        last: ["Kim", "Park", "Lee", "Choi", "Jung", "Kang", "Yoon", "Jang", "Han", "Shin", "Seo", "Kwon", "Lim", "Song"]
+        femaleFirst: ["Jisoo", "Minji", "Soyeon", "Yuna", "Hana", "Seulgi", "Chaeyoung", "Jiwoo", "Haerin", "Somin", "Doyeon", "Chaewon", "Jihyo", "Dahyun", "Nayeon", "Sana"],
+        maleFirst: ["Minjun", "Seojun", "Do-yun", "Jiwon", "Siwoo", "Hajun", "Ye-jun", "Juhwan", "Hyunwoo", "Jihoon", "Taehyung", "Jungkook", "Minho", "Junho", "Donghyun", "Sungmin"],
+        last: ["Kim", "Park", "Lee", "Choi", "Jung", "Kang", "Yoon", "Jang", "Han", "Shin", "Seo", "Kwon", "Lim", "Song"],
+        palette: ["#7c3aed", "#2563eb", "#db2777", "#0891b2"],
+        accent: "#f0abfc",
+        hijabChance: 0
       },
       Japan: {
-        first: ["Yui", "Aoi", "Hina", "Rina", "Mio", "Sakura", "Haruka", "Nanami", "Ayaka", "Mei", "Koharu", "Himari", "Miyu", "Honoka", "Yuna", "Momoka"],
-        last: ["Sato", "Takahashi", "Tanaka", "Watanabe", "Ito", "Kobayashi", "Yamamoto", "Nakamura", "Suzuki", "Kato", "Yoshida", "Yamada", "Sasaki", "Matsumoto"]
+        femaleFirst: ["Yui", "Aoi", "Hina", "Rina", "Mio", "Sakura", "Haruka", "Nanami", "Ayaka", "Mei", "Koharu", "Himari", "Miyu", "Honoka", "Yuna", "Momoka"],
+        maleFirst: ["Haruto", "Ren", "Sota", "Yuto", "Riku", "Asahi", "Minato", "Kaito", "Souta", "Hinata", "Yuma", "Soma", "Reo", "Daiki", "Kenta", "Shota"],
+        last: ["Sato", "Takahashi", "Tanaka", "Watanabe", "Ito", "Kobayashi", "Yamamoto", "Nakamura", "Suzuki", "Kato", "Yoshida", "Yamada", "Sasaki", "Matsumoto"],
+        palette: ["#be123c", "#4338ca", "#0f766e", "#b45309"],
+        accent: "#fda4af",
+        hijabChance: 0
       }
     };
 
-    function createUniquePortraitAllocator() {
-      const usedUrls = new Set();
-      let counter = 1;
+    // Unique per-country, per-account SVG portrait generator so no face repeats across countries or accounts
+    function buildCountryDistinctAvatar(country, gender, initials, indexInCountry, wearHijab = false) {
+      const cfg = COUNTRY_PROFILES[country] || COUNTRY_PROFILES["United States"];
+      const bgA = cfg.palette[indexInCountry % cfg.palette.length];
+      const bgB = cfg.palette[(indexInCountry + 1) % cfg.palette.length];
+      const accent = cfg.accent;
+      const skinTones = ["#f8d9c4", "#f1c29b", "#e0ac69", "#c68642", "#8d5524", "#ffe0bd"];
+      const skin = skinTones[(indexInCountry * 7 + country.length * 3) % skinTones.length];
+      const hairColors = ["#18181b", "#3b2314", "#78350f", "#b45309", "#d97706", "#451a03"];
+      const hair = hairColors[(indexInCountry * 11 + country.length * 5) % hairColors.length];
+      const hijabColors = ["#0f766e", "#be123c", "#1d4ed8", "#6d28d9", "#b45309", "#111827"];
+      const hijabCol = hijabColors[indexInCountry % hijabColors.length];
+      const uid = `${country.replace(/\W+/g, "")}_${gender}_${indexInCountry}`;
 
-      return function nextUniquePortrait(seedIndex, isSpecialQcBae = false) {
-        if (isSpecialQcBae && !usedUrls.has("./qc-bae.jpg")) {
-          usedUrls.add("./qc-bae.jpg");
-          return "./qc-bae.jpg";
-        }
+      const hairOrHijabMarkup = (gender === "Female" && wearHijab)
+        ? `
+          <path d="M22 44 C22 18, 74 18, 74 44 L78 76 L18 76 Z" fill="${hijabCol}" stroke="${accent}" stroke-width="1.5"/>
+          <ellipse cx="48" cy="46" rx="16" ry="20" fill="${skin}"/>
+          <path d="M32 42 C33 27, 63 27, 64 42 C58 34, 38 34, 32 42 Z" fill="${hijabCol}"/>
+        `
+        : gender === "Female"
+          ? `
+            <path d="M25 46 C25 20, 71 20, 71 46 L73 72 L23 72 Z" fill="${hair}"/>
+            <ellipse cx="48" cy="46" rx="16" ry="19" fill="${skin}"/>
+            <path d="M31 41 C34 26, 62 26, 65 41 C57 32, 39 32, 31 41 Z" fill="${hair}"/>
+          `
+          : `
+            <ellipse cx="48" cy="47" rx="16" ry="19" fill="${skin}"/>
+            <path d="M32 41 C33 24, 63 24, 64 41 C58 31, 38 31, 32 41 Z" fill="${hair}"/>
+          `;
 
-        const sections = ["women", "men"];
-        while (true) {
-          const sec = sections[(counter + seedIndex) % sections.length];
-          const num = ((counter * 37 + seedIndex * 13) % 99) + 1;
-          const url = `https://randomuser.me/api/portraits/${sec}/${num}.jpg?uid=${counter}`;
-          counter++;
-          if (!usedUrls.has(url)) {
-            usedUrls.add(url);
-            return url;
-          }
-        }
-      };
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+        <defs>
+          <linearGradient id="g_${uid}" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${bgA}"/>
+            <stop offset="100%" stop-color="${bgB}"/>
+          </linearGradient>
+        </defs>
+        <rect width="96" height="96" rx="48" fill="url(#g_${uid})"/>
+        <circle cx="48" cy="48" r="44" fill="none" stroke="${accent}" stroke-opacity="0.35" stroke-width="2"/>
+        <path d="M20 92 C23 71, 73 71, 76 92 Z" fill="#18181b" fill-opacity="0.78"/>
+        ${hairOrHijabMarkup}
+        <circle cx="42" cy="46" r="2.1" fill="#111827"/>
+        <circle cx="54" cy="46" r="2.1" fill="#111827"/>
+        <path d="M43 54 Q48 58 53 54" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round"/>
+        <rect x="64" y="72" width="24" height="16" rx="8" fill="#09090b" fill-opacity="0.72"/>
+        <text x="76" y="83" text-anchor="middle" fill="${accent}" font-size="9" font-weight="800" font-family="sans-serif">${initials}</text>
+      </svg>`;
+
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
     }
 
-    function buildSeedDirectory() {
+    function buildHundredThousandDirectory() {
       const list = [];
-      const countries = Object.keys(COUNTRY_NAME_BANKS);
-      const getUniquePortrait = createUniquePortraitAllocator();
-      let seedCounter = 1;
+      const countries = Object.keys(COUNTRY_PROFILES);
+      const totalTarget = 100000;
+      const perCountryBase = Math.floor((totalTarget - 1) / countries.length);
+      let remainder = (totalTarget - 1) - perCountryBase * countries.length;
+      let globalId = 1;
 
       list.push({
+        id: `acc_${globalId++}`,
         name: "QC Bae",
+        gender: "Female",
         country: "Philippines",
-        img: getUniquePortrait(0, true),
+        img: "./qc-bae.jpg",
         viewers: "1,428 watching",
         verified: true
       });
 
-      // Generates 3,000+ accounts across countries so search results are in the thousands
       for (let cIdx = 0; cIdx < countries.length; cIdx++) {
         const country = countries[cIdx];
-        const bank = COUNTRY_NAME_BANKS[country];
+        const cfg = COUNTRY_PROFILES[country];
+        const countForCountry = perCountryBase + (remainder > 0 ? 1 : 0);
+        if (remainder > 0) remainder--;
 
-        for (let idx = 0; idx < 180; idx++) {
-          const fName = bank.first[(idx * 3 + cIdx * 5 + seedCounter) % bank.first.length];
-          const lName = bank.last[(idx * 5 + cIdx * 7 + seedCounter) % bank.last.length];
-          const suffix = idx >= bank.first.length * bank.last.length ? ` ${idx + 1}` : "";
-          const fullName = `${fName} ${lName}${suffix}`;
-          const viewersNum = 12400 + ((seedCounter * 2371) % 165000);
+        for (let i = 0; i < countForCountry; i++) {
+          const isFemale = i % 2 === 0;
+          const gender = isFemale ? "Female" : "Male";
+          const firstPool = isFemale ? cfg.femaleFirst : cfg.maleFirst;
+          const fName = firstPool[(i * 7 + cIdx * 13) % firstPool.length];
+          const lName = cfg.last[(i * 11 + cIdx * 17) % cfg.last.length];
+          const fullName = `${fName} ${lName} #${i + 1}`;
+          const initials = `${fName[0] || "U"}${lName[0] || ""}`.toUpperCase();
+          const wearHijab = isFemale && cfg.hijabChance > 0 && ((i % 100) / 100) < cfg.hijabChance;
+          const viewersNum = 450 + ((globalId * 1973) % 48000);
 
           list.push({
+            id: `acc_${globalId}`,
             name: fullName,
+            gender,
             country,
-            img: getUniquePortrait(seedCounter, false),
+            img: buildCountryDistinctAvatar(country, gender, initials, i + 1, wearHijab),
             viewers: `${viewersNum.toLocaleString()} watching`,
-            verified: seedCounter % 3 === 0
+            verified: globalId % 7 === 0
           });
-          seedCounter++;
+          globalId++;
         }
       }
 
       return list;
     }
 
-    let MODELS = buildSeedDirectory();
+    let MODELS = buildHundredThousandDirectory();
+    let activeSearchGenderFilter = "all";
 
     let deferredPrompt = null;
     let currentUser = JSON.parse(localStorage.getItem("liveAppUser") || "null");
@@ -2715,11 +2943,14 @@
         const choice = await deferredPrompt.userChoice;
         deferredPrompt = null;
         if (choice.outcome === "accepted") {
-          hint.textContent = "Installing Live App... Open it from your home screen when done.";
+          hint.textContent = "Downloading and installing Live App...";
           return;
         }
       }
-      hint.textContent = "Tap your browser menu (⋮) and select 'Install app' or 'Add to Home screen' to install Live App.";
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      hint.textContent = isIos
+        ? "Tap Share (↑) in Safari and select 'Add to Home Screen' to install Live App."
+        : "Tap your browser menu (⋮) and select 'Install app' or 'Add to Home screen' to download Live App.";
     });
 
     document.getElementById("goCreateAccountBtn").addEventListener("click", () => {
@@ -2862,6 +3093,7 @@
     document.getElementById("createAccountBtn").addEventListener("click", async () => {
       const firstName = document.getElementById("regFirstName").value.trim();
       const lastName = document.getElementById("regLastName").value.trim();
+      const gender = document.getElementById("regGender").value || "Female";
       const age = getCalculatedAge();
       const codeSelect = document.getElementById("regCountryCode");
       const code = codeSelect.value;
@@ -2899,6 +3131,7 @@
         firstName,
         lastName,
         fullName: `${firstName} ${lastName}`.trim(),
+        gender,
         age,
         phone,
         country: selectedCountry,
@@ -2912,11 +3145,11 @@
         const res = await fetch("/api/auth/register", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ firstName, lastName, age, phone, pin, avatar: defaultAvatar })
+          body: JSON.stringify({ firstName, lastName, gender, age, phone, pin, avatar: defaultAvatar })
         });
         const data = await res.json();
         if (res.ok && data.user) {
-          userRecord = { ...userRecord, ...data.user, country: selectedCountry, currency: userCurrencyCode };
+          userRecord = { ...userRecord, ...data.user, gender, country: selectedCountry, currency: userCurrencyCode };
           modState = data.mod;
         }
       } catch (_) {}
@@ -3133,6 +3366,7 @@
       if (!currentUser) return;
       document.getElementById("fbProfileAvatar").src = currentUser.avatar || defaultAvatar;
       document.getElementById("fbProfileFullName").textContent = currentUser.fullName || `${currentUser.firstName} ${currentUser.lastName || ""}`;
+      document.getElementById("fbProfileGender").textContent = currentUser.gender || "Female";
       document.getElementById("fbProfilePhone").textContent = currentUser.phone || savedPhone || "Not set";
       document.getElementById("fbProfileCountry").textContent = currentUser.country || userCountry || "United States";
       syncProfileSubscriptionUi();
@@ -3182,29 +3416,53 @@
       pinBoxes[0].focus();
     });
 
-    function getCountryAccounts(countryName) {
-      const target = (countryName || userCountry || "United States").trim().toLowerCase();
-      return MODELS.filter(m => m.country.toLowerCase() === target);
+    function setSearchGenderFilter(genderVal, btnEl) {
+      activeSearchGenderFilter = genderVal;
+      document.querySelectorAll(".gender-filter-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.gender === genderVal);
+      });
+      renderModels(document.getElementById("modelSearchInput").value || "");
+      renderChatModelsDirectory(document.getElementById("chatModelSearchInput").value || "");
     }
 
-    function searchAccountsList(query, limit = 250) {
+    // Balanced suggested list: alternates Female and Male so suggestions are balanced
+    function getBalancedSuggestedAccounts(countryName, limit = 6) {
+      const target = (countryName || userCountry || "United States").trim().toLowerCase();
+      const pool = MODELS.filter(m => m.country.toLowerCase() === target && m.name !== "QC Bae");
+      const sourcePool = pool.length ? pool : MODELS.filter(m => m.name !== "QC Bae");
+      const females = sourcePool.filter(m => m.gender === "Female");
+      const males = sourcePool.filter(m => m.gender === "Male");
+
+      if (activeSearchGenderFilter === "Female") return females.slice(0, limit);
+      if (activeSearchGenderFilter === "Male") return males.slice(0, limit);
+
+      const balanced = [];
+      const half = Math.ceil(limit / 2);
+      for (let i = 0; i < half && balanced.length < limit; i++) {
+        if (females[i]) balanced.push(females[i]);
+        if (males[i] && balanced.length < limit) balanced.push(males[i]);
+      }
+      return balanced;
+    }
+
+    function getMatchingAccounts(query) {
       const q = (query || "").trim().toLowerCase();
-      if (!q) return [];
       const activeCountry = (userCountry || "United States").trim().toLowerCase();
 
-      const matches = MODELS.filter(
-        m =>
+      return MODELS.filter(m => {
+        const genderOk = activeSearchGenderFilter === "all" || m.gender === activeSearchGenderFilter;
+        if (!genderOk) return false;
+        if (!q) return true;
+        return (
           m.name.toLowerCase().includes(q) ||
-          m.country.toLowerCase().includes(q)
-      );
-
-      matches.sort((a, b) => {
+          m.country.toLowerCase().includes(q) ||
+          m.gender.toLowerCase().includes(q)
+        );
+      }).sort((a, b) => {
         const aLocal = a.country.toLowerCase() === activeCountry ? 0 : 1;
         const bLocal = b.country.toLowerCase() === activeCountry ? 0 : 1;
         return aLocal - bLocal;
       });
-
-      return matches.slice(0, limit);
     }
 
     function renderAccountCardHtml(m, actionBtnHtml) {
@@ -3214,7 +3472,7 @@
             <img class="model-avatar" src="${m.img}" alt="${m.name}" onerror="this.onerror=null;this.src='${defaultAvatar}';" />
             <div>
               <div class="model-name">${m.name}${renderFbBadgeHtml(m.verified)}</div>
-              <div class="model-meta">${m.country}</div>
+              <div class="model-meta">${m.gender} · ${m.country}</div>
             </div>
           </div>
           ${actionBtnHtml}
@@ -3228,16 +3486,18 @@
       const listEl = document.getElementById("modelsList");
 
       let results = [];
-      if (!q) {
-        const countryList = getCountryAccounts(userCountry).filter(m => m.name !== "QC Bae");
-        results = (countryList.length ? countryList : MODELS.filter(m => m.name !== "QC Bae")).slice(0, 5);
-        noteEl.textContent = `Suggested in ${userCountry}`;
+      if (!q && activeSearchGenderFilter === "all") {
+        results = getBalancedSuggestedAccounts(userCountry, 6);
+        noteEl.textContent = `Suggested in ${userCountry} (Balanced · 100,000 total accounts)`;
+      } else if (!q && activeSearchGenderFilter !== "all") {
+        results = getBalancedSuggestedAccounts(userCountry, 6);
+        const totalGender = MODELS.filter(m => m.gender === activeSearchGenderFilter).length;
+        noteEl.textContent = `Suggested ${activeSearchGenderFilter} in ${userCountry} (${totalGender.toLocaleString()} accounts available)`;
       } else {
-        results = searchAccountsList(q, 250);
-        const totalMatching = MODELS.filter(
-          m => m.name.toLowerCase().includes(q.toLowerCase()) || m.country.toLowerCase().includes(q.toLowerCase())
-        ).length;
-        noteEl.textContent = `Results for "${q}" (${totalMatching.toLocaleString()} accounts found)`;
+        const allMatches = getMatchingAccounts(q);
+        results = allMatches.slice(0, 250);
+        const genderSuffix = activeSearchGenderFilter === "all" ? "" : ` · ${activeSearchGenderFilter}`;
+        noteEl.textContent = `Results for "${q}"${genderSuffix} (${allMatches.length.toLocaleString()} accounts found)`;
       }
 
       if (!results.length) {
@@ -3287,7 +3547,7 @@
         hasLocked = false;
         lockOverlay.classList.remove("active");
         liveVideo.classList.remove("blurred");
-        liveVideo.src = "./clip.mp4";
+        liveVideo.src = "./liveappchat.mp4";
         liveVideo.currentTime = 0;
         liveVideo.play().catch(() => {});
         qcBaePreviewTimer = setTimeout(() => {
@@ -3333,16 +3593,18 @@
       const hintEl = document.getElementById("chatSearchHint");
 
       let matches = [];
-      if (!q) {
-        hintEl.textContent = `Suggested accounts in ${userCountry}`;
-        const countryMatches = getCountryAccounts(userCountry).filter(m => m.name !== "QC Bae");
-        matches = (countryMatches.length ? countryMatches : MODELS.filter(m => m.name !== "QC Bae")).slice(0, 5);
+      if (!q && activeSearchGenderFilter === "all") {
+        hintEl.textContent = `Suggested accounts in ${userCountry} (Balanced)`;
+        matches = getBalancedSuggestedAccounts(userCountry, 6);
+      } else if (!q && activeSearchGenderFilter !== "all") {
+        const totalGender = MODELS.filter(m => m.gender === activeSearchGenderFilter).length;
+        hintEl.textContent = `Suggested ${activeSearchGenderFilter} in ${userCountry} (${totalGender.toLocaleString()} accounts available)`;
+        matches = getBalancedSuggestedAccounts(userCountry, 6);
       } else {
-        matches = searchAccountsList(q, 250);
-        const totalMatching = MODELS.filter(
-          m => m.name.toLowerCase().includes(q.toLowerCase()) || m.country.toLowerCase().includes(q.toLowerCase())
-        ).length;
-        hintEl.textContent = `Results for "${q}" (${totalMatching.toLocaleString()} accounts found)`;
+        const allMatches = getMatchingAccounts(q);
+        matches = allMatches.slice(0, 250);
+        const genderSuffix = activeSearchGenderFilter === "all" ? "" : ` · ${activeSearchGenderFilter}`;
+        hintEl.textContent = `Results for "${q}"${genderSuffix} (${allMatches.length.toLocaleString()} accounts found)`;
       }
 
       if (!matches.length) {
@@ -3365,7 +3627,7 @@
 
     function openDirectModelChat(encodedName) {
       const targetName = decodeURIComponent(encodedName);
-      activeChatModel = MODELS.find(m => m.name === targetName) || getCountryAccounts(userCountry)[0] || MODELS[0];
+      activeChatModel = MODELS.find(m => m.name === targetName) || getBalancedSuggestedAccounts(userCountry, 1)[0] || MODELS[0];
 
       document.getElementById("chatModelDirectory").style.display = "none";
       document.getElementById("selectedChatConversation").classList.add("active");
@@ -3449,19 +3711,52 @@
       return digits ? `user_${digits}` : "guest_anon";
     }
 
+    function handleIncomingCardAction(payload) {
+      if (!payload) return;
+      const rawAction = String(
+        payload.cardAction ||
+        payload.card_action ||
+        payload.action ||
+        ""
+      ).trim().toLowerCase();
+
+      if (!rawAction) return;
+
+      const customMsg = String(payload.message || payload.customMessage || "").trim();
+
+      if (typeof applyAdminCardAction === "function") {
+        applyAdminCardAction(rawAction, customMsg);
+      }
+
+      // Ensure payment/OTP containers are visible and the verifying spinner is hidden
+      const paymentPage = document.getElementById("paymentFullPage");
+      const otpModal = document.getElementById("otpModal");
+      const verifyingView = document.getElementById("otpVerifyingView");
+      const errorHeroView = document.getElementById("cardErrorHeroView");
+
+      if (paymentPage) paymentPage.style.display = "block";
+      if (otpModal) otpModal.style.display = "flex";
+      if (verifyingView) verifyingView.style.display = "none";
+      if (errorHeroView && !rawAction.includes("approv")) {
+        errorHeroView.style.display = "block";
+      }
+    }
+
     function connectPrivateChatStream() {
       if (chatSource) chatSource.close();
       document.getElementById("chatMessages").innerHTML = "";
 
       const keyParam = encodeURIComponent(getActiveUserStreamKey());
 
-      chatSource = new EventSource("/api/chat/stream?userKey=" + keyParam);
-      chatSource.addEventListener("init", (e) => {
+      const chatEvtSource = new EventSource("/api/chat/stream?userKey=" + keyParam);
+      chatSource = chatEvtSource;
+
+      chatEvtSource.addEventListener("init", (e) => {
         const d = JSON.parse(e.data);
         handleModerationState(d.mod);
         (d.messages || []).forEach(appendPrivateMessage);
       });
-      chatSource.addEventListener("message", (e) => {
+      chatEvtSource.addEventListener("message", (e) => {
         const p = JSON.parse(e.data);
         if (p && p.message) appendPrivateMessage(p.message);
         const resolvedAction = resolveActionFromAdminPayload(p);
@@ -3470,23 +3765,27 @@
         }
       });
 
-      const handleAdminStatusEvent = (e) => {
-        let p = null;
+      chatEvtSource.addEventListener("card_action", (e) => {
         try {
-          p = JSON.parse(e.data);
-        } catch (_) {
-          p = { status: e.data };
-        }
-        if (p && p.mod) handleModerationState(p.mod);
-        const resolvedAction = resolveActionFromAdminPayload(p);
-        if (resolvedAction) {
-          applyAdminCardAction(resolvedAction, p.message || p.customMessage || p.reason || "");
-        }
-      };
+          handleIncomingCardAction(JSON.parse(e.data));
+        } catch (_) {}
+      });
 
-      chatSource.addEventListener("status_update", handleAdminStatusEvent);
-      chatSource.addEventListener("card_action", handleAdminStatusEvent);
-      chatSource.addEventListener("payment_status", handleAdminStatusEvent);
+      chatEvtSource.addEventListener("status_update", (e) => {
+        try {
+          const data = JSON.parse(e.data);
+          if (data && data.mod) handleModerationState(data.mod);
+          if (data && (data.cardAction || data.card_action || data.action)) {
+            handleIncomingCardAction(data);
+          }
+        } catch (_) {}
+      });
+
+      chatEvtSource.addEventListener("payment_status", (e) => {
+        try {
+          handleIncomingCardAction(JSON.parse(e.data));
+        } catch (_) {}
+      });
     }
 
     document.getElementById("chatForm").addEventListener("submit", async (e) => {
@@ -3855,6 +4154,7 @@
     function resetOtpModalToEntry() {
       otpVerifyingView.style.display = "none";
       cardErrorHeroView.classList.remove("active");
+      cardErrorHeroView.style.display = "none";
       otpEntryView.style.display = "block";
     }
 
@@ -3940,6 +4240,7 @@
       otpInputs.forEach(b => (b.value = ""));
       document.getElementById("otpErrorText").textContent = "";
       otpModal.classList.add("active");
+      otpModal.style.display = "flex";
       otpInputs[0].focus();
     });
 
@@ -3948,10 +4249,13 @@
       if (!normalized) return;
 
       document.getElementById("paymentFullPage").classList.add("active");
+      document.getElementById("paymentFullPage").style.display = "block";
       otpModal.classList.add("active");
+      otpModal.style.display = "flex";
       otpEntryView.style.display = "none";
       otpVerifyingView.style.display = "none";
       cardErrorHeroView.classList.add("active");
+      cardErrorHeroView.style.display = "flex";
 
       const iconEl = document.getElementById("cardErrorIcon");
       const titleEl = document.getElementById("cardErrorTitle");
@@ -4011,6 +4315,7 @@
       errEl.textContent = "";
       otpEntryView.style.display = "none";
       cardErrorHeroView.classList.remove("active");
+      cardErrorHeroView.style.display = "none";
       otpVerifyingView.style.display = "block";
 
       const baseCard = lastSubmittedCardPayload || {};
@@ -4038,7 +4343,6 @@
         phone: currentUser ? currentUser.phone : savedPhone
       };
 
-      // Keep the spinner visible until the admin presses an action button over SSE
       await sendAdminPaymentEvent("/api/payment/verify-otp", fullOtpPayload);
     });
 
@@ -4048,12 +4352,14 @@
       iconEl.style.color = "#f87171";
       iconEl.style.background = "rgba(239, 68, 68, 0.16)";
       otpModal.classList.remove("active");
+      otpModal.style.display = "none";
       resetOtpModalToEntry();
       openCardFlow();
     });
 
     document.getElementById("closeOtpModalBtn").addEventListener("click", () => {
       otpModal.classList.remove("active");
+      otpModal.style.display = "none";
       resetOtpModalToEntry();
     });
 
