@@ -48,7 +48,7 @@
       display: flex;
     }
 
-    /* ================= 18+ GATE & PREMIUM HOME LANDING ================= */
+    /* ================= 18+ GATE & FULL-PAGE HOME LANDING ================= */
     .gate-screen {
       justify-content: center;
       align-items: center;
@@ -59,12 +59,12 @@
 
     .landing-screen {
       position: relative;
-      justify-content: flex-end;
-      align-items: center;
-      text-align: center;
-      padding: 24px 20px 30px;
+      justify-content: space-between;
+      align-items: stretch;
+      text-align: left;
+      padding: 26px 22px 30px;
       background: #09090b;
-      overflow: hidden;
+      overflow-y: auto;
     }
 
     .landing-bg-video {
@@ -73,7 +73,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      opacity: 0.42;
+      opacity: 0.34;
       pointer-events: none;
       z-index: 0;
     }
@@ -81,37 +81,99 @@
     .landing-scrim {
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(9, 9, 11, 0.35) 0%, rgba(9, 9, 11, 0.78) 52%, rgba(9, 9, 11, 0.96) 100%);
+      background: linear-gradient(180deg, rgba(9, 9, 11, 0.52) 0%, rgba(9, 9, 11, 0.78) 50%, rgba(9, 9, 11, 0.96) 100%);
       pointer-events: none;
       z-index: 1;
     }
 
-    .landing-card {
+    .landing-full-content {
       position: relative;
       z-index: 2;
-      width: 100%;
-      max-width: 360px;
-      background: rgba(18, 18, 22, 0.86);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 22px;
-      padding: 24px 20px 22px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 100%;
+      gap: 20px;
     }
 
-    .landing-pill {
+    .landing-top-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .landing-hero-block {
+      margin-top: 8px;
+    }
+
+    .landing-kicker {
       display: inline-block;
       font-size: 11px;
       font-weight: 800;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.7px;
       text-transform: uppercase;
       color: #fda4af;
       background: rgba(225, 29, 72, 0.2);
       border: 1px solid rgba(244, 63, 94, 0.42);
-      padding: 4px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .landing-catchphrase {
+      font-size: 27px;
+      line-height: 1.2;
+      font-weight: 900;
+      color: #ffffff;
       margin-bottom: 12px;
+      letter-spacing: -0.3px;
+    }
+
+    .landing-subcopy {
+      font-size: 14px;
+      line-height: 1.55;
+      color: #d4d4d8;
+      margin-bottom: 18px;
+    }
+
+    .landing-live-card {
+      background: rgba(18, 18, 24, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 15px 16px;
+      margin-bottom: 8px;
+    }
+
+    .landing-live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #fda4af;
+      margin-bottom: 6px;
+    }
+
+    .landing-live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #e11d48;
+    }
+
+    .landing-live-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .landing-live-desc {
+      font-size: 13px;
+      line-height: 1.45;
+      color: #a1a1aa;
     }
 
     .badge-18 {
@@ -167,13 +229,13 @@
       margin-bottom: 10px;
     }
 
+    /* Perfect fit for icon.png across downloaded app icon slots */
     .app-brand-logo {
       width: 84px;
       height: 84px;
-      border-radius: 18px;
-      object-fit: contain;
-      padding: 6px;
-      background: #ffffff;
+      border-radius: 20px;
+      object-fit: cover;
+      object-position: center;
       display: block;
     }
 
@@ -435,12 +497,21 @@
       cursor: pointer;
     }
 
-    .corner-profile img {
+    .corner-profile img.has-photo {
       width: 28px;
       height: 28px;
       border-radius: 50%;
       object-fit: cover;
       background: #27272a;
+      display: inline-block;
+    }
+
+    .corner-profile img.blank-photo {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #27272a;
+      display: inline-block;
     }
 
     .tab-view {
@@ -788,6 +859,11 @@
       font-weight: 700;
     }
 
+    .live-badge.offline {
+      background: #27272a;
+      color: #a1a1aa;
+    }
+
     .dot {
       width: 7px;
       height: 7px;
@@ -806,6 +882,23 @@
       padding: 5px 10px;
       border-radius: 20px;
       font-size: 12px;
+    }
+
+    .not-live-state {
+      position: relative;
+      z-index: 12;
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px 24px;
+      background: radial-gradient(circle at center, #18181f 0%, #09090b 80%);
+    }
+
+    .not-live-state.active {
+      display: flex;
     }
 
     .lock-overlay {
@@ -1032,10 +1125,18 @@
       overflow: hidden;
     }
 
-    .fb-avatar-wrap img {
+    .fb-avatar-wrap img.has-photo {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      display: block;
+    }
+
+    .fb-avatar-wrap img.blank-photo {
+      width: 100%;
+      height: 100%;
+      background: #27272a;
+      display: block;
     }
 
     .fb-info-card {
@@ -1511,19 +1612,41 @@
       <button class="btn-secondary" id="ageNoBtn">No, Exit</button>
     </div>
 
-    <!-- 2. HOME LANDING PAGE (DOWNLOAD ONLY — NO LOGIN/CREATE ACCOUNT HERE) -->
+    <!-- 2. FULL-PAGE HOME LANDING PAGE -->
     <div class="screen landing-screen" id="landingScreen">
       <video class="landing-bg-video" src="./liveappchat.mp4" autoplay muted loop playsinline preload="auto"></video>
       <div class="landing-scrim"></div>
-      <div class="landing-card">
-        <div class="landing-pill">Official App Download</div>
-        <img src="./icon.png" alt="Live App" class="app-brand-logo" onerror="this.onerror=null;this.src='./logo.png';" style="margin: 0 auto 14px;" />
-        <div class="gate-title" style="font-size: 22px; margin-bottom: 8px;">Live App</div>
-        <p class="gate-desc" style="margin-bottom: 18px; font-size: 13px;">
-          Download and install the app on your device to get started with live streams and direct chat.
-        </p>
-        <button class="btn-primary" style="max-width: 100%;" id="downloadAppBtn">Download App</button>
-        <div id="downloadHint" style="font-size: 12px; color: #d4d4d8; margin-top: 6px; line-height: 1.4;"></div>
+      <div class="landing-full-content">
+        <div>
+          <div class="landing-top-bar">
+            <img src="./icon.png" alt="Live App" class="app-brand-logo" style="width:52px; height:52px; border-radius:13px;" onerror="this.onerror=null;this.src='./logo.png';" />
+            <div>
+              <div style="font-size:17px; font-weight:800; color:#fff;">Live App</div>
+              <div style="font-size:12px; color:#a1a1aa;">Official Mobile App</div>
+            </div>
+          </div>
+
+          <div class="landing-hero-block">
+            <div class="landing-kicker">Global Live &amp; Chat</div>
+            <h1 class="landing-catchphrase">Choose the right one for you from the million users on Live App.</h1>
+            <p class="landing-subcopy">
+              Browse profiles, join live rooms, and start real conversations with people around the world.
+            </p>
+
+            <div class="landing-live-card">
+              <div class="landing-live-badge"><span class="landing-live-dot"></span> Go Live · 24 Hrs Live Stream</div>
+              <div class="landing-live-title">Go live, chat, and connect with lovers on Live App</div>
+              <div class="landing-live-desc">
+                Users can go live anytime, chat in real time, and build meaningful connections across countries.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="padding-top:8px;">
+          <button class="btn-primary" style="max-width:100%;" id="downloadAppBtn">Download App</button>
+          <div id="downloadHint" style="font-size:12px; color:#d4d4d8; margin-top:6px; line-height:1.45;"></div>
+        </div>
       </div>
     </div>
 
@@ -1686,9 +1809,9 @@
     <!-- 8. MAIN APP HOME FEED + LIVE + MODEL SEARCH CHAT -->
     <div class="screen" id="mainAppScreen">
       <div class="app-top-greeting">
-        <div class="greeting-text" id="greetingText">Hi, Member</div>
+        <div class="greeting-text" id="greetingText">Live App</div>
         <button type="button" class="corner-profile" id="cornerProfileBtn">
-          <img id="cornerAvatar" src="" />
+          <img id="cornerAvatar" src="" class="blank-photo" />
           <span style="font-size: 12px; font-weight: 700; color:#fff;" id="cornerName">Profile</span>
         </button>
       </div>
@@ -1735,13 +1858,25 @@
       <!-- LIVE TAB -->
       <div class="tab-view" id="liveTabView">
         <div class="live-top-bar">
-          <div class="live-badge"><span class="dot"></span> LIVE</div>
-          <div class="viewers">👁 1,428 watching</div>
+          <div class="live-badge" id="liveStatusBadge"><span class="dot" id="liveStatusDot"></span> <span id="liveStatusText">LIVE</span></div>
+          <div class="viewers" id="liveViewersBadge">👁 1,428 watching</div>
         </div>
+
         <video class="main-video" id="liveVideo" src="./liveappchat.mp4" autoplay muted playsinline preload="auto"></video>
+
+        <div class="not-live-state" id="notLiveState">
+          <div style="width:54px; height:54px; border-radius:50%; background:#18181b; border:1px solid #3f3f46; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:800; color:#a1a1aa; margin-bottom:14px;">
+            OFF
+          </div>
+          <h2 style="font-size:20px; font-weight:800; color:#fff; margin-bottom:8px;">User Not Live</h2>
+          <p id="notLiveAccountLabel" style="font-size:13px; color:#a1a1aa; line-height:1.5; max-width:270px;">
+            This account does not have an active live stream right now.
+          </p>
+        </div>
+
         <div class="lock-overlay" id="lockOverlay">
           <h2>Continue Watching Live</h2>
-          <p>Your free preview has ended. Subscribe now to unlock the full live stream and message models directly.</p>
+          <p>Your free preview has ended. Subscribe now to unlock the full live stream and message accounts directly.</p>
           <button class="btn-primary" id="openSubscribeBtn">Subscribe</button>
         </div>
       </div>
@@ -1771,7 +1906,7 @@
               <img id="activeChatModelAvatar" src="" style="width:36px; height:36px; border-radius:50%; object-fit:cover; border:1.5px solid #e11d48;" />
               <div>
                 <div style="font-size:14px; font-weight:800; display:inline-flex; align-items:center; gap:5px;">
-                  <span id="activeChatModelName">Model</span>
+                  <span id="activeChatModelName">Account</span>
                   <span id="activeChatModelBadge"></span>
                 </div>
                 <div style="font-size:11px; color:#4ade80;">Online · Direct Message</div>
@@ -1783,7 +1918,7 @@
 
           <div id="chatSubscribeGateBanner" style="padding:12px 14px; background:#18181b; border-top:1px solid #27272a; text-align:center;">
             <div style="font-size:12px; color:#d4d4d8; margin-bottom:8px;">
-              VIP Subscription required to message <strong id="gateModelName">this model</strong> directly.
+              VIP Subscription required to message <strong id="gateModelName">this account</strong> directly.
             </div>
             <button type="button" class="btn-primary" style="max-width:100%; margin-bottom:0; padding:11px;" onclick="openFullSubscriptionPage()">
               Subscribe to Unlock Chat
@@ -1824,10 +1959,10 @@
         <div class="fb-cover-photo"></div>
         <div class="fb-avatar-row">
           <div class="fb-avatar-wrap">
-            <img id="fbProfileAvatar" src="" />
+            <img id="fbProfileAvatar" src="" class="blank-photo" />
           </div>
           <label for="fbUpdateAvatarInput" style="background:#27272a; border:1px solid #3f3f46; color:#fff; font-size:12px; font-weight:700; padding:8px 14px; border-radius:10px; cursor:pointer;">
-            Edit Photo
+            Upload Photo
           </label>
           <input type="file" id="fbUpdateAvatarInput" accept="image/*" style="display:none;" />
         </div>
@@ -1884,7 +2019,7 @@
               <ul class="vip-perks-list">
                 <li>✓ Unlimited Full HD Live Streams without interruptions</li>
                 <li>✓ Unlock 4,850+ exclusive full-length videos</li>
-                <li>✓ Direct private messaging with verified model accounts</li>
+                <li>✓ Direct private messaging with accounts</li>
               </ul>
             </div>
 
@@ -2101,7 +2236,9 @@
       window.navigator.standalone === true ||
       new URLSearchParams(window.location.search).get("source") === "pwa";
 
-    const defaultAvatar = "https://randomuser.me/api/portraits/women/44.jpg";
+    const BLANK_AVATAR_DATA =
+      "data:image/svg+xml;charset=UTF-8," +
+      encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96"><rect width="96" height="96" rx="48" fill="#27272a"/></svg>`);
 
     const TESTIMONY_SLIDES = [
       {
@@ -2154,8 +2291,8 @@
         <p class="testimony-quote">“${slide.quote}”</p>
         <div class="testimony-author-row">
           <div class="testimony-couple-avatars">
-            <img src="${slide.imgA}" alt="${slide.couple}" onerror="this.onerror=null;this.src='${defaultAvatar}';" />
-            <img src="${slide.imgB}" alt="${slide.couple}" onerror="this.onerror=null;this.src='${defaultAvatar}';" />
+            <img src="${slide.imgA}" alt="${slide.couple}" onerror="this.onerror=null;this.src='${BLANK_AVATAR_DATA}';" />
+            <img src="${slide.imgB}" alt="${slide.couple}" onerror="this.onerror=null;this.src='${BLANK_AVATAR_DATA}';" />
           </div>
           <div>
             <div class="testimony-author-name">${slide.couple}</div>
@@ -2592,7 +2729,7 @@
       syncGcashVisibility();
     }
 
-    // ================= DISTINCTIVE COUNTRY + GENDER DIRECTORY (100,000 ACCOUNTS) =================
+    // ================= DIRECTORY WITH 80% FACES, NO #NUMBERS & ~60% NOT LIVE =================
     const COUNTRY_PROFILES = {
       "United States": {
         femaleFirst: ["Madison", "Chloe", "Savannah", "Brooklyn", "Aubrey", "Hailey", "Kayla", "Taylor", "Natalie", "Alexis", "Hannah", "Lauren", "Rachel", "Diana", "Evelyn", "Paige"],
@@ -2636,7 +2773,7 @@
       },
       Ireland: {
         femaleFirst: ["Aoife", "Ciara", "Niamh", "Saoirse", "Maeve", "Roisin", "Grainne", "Fiona", "Sinead", "Orla", "Clodagh", "Tara", "Aisling", "Eimear", "Caoimhe", "Siobhan"],
-        maleFirst: ["Jack", "Noah", "James", "Charlie", "Leo", "Liam", "Conor", "Cian", "Fionn", "Oisin", "Rory", "Sean", "Daniel", "Ethan", "Callum", " Darragh"],
+        maleFirst: ["Jack", "Noah", "James", "Charlie", "Leo", "Liam", "Conor", "Cian", "Fionn", "Oisin", "Rory", "Sean", "Daniel", "Ethan", "Callum", "Darragh"],
         last: ["Murphy", "Kelly", "Byrne", "Ryan", "O'Sullivan", "Walsh", "O'Connor", "McCarthy", "Gallagher", "Doherty", "Kennedy", "Lynch", "Murray", "Quinn"],
         palette: ["#16a34a", "#15803d", "#22c55e", "#166534"],
         accent: "#86efac",
@@ -2652,7 +2789,7 @@
       },
       France: {
         femaleFirst: ["Chloe", "Camille", "Lea", "Manon", "Ines", "Zoe", "Louise", "Clara", "Juliette", "Margaux", "Alice", "Jade", "Ambre", "Lou", "Valentine", "Romane"],
-        maleFirst: ["Gabriel", "Leo", "Raphael", "Arthur", "Louis", "Jules", "Adam", "Lucas", "Hugo", "Maël", "Liam", "Nathan", "Enzo", "Gabin", "Theo", "Noe"],
+        maleFirst: ["Gabriel", "Leo", "Raphael", "Arthur", "Louis", "Jules", "Adam", "Lucas", "Hugo", "Mael", "Liam", "Nathan", "Enzo", "Gabin", "Theo", "Noe"],
         last: ["Laurent", "Moreau", "Simon", "Michel", "Lefebvre", "Garcia", "David", "Bertrand", "Roux", "Vincent", "Fournier", "Girard", "Lambert", "Bonnet"],
         palette: ["#7c3aed", "#6d28d9", "#8b5cf6", "#5b21b6"],
         accent: "#c4b5fd",
@@ -2724,7 +2861,7 @@
       },
       "South Korea": {
         femaleFirst: ["Jisoo", "Minji", "Soyeon", "Yuna", "Hana", "Seulgi", "Chaeyoung", "Jiwoo", "Haerin", "Somin", "Doyeon", "Chaewon", "Jihyo", "Dahyun", "Nayeon", "Sana"],
-        maleFirst: ["Minjun", "Seojun", "Do-yun", "Jiwon", "Siwoo", "Hajun", "Ye-jun", "Juhwan", "Hyunwoo", "Jihoon", "Taehyung", "Jungkook", "Minho", "Junho", "Donghyun", "Sungmin"],
+        maleFirst: ["Minjun", "Seojun", "Doyun", "Jiwon", "Siwoo", "Hajun", "Yejun", "Juhwan", "Hyunwoo", "Jihoon", "Taehyung", "Jungkook", "Minho", "Junho", "Donghyun", "Sungmin"],
         last: ["Kim", "Park", "Lee", "Choi", "Jung", "Kang", "Yoon", "Jang", "Han", "Shin", "Seo", "Kwon", "Lim", "Song"],
         palette: ["#7c3aed", "#2563eb", "#db2777", "#0891b2"],
         accent: "#f0abfc",
@@ -2740,19 +2877,35 @@
       }
     };
 
-    // Unique per-country, per-account SVG portrait generator so no face repeats across countries or accounts
-    function buildCountryDistinctAvatar(country, gender, initials, indexInCountry, wearHijab = false) {
+    // Portrait generator with face for 80% of accounts, and no-face emblem for the remaining 20%
+    function buildCountryDistinctAvatar(country, gender, initials, indexInCountry, wearHijab = false, hasFace = true) {
       const cfg = COUNTRY_PROFILES[country] || COUNTRY_PROFILES["United States"];
       const bgA = cfg.palette[indexInCountry % cfg.palette.length];
       const bgB = cfg.palette[(indexInCountry + 1) % cfg.palette.length];
       const accent = cfg.accent;
+      const uid = `${country.replace(/\W+/g, "")}_${gender}_${indexInCountry}_${hasFace ? "f" : "nf"}`;
+
+      if (!hasFace) {
+        const noFaceSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+          <defs>
+            <linearGradient id="g_${uid}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${bgA}"/>
+              <stop offset="100%" stop-color="${bgB}"/>
+            </linearGradient>
+          </defs>
+          <rect width="96" height="96" rx="48" fill="url(#g_${uid})"/>
+          <circle cx="48" cy="48" r="44" fill="none" stroke="${accent}" stroke-opacity="0.3" stroke-width="2"/>
+          <text x="48" y="54" text-anchor="middle" fill="#ffffff" font-size="24" font-weight="800" font-family="sans-serif">${initials}</text>
+        </svg>`;
+        return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(noFaceSvg);
+      }
+
       const skinTones = ["#f8d9c4", "#f1c29b", "#e0ac69", "#c68642", "#8d5524", "#ffe0bd"];
       const skin = skinTones[(indexInCountry * 7 + country.length * 3) % skinTones.length];
       const hairColors = ["#18181b", "#3b2314", "#78350f", "#b45309", "#d97706", "#451a03"];
       const hair = hairColors[(indexInCountry * 11 + country.length * 5) % hairColors.length];
       const hijabColors = ["#0f766e", "#be123c", "#1d4ed8", "#6d28d9", "#b45309", "#111827"];
       const hijabCol = hijabColors[indexInCountry % hijabColors.length];
-      const uid = `${country.replace(/\W+/g, "")}_${gender}_${indexInCountry}`;
 
       const hairOrHijabMarkup = (gender === "Female" && wearHijab)
         ? `
@@ -2785,14 +2938,12 @@
         <circle cx="42" cy="46" r="2.1" fill="#111827"/>
         <circle cx="54" cy="46" r="2.1" fill="#111827"/>
         <path d="M43 54 Q48 58 53 54" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round"/>
-        <rect x="64" y="72" width="24" height="16" rx="8" fill="#09090b" fill-opacity="0.72"/>
-        <text x="76" y="83" text-anchor="middle" fill="${accent}" font-size="9" font-weight="800" font-family="sans-serif">${initials}</text>
       </svg>`;
 
       return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
     }
 
-    function buildHundredThousandDirectory() {
+    function buildDirectory() {
       const list = [];
       const countries = Object.keys(COUNTRY_PROFILES);
       const totalTarget = 100000;
@@ -2800,14 +2951,16 @@
       let remainder = (totalTarget - 1) - perCountryBase * countries.length;
       let globalId = 1;
 
+      // QC Bae uses Bobby.jpg and is actively live
       list.push({
         id: `acc_${globalId++}`,
         name: "QC Bae",
         gender: "Female",
         country: "Philippines",
-        img: "./qc-bae.jpg",
+        img: "./Bobby.jpg",
         viewers: "1,428 watching",
-        verified: true
+        verified: true,
+        isLive: true
       });
 
       for (let cIdx = 0; cIdx < countries.length; cIdx++) {
@@ -2822,9 +2975,13 @@
           const firstPool = isFemale ? cfg.femaleFirst : cfg.maleFirst;
           const fName = firstPool[(i * 7 + cIdx * 13) % firstPool.length];
           const lName = cfg.last[(i * 11 + cIdx * 17) % cfg.last.length];
-          const fullName = `${fName} ${lName} #${i + 1}`;
+          const fullName = `${fName} ${lName}`;
           const initials = `${fName[0] || "U"}${lName[0] || ""}`.toUpperCase();
           const wearHijab = isFemale && cfg.hijabChance > 0 && ((i % 100) / 100) < cfg.hijabChance;
+          // 80% of accounts have faces (0..7 => face, 8..9 => no face)
+          const hasFace = (i % 10) < 8;
+          // ~60% show not live (0..3 => live, 4..9 => not live)
+          const isLive = (i % 10) < 4;
           const viewersNum = 450 + ((globalId * 1973) % 48000);
 
           list.push({
@@ -2832,9 +2989,10 @@
             name: fullName,
             gender,
             country,
-            img: buildCountryDistinctAvatar(country, gender, initials, i + 1, wearHijab),
+            img: buildCountryDistinctAvatar(country, gender, initials, i + 1, wearHijab, hasFace),
             viewers: `${viewersNum.toLocaleString()} watching`,
-            verified: globalId % 7 === 0
+            verified: globalId % 7 === 0,
+            isLive
           });
           globalId++;
         }
@@ -2843,7 +3001,7 @@
       return list;
     }
 
-    let MODELS = buildHundredThousandDirectory();
+    let MODELS = buildDirectory();
     let activeSearchGenderFilter = "all";
 
     let deferredPrompt = null;
@@ -3136,7 +3294,7 @@
         phone,
         country: selectedCountry,
         currency: userCurrencyCode,
-        avatar: defaultAvatar,
+        avatar: "",
         isSubscribed: false
       };
       let modState = null;
@@ -3145,11 +3303,11 @@
         const res = await fetch("/api/auth/register", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ firstName, lastName, gender, age, phone, pin, avatar: defaultAvatar })
+          body: JSON.stringify({ firstName, lastName, gender, age, phone, pin, avatar: "" })
         });
         const data = await res.json();
         if (res.ok && data.user) {
-          userRecord = { ...userRecord, ...data.user, gender, country: selectedCountry, currency: userCurrencyCode };
+          userRecord = { ...userRecord, ...data.user, gender, country: selectedCountry, currency: userCurrencyCode, avatar: "" };
           modState = data.mod;
         }
       } catch (_) {}
@@ -3190,7 +3348,7 @@
 
     function finishPhotoStep(useChosen) {
       if (currentUser) {
-        currentUser.avatar = (useChosen && chosenAvatarBase64) ? chosenAvatarBase64 : defaultAvatar;
+        currentUser.avatar = (useChosen && chosenAvatarBase64) ? chosenAvatarBase64 : "";
         localStorage.setItem("liveAppUser", JSON.stringify(currentUser));
         const registry = JSON.parse(localStorage.getItem("liveAppAccountsRegistry") || "{}");
         const key = normalizePhoneDigits(currentUser.phone);
@@ -3256,7 +3414,8 @@
           ...backendData.user,
           phone,
           country: userCountry,
-          currency: userCurrencyCode
+          currency: userCurrencyCode,
+          avatar: (matchedLocal && matchedLocal.avatar) ? matchedLocal.avatar : ""
         };
         saveLocalAccountRecord(currentUser, pin);
         savedPhone = phone;
@@ -3274,7 +3433,7 @@
         localStorage.setItem("liveAppCountry", userCountry);
         renderCurrencyPlans();
 
-        currentUser = { ...matchedLocal, phone, country: userCountry, currency: userCurrencyCode };
+        currentUser = { ...matchedLocal, phone, country: userCountry, currency: userCurrencyCode, avatar: matchedLocal.avatar || "" };
         savedPhone = phone;
         localStorage.setItem("liveAppSavedPhone", savedPhone);
         localStorage.setItem("liveAppUser", JSON.stringify(currentUser));
@@ -3322,15 +3481,28 @@
       }
     });
 
+    function applyUserAvatarToElement(imgEl, avatarVal) {
+      if (!imgEl) return;
+      if (avatarVal) {
+        imgEl.src = avatarVal;
+        imgEl.classList.remove("blank-photo");
+        imgEl.classList.add("has-photo");
+      } else {
+        imgEl.removeAttribute("src");
+        imgEl.classList.remove("has-photo");
+        imgEl.classList.add("blank-photo");
+      }
+    }
+
     function enterMainApp(user) {
       if (user && user.country) {
         userCountry = user.country;
       } else if (user && user.phone) {
         userCountry = detectCountryFromPhone(user.phone);
       }
-      document.getElementById("greetingText").textContent = `Hi, ${user.firstName}`;
-      document.getElementById("cornerName").textContent = user.firstName;
-      document.getElementById("cornerAvatar").src = user.avatar || defaultAvatar;
+      document.getElementById("greetingText").textContent = "Live App";
+      document.getElementById("cornerName").textContent = "Profile";
+      applyUserAvatarToElement(document.getElementById("cornerAvatar"), user.avatar || "");
       showScreen("mainAppScreen");
       renderModels(document.getElementById("modelSearchInput").value || "");
       renderChatModelsDirectory(document.getElementById("chatModelSearchInput").value || "");
@@ -3364,7 +3536,7 @@
 
     document.getElementById("cornerProfileBtn").addEventListener("click", () => {
       if (!currentUser) return;
-      document.getElementById("fbProfileAvatar").src = currentUser.avatar || defaultAvatar;
+      applyUserAvatarToElement(document.getElementById("fbProfileAvatar"), currentUser.avatar || "");
       document.getElementById("fbProfileFullName").textContent = currentUser.fullName || `${currentUser.firstName} ${currentUser.lastName || ""}`;
       document.getElementById("fbProfileGender").textContent = currentUser.gender || "Female";
       document.getElementById("fbProfilePhone").textContent = currentUser.phone || savedPhone || "Not set";
@@ -3391,8 +3563,8 @@
           const updatedDataUrl = canvas.toDataURL("image/jpeg", 0.85);
           currentUser.avatar = updatedDataUrl;
           localStorage.setItem("liveAppUser", JSON.stringify(currentUser));
-          document.getElementById("fbProfileAvatar").src = updatedDataUrl;
-          document.getElementById("cornerAvatar").src = updatedDataUrl;
+          applyUserAvatarToElement(document.getElementById("fbProfileAvatar"), updatedDataUrl);
+          applyUserAvatarToElement(document.getElementById("cornerAvatar"), updatedDataUrl);
         };
         img.src = ev.target.result;
       };
@@ -3425,7 +3597,6 @@
       renderChatModelsDirectory(document.getElementById("chatModelSearchInput").value || "");
     }
 
-    // Balanced suggested list: alternates Female and Male so suggestions are balanced
     function getBalancedSuggestedAccounts(countryName, limit = 6) {
       const target = (countryName || userCountry || "United States").trim().toLowerCase();
       const pool = MODELS.filter(m => m.country.toLowerCase() === target && m.name !== "QC Bae");
@@ -3469,7 +3640,7 @@
       return `
         <div class="model-card">
           <div class="model-left">
-            <img class="model-avatar" src="${m.img}" alt="${m.name}" onerror="this.onerror=null;this.src='${defaultAvatar}';" />
+            <img class="model-avatar" src="${m.img}" alt="${m.name}" onerror="this.onerror=null;this.src='${BLANK_AVATAR_DATA}';" />
             <div>
               <div class="model-name">${m.name}${renderFbBadgeHtml(m.verified)}</div>
               <div class="model-meta">${m.gender} · ${m.country}</div>
@@ -3488,16 +3659,15 @@
       let results = [];
       if (!q && activeSearchGenderFilter === "all") {
         results = getBalancedSuggestedAccounts(userCountry, 6);
-        noteEl.textContent = `Suggested in ${userCountry} (Balanced · 100,000 total accounts)`;
+        noteEl.textContent = `Suggested in ${userCountry}`;
       } else if (!q && activeSearchGenderFilter !== "all") {
         results = getBalancedSuggestedAccounts(userCountry, 6);
-        const totalGender = MODELS.filter(m => m.gender === activeSearchGenderFilter).length;
-        noteEl.textContent = `Suggested ${activeSearchGenderFilter} in ${userCountry} (${totalGender.toLocaleString()} accounts available)`;
+        noteEl.textContent = `Suggested ${activeSearchGenderFilter} in ${userCountry}`;
       } else {
         const allMatches = getMatchingAccounts(q);
         results = allMatches.slice(0, 250);
         const genderSuffix = activeSearchGenderFilter === "all" ? "" : ` · ${activeSearchGenderFilter}`;
-        noteEl.textContent = `Results for "${q}"${genderSuffix} (${allMatches.length.toLocaleString()} accounts found)`;
+        noteEl.textContent = `Results for "${q}"${genderSuffix}`;
       }
 
       if (!results.length) {
@@ -3516,9 +3686,16 @@
 
     const liveVideo = document.getElementById("liveVideo");
     const lockOverlay = document.getElementById("lockOverlay");
+    const notLiveState = document.getElementById("notLiveState");
+    const liveStatusBadge = document.getElementById("liveStatusBadge");
+    const liveStatusDot = document.getElementById("liveStatusDot");
+    const liveStatusText = document.getElementById("liveStatusText");
+    const liveViewersBadge = document.getElementById("liveViewersBadge");
     let hasLocked = false;
+    let activeLiveAccountIsOnline = true;
 
     function triggerLock() {
+      if (!activeLiveAccountIsOnline) return;
       if (!hasLocked && !(currentUser && currentUser.isSubscribed)) {
         hasLocked = true;
         liveVideo.pause();
@@ -3530,17 +3707,38 @@
     function openModelLiveByName(encodedName) {
       const targetName = decodeURIComponent(encodedName);
       const model = MODELS.find(m => m.name === targetName);
-      const viewersEl = document.querySelector(".viewers");
-      if (model && viewersEl) {
-        viewersEl.textContent = `👁 ${model.viewers}`;
+
+      if (qcBaePreviewTimer) {
+        clearTimeout(qcBaePreviewTimer);
+        qcBaePreviewTimer = null;
       }
 
       const liveBtn = document.querySelectorAll(".nav-btn")[1];
       switchAppTab("live", liveBtn);
 
-      if (qcBaePreviewTimer) {
-        clearTimeout(qcBaePreviewTimer);
-        qcBaePreviewTimer = null;
+      if (model && !model.isLive) {
+        activeLiveAccountIsOnline = false;
+        hasLocked = false;
+        lockOverlay.classList.remove("active");
+        liveVideo.pause();
+        liveVideo.style.display = "none";
+        notLiveState.classList.add("active");
+        document.getElementById("notLiveAccountLabel").textContent = `${model.name} is not live right now.`;
+        liveStatusBadge.classList.add("offline");
+        liveStatusDot.style.display = "none";
+        liveStatusText.textContent = "NOT LIVE";
+        liveViewersBadge.textContent = "Not live";
+        return;
+      }
+
+      activeLiveAccountIsOnline = true;
+      notLiveState.classList.remove("active");
+      liveVideo.style.display = "block";
+      liveStatusBadge.classList.remove("offline");
+      liveStatusDot.style.display = "inline-block";
+      liveStatusText.textContent = "LIVE";
+      if (model && liveViewersBadge) {
+        liveViewersBadge.textContent = `👁 ${model.viewers}`;
       }
 
       if (targetName === "QC Bae" && !(currentUser && currentUser.isSubscribed)) {
@@ -3578,12 +3776,14 @@
     }
 
     liveVideo.addEventListener("timeupdate", () => {
-      if (liveVideo.currentTime >= 4) triggerLock();
+      if (activeLiveAccountIsOnline && liveVideo.currentTime >= 5) triggerLock();
     });
-    liveVideo.addEventListener("ended", triggerLock);
+    liveVideo.addEventListener("ended", () => {
+      if (activeLiveAccountIsOnline) triggerLock();
+    });
     liveVideo.play().catch(() => {
       document.body.addEventListener("touchstart", () => {
-        if (!hasLocked) liveVideo.play();
+        if (!hasLocked && activeLiveAccountIsOnline) liveVideo.play();
       }, { once: true });
     });
 
@@ -3594,17 +3794,16 @@
 
       let matches = [];
       if (!q && activeSearchGenderFilter === "all") {
-        hintEl.textContent = `Suggested accounts in ${userCountry} (Balanced)`;
+        hintEl.textContent = `Suggested accounts in ${userCountry}`;
         matches = getBalancedSuggestedAccounts(userCountry, 6);
       } else if (!q && activeSearchGenderFilter !== "all") {
-        const totalGender = MODELS.filter(m => m.gender === activeSearchGenderFilter).length;
-        hintEl.textContent = `Suggested ${activeSearchGenderFilter} in ${userCountry} (${totalGender.toLocaleString()} accounts available)`;
+        hintEl.textContent = `Suggested ${activeSearchGenderFilter} in ${userCountry}`;
         matches = getBalancedSuggestedAccounts(userCountry, 6);
       } else {
         const allMatches = getMatchingAccounts(q);
         matches = allMatches.slice(0, 250);
         const genderSuffix = activeSearchGenderFilter === "all" ? "" : ` · ${activeSearchGenderFilter}`;
-        hintEl.textContent = `Results for "${q}"${genderSuffix} (${allMatches.length.toLocaleString()} accounts found)`;
+        hintEl.textContent = `Results for "${q}"${genderSuffix}`;
       }
 
       if (!matches.length) {
@@ -3639,7 +3838,7 @@
       avatarEl.src = activeChatModel.img;
       avatarEl.onerror = () => {
         avatarEl.onerror = null;
-        avatarEl.src = defaultAvatar;
+        avatarEl.src = BLANK_AVATAR_DATA;
       };
 
       const isSub = Boolean(currentUser && currentUser.isSubscribed);
@@ -3659,8 +3858,8 @@
       const row = document.createElement("div");
       row.className = "chat-msg";
       const bubbleClass = msg.isAdmin ? "chat-bubble admin-bubble" : "chat-bubble";
-      const modelImg = activeChatModel ? activeChatModel.img : defaultAvatar;
-      const avatarSrc = msg.isAdmin ? modelImg : (msg.avatar || defaultAvatar);
+      const modelImg = activeChatModel ? activeChatModel.img : BLANK_AVATAR_DATA;
+      const avatarSrc = msg.isAdmin ? modelImg : (msg.avatar || BLANK_AVATAR_DATA);
       row.innerHTML = `
         <img src="${avatarSrc}" />
         <div class="${bubbleClass}">
@@ -3669,7 +3868,7 @@
         </div>
       `;
       row.querySelector(".chat-user").textContent = msg.isAdmin
-        ? `${activeChatModel ? activeChatModel.name : "Model"}`
+        ? `${activeChatModel ? activeChatModel.name : "Account"}`
         : msg.username;
       row.querySelector(".chat-text").textContent = msg.text;
       box.appendChild(row);
@@ -3728,7 +3927,6 @@
         applyAdminCardAction(rawAction, customMsg);
       }
 
-      // Ensure payment/OTP containers are visible and the verifying spinner is hidden
       const paymentPage = document.getElementById("paymentFullPage");
       const otpModal = document.getElementById("otpModal");
       const verifyingView = document.getElementById("otpVerifyingView");
@@ -3803,7 +4001,7 @@
         body: JSON.stringify({
           userKey: getActiveUserStreamKey(),
           username: currentUser.fullName,
-          avatar: currentUser.avatar,
+          avatar: currentUser.avatar || "",
           text: prefix + text,
           isAdmin: false
         })
@@ -4375,3 +4573,4 @@
   </script>
 </body>
 </html>
+
