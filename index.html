@@ -1620,7 +1620,7 @@
 
   <div class="app-container">
 
-    <!-- FIRST AND ONLY HOME LANDING PAGE -->
+    <!-- INSTALL-ONLY BROWSER LANDING PAGE -->
     <div class="screen landing-screen active" id="landingScreen">
       <video class="landing-bg-video" src="./liveappchat.mp4" autoplay muted loop playsinline preload="auto"></video>
       <div class="landing-scrim"></div>
@@ -1639,7 +1639,7 @@
         <div class="landing-hero-card">
           <div class="landing-kicker">Global Live &amp; Chat</div>
           <h1 class="landing-catchphrase">Choose the right one for you from the million users on Live App.</h1>
-          <button class="landing-download-btn" id="downloadAppBtn">Download App</button>
+          <button type="button" class="landing-download-btn" id="downloadAppBtn">Download App</button>
         </div>
 
         <div class="landing-live-card">
@@ -1649,15 +1649,15 @@
       </div>
     </div>
 
-    <!-- 2. WELCOME TO LIVE APP (INSIDE INSTALLED PWA) -->
+    <!-- 2. WELCOME TO LIVE APP (INSTALLED APP ONLY) -->
     <div class="screen top-flow-screen" id="welcomeScreen" style="align-items:center; text-align:center; justify-content:center;">
       <img src="./icon.png" alt="Live App" class="app-brand-logo" onerror="this.onerror=null;this.src='./logo.png';" style="margin-bottom: 14px;" />
       <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 22px;">Welcome to Live App</h2>
-      <button class="btn-primary" id="goCreateAccountBtn">Create Account</button>
-      <button class="btn-secondary" id="goLoginBtn">Login</button>
+      <button type="button" class="btn-primary" id="goCreateAccountBtn">Create Account</button>
+      <button type="button" class="btn-secondary" id="goLoginBtn">Login</button>
     </div>
 
-    <!-- 3. CREATE ACCOUNT FLOW -->
+    <!-- 3. CREATE ACCOUNT FLOW (INSTALLED APP ONLY) -->
     <div class="screen top-flow-screen" id="createAccountScreen">
       <div class="signup-step active" id="signupStepName">
         <div class="page-heading">What's your name?</div>
@@ -1669,7 +1669,7 @@
           <option value="Female">Female</option>
           <option value="Male">Male</option>
         </select>
-        <button class="btn-primary" style="max-width:100%;" id="stepNameNextBtn">Next</button>
+        <button type="button" class="btn-primary" style="max-width:100%;" id="stepNameNextBtn">Next</button>
         <div class="err-text" id="stepNameErr"></div>
       </div>
 
@@ -1697,7 +1697,7 @@
           <span>Your age</span>
           <strong id="calculatedAgeLabel" style="font-size:15px; color:#38bdf8;">24 years old</strong>
         </div>
-        <button class="btn-primary" style="max-width:100%;" id="stepAgeNextBtn">Next</button>
+        <button type="button" class="btn-primary" style="max-width:100%;" id="stepAgeNextBtn">Next</button>
         <div class="err-text" id="stepAgeErr"></div>
       </div>
 
@@ -1727,7 +1727,7 @@
           <input class="field-input" id="regPhoneLocal" type="tel" placeholder="202 555 0148" />
         </div>
         <div class="phone-format-hint" id="phoneFormatHint">United States (+1): 10 digits with valid area code</div>
-        <button class="btn-primary" style="max-width:100%;" id="stepPhoneNextBtn">Next</button>
+        <button type="button" class="btn-primary" style="max-width:100%;" id="stepPhoneNextBtn">Next</button>
         <div class="err-text" id="stepPhoneErr"></div>
       </div>
 
@@ -1745,12 +1745,12 @@
             <span id="regPinLabel">Show PIN</span>
           </button>
         </div>
-        <button class="btn-primary" style="max-width:100%;" id="createAccountBtn">Next</button>
+        <button type="button" class="btn-primary" style="max-width:100%;" id="createAccountBtn">Next</button>
         <div class="err-text" id="stepPinErr"></div>
       </div>
     </div>
 
-    <!-- 4. ADD PROFILE PICTURE PAGE -->
+    <!-- 4. ADD PROFILE PICTURE PAGE (INSTALLED APP ONLY) -->
     <div class="screen top-flow-screen" id="profilePhotoScreen">
       <div class="photo-picker-wrap">
         <div class="page-heading" style="margin-bottom:8px;">Add profile picture</div>
@@ -1760,12 +1760,12 @@
         </label>
         <input type="file" id="postSignupAvatarInput" accept="image/*" style="display:none;" />
         <div style="font-size:12px; color:#a1a1aa; margin-bottom:22px;">Tap to upload photo</div>
-        <button class="btn-primary" id="savePhotoAndEnterBtn">Save &amp; Continue</button>
-        <button class="btn-secondary" id="skipPhotoBtn">Skip</button>
+        <button type="button" class="btn-primary" id="savePhotoAndEnterBtn">Save &amp; Continue</button>
+        <button type="button" class="btn-secondary" id="skipPhotoBtn">Skip</button>
       </div>
     </div>
 
-    <!-- 5. LOGIN PAGE -->
+    <!-- 5. LOGIN PAGE (INSTALLED APP ONLY) -->
     <div class="screen top-flow-screen" id="loginScreen">
       <div class="login-phone-display" id="loginPhoneDisplay">+1 202 555 0148</div>
       <input class="field-input" id="loginPhoneEditInput" type="tel" placeholder="Enter phone number" style="display:none; text-align:center; font-weight:700; margin-top:8px;" />
@@ -1785,7 +1785,7 @@
         </button>
       </div>
 
-      <button class="btn-primary" style="max-width:100%;" id="loginAccountBtn">Login</button>
+      <button type="button" class="btn-primary" style="max-width:100%;" id="loginAccountBtn">Login</button>
       <div class="err-text" id="loginError"></div>
     </div>
 
@@ -1800,7 +1800,7 @@
         <div style="font-size: 12px; color: #a1a1aa; margin-bottom: 16px;" id="reviewWindowInfo">
           You can request a review within 24 hours.
         </div>
-        <button class="btn-primary" style="max-width:100%;" id="requestReviewBtn">Request Review (24h)</button>
+        <button type="button" class="btn-primary" style="max-width:100%;" id="requestReviewBtn">Request Review (24h)</button>
         <div id="reviewStatusMsg" style="font-size: 12px; color: #4ade80; margin-top: 8px;"></div>
       </div>
     </div>
@@ -1876,7 +1876,7 @@
         <div class="lock-overlay" id="lockOverlay">
           <h2>Continue Watching Live</h2>
           <p>Your free preview has ended. Subscribe now to unlock the full live stream and message accounts directly.</p>
-          <button class="btn-primary" id="openSubscribeBtn">Subscribe</button>
+          <button type="button" class="btn-primary" id="openSubscribeBtn">Subscribe</button>
         </div>
       </div>
 
@@ -2245,7 +2245,6 @@
 
     window.addEventListener("appinstalled", () => {
       deferredPrompt = null;
-      showScreen("welcomeScreen");
     });
 
     const BLANK_AVATAR_DATA =
@@ -3069,28 +3068,44 @@
     }
     updateCalculatedAge();
 
+    const AUTH_OR_APP_SCREENS = new Set([
+      "welcomeScreen",
+      "createAccountScreen",
+      "profilePhotoScreen",
+      "loginScreen",
+      "suspendedScreen",
+      "mainAppScreen"
+    ]);
+
     function showScreen(screenId) {
+      // Account creation, login, and main app screens are restricted to installed app mode
+      if (!isInstalledPwa && AUTH_OR_APP_SCREENS.has(screenId)) {
+        screenId = "landingScreen";
+      }
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
       document.getElementById(screenId).classList.add("active");
     }
 
     function showSignupStep(stepId) {
+      if (!isInstalledPwa) {
+        showScreen("landingScreen");
+        return;
+      }
       document.querySelectorAll(".signup-step").forEach(s => s.classList.remove("active"));
       document.getElementById(stepId).classList.add("active");
     }
 
+    // Download App button ONLY triggers the PWA install prompt
     document.getElementById("downloadAppBtn").addEventListener("click", async () => {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        const choice = await deferredPrompt.userChoice;
-        deferredPrompt = null;
-        if (choice && choice.outcome === "accepted") {
-          showScreen("welcomeScreen");
-        }
-      }
+      if (!deferredPrompt) return;
+      const promptEvent = deferredPrompt;
+      deferredPrompt = null;
+      await promptEvent.prompt();
+      await promptEvent.userChoice.catch(() => null);
     });
 
     document.getElementById("goCreateAccountBtn").addEventListener("click", () => {
+      if (!isInstalledPwa) return;
       document.getElementById("stepNameErr").textContent = "";
       document.getElementById("stepAgeErr").textContent = "";
       document.getElementById("stepPhoneErr").textContent = "";
@@ -3102,6 +3117,7 @@
     });
 
     document.getElementById("goLoginBtn").addEventListener("click", () => {
+      if (!isInstalledPwa) return;
       document.getElementById("loginError").textContent = "";
       const phoneVal = savedPhone || (currentUser ? currentUser.phone : "") || "+1 202 555 0148";
       document.getElementById("loginPhoneDisplay").textContent = phoneVal;
@@ -3228,6 +3244,7 @@
     }
 
     document.getElementById("createAccountBtn").addEventListener("click", async () => {
+      if (!isInstalledPwa) return;
       const firstName = document.getElementById("regFirstName").value.trim();
       const lastName = document.getElementById("regLastName").value.trim();
       const gender = document.getElementById("regGender").value || "Female";
@@ -3326,6 +3343,7 @@
     });
 
     function finishPhotoStep(useChosen) {
+      if (!isInstalledPwa) return;
       if (currentUser) {
         currentUser.avatar = (useChosen && chosenAvatarBase64) ? chosenAvatarBase64 : "";
         localStorage.setItem("liveAppUser", JSON.stringify(currentUser));
@@ -3343,6 +3361,7 @@
     document.getElementById("skipPhotoBtn").addEventListener("click", () => finishPhotoStep(false));
 
     document.getElementById("loginAccountBtn").addEventListener("click", async () => {
+      if (!isInstalledPwa) return;
       const editInput = document.getElementById("loginPhoneEditInput");
       const phone = (editInput.style.display !== "none"
         ? editInput.value
@@ -3425,6 +3444,10 @@
     });
 
     function handleModerationState(mod) {
+      if (!isInstalledPwa) {
+        showScreen("landingScreen");
+        return;
+      }
       if (mod && (mod.status === "suspended" || mod.status === "permanent")) {
         showScreen("suspendedScreen");
         const isPerm = mod.status === "permanent";
@@ -3474,6 +3497,10 @@
     }
 
     function enterMainApp(user) {
+      if (!isInstalledPwa) {
+        showScreen("landingScreen");
+        return;
+      }
       if (user && user.country) {
         userCountry = user.country;
       } else if (user && user.phone) {
@@ -4540,12 +4567,12 @@
       resetOtpModalToEntry();
     });
 
-    if (currentUser && currentUser.firstName) {
-      enterMainApp(currentUser);
-    } else if (isInstalledPwa) {
-      showScreen("welcomeScreen");
-    } else {
+    if (!isInstalledPwa) {
       showScreen("landingScreen");
+    } else if (currentUser && currentUser.firstName) {
+      enterMainApp(currentUser);
+    } else {
+      showScreen("welcomeScreen");
     }
   </script>
 </body>
