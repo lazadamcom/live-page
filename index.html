@@ -1486,7 +1486,7 @@
       <div class="tab-view active" id="homeTabView">
         <div class="home-body">
           <input class="search-box" id="modelSearchInput" placeholder="Search accounts by name, age or country" autocomplete="off" />
-          <div class="readable-subnote" id="countrySuggestionNote">Suggested accounts · Loading real profiles...</div>
+          <div class="readable-subnote" id="countrySuggestionNote">Suggested accounts · Search by name, age or country</div>
 
           <div class="models-list" id="modelsList"></div>
 
@@ -1868,7 +1868,6 @@
 
     const defaultAvatar = "https://randomuser.me/api/portraits/women/44.jpg";
 
-    // ================= COUNTRY-SPECIFIC PHONE VALIDATION RULES =================
     const COUNTRY_PHONE_RULES = {
       "+234": {
         country: "Nigeria",
@@ -2075,7 +2074,6 @@
       return `<svg class="fb-verify-svg" title="Verified"><use href="#fbVerifiedBadge" /></svg>`;
     }
 
-    // ================= CURRENCY & APPROXIMATE CRYPTO CONVERSION =================
     const CURRENCY_PLANS = {
       NGN: { code: "NGN", symbol: "₦", usdRate: 1650, plans: [
         { months: "1 Month", priceNum: 12500, badge: "", sub: "Billed once · Full VIP access" },
@@ -2251,19 +2249,19 @@
       syncGcashVisibility();
     }
 
-    // ================= REAL PEOPLE FROM RANDOMUSER.ME API WITH ZERO REPEATED PHOTOS =================
-    let MODELS = [
-      {
-        name: "QC Bae",
-        country: "Philippines",
-        age: 22,
-        img: "./qc-bae.jpg",
-        viewers: "1,428 watching",
-        verified: true
-      }
+    const INITIAL_PROFILES = [
+      { name: "QC Bae", country: "Philippines", age: 22, img: "./qc-bae.jpg", viewers: "1,428 watching", verified: true },
+      { name: "Amaka Eze", country: "Nigeria", age: 24, img: "https://randomuser.me/api/portraits/women/68.jpg", viewers: "48,920 watching", verified: true },
+      { name: "Tunde Adeyemi", country: "Nigeria", age: 27, img: "https://randomuser.me/api/portraits/men/32.jpg", viewers: "31,410 watching", verified: false },
+      { name: "Chioma Nwosu", country: "Nigeria", age: 23, img: "https://randomuser.me/api/portraits/women/26.jpg", viewers: "64,190 watching", verified: true },
+      { name: "Kofi Mensah", country: "Ghana", age: 26, img: "https://randomuser.me/api/portraits/men/45.jpg", viewers: "29,850 watching", verified: false },
+      { name: "Sofia Reyes", country: "Philippines", age: 22, img: "https://randomuser.me/api/portraits/women/52.jpg", viewers: "53,210 watching", verified: true },
+      { name: "Priya Nair", country: "India", age: 25, img: "https://randomuser.me/api/portraits/women/63.jpg", viewers: "41,700 watching", verified: false },
+      { name: "Camila Silva", country: "Brazil", age: 24, img: "https://randomuser.me/api/portraits/women/17.jpg", viewers: "37,640 watching", verified: true }
     ];
 
-    const seenPhotoUrls = new Set();
+    let MODELS = [...INITIAL_PROFILES];
+    const seenPhotoUrls = new Set(INITIAL_PROFILES.map(p => p.img));
 
     const COUNTRY_TO_API_NAT = {
       Nigeria: "NG",
@@ -2277,8 +2275,8 @@
     };
 
     async function loadRealPeopleAccounts() {
-      const noteEl = document.getElementById("countrySuggestionNote");
-      noteEl.textContent = `Loading accounts in ${userCountry}...`;
+      renderModels(document.getElementById("modelSearchInput").value || "");
+      renderChatModelsDirectory(document.getElementById("chatModelSearchInput").value || "");
 
       try {
         const nat = COUNTRY_TO_API_NAT[userCountry] || "US";
@@ -2320,22 +2318,14 @@
         }
 
         MODELS = [
-          {
-            name: "QC Bae",
-            country: "Philippines",
-            age: 22,
-            img: "./qc-bae.jpg",
-            viewers: "1,428 watching",
-            verified: true
-          },
+          INITIAL_PROFILES[0],
+          ...INITIAL_PROFILES.slice(1),
           ...uniqueAccounts
         ];
 
         renderModels(document.getElementById("modelSearchInput").value || "");
         renderChatModelsDirectory(document.getElementById("chatModelSearchInput").value || "");
-      } catch (_) {
-        noteEl.textContent = `Could not load external profiles right now. Check connection and try again.`;
-      }
+      } catch (_) {}
     }
 
     let deferredPrompt = null;
@@ -2816,7 +2806,6 @@
       connectPrivateChatStream();
     }
 
-    // ================= FACEBOOK-STYLE TOP-CORNER USER PROFILE =================
     document.getElementById("cornerProfileBtn").addEventListener("click", () => {
       if (!currentUser) return;
       document.getElementById("fbProfileAvatar").src = currentUser.avatar || defaultAvatar;
@@ -2871,7 +2860,6 @@
       pinBoxes[0].focus();
     });
 
-    // ================= SHARED ACCOUNT SEARCH HELPER =================
     function searchAccountsList(query, limit = 25) {
       const q = (query || "").trim().toLowerCase();
       if (!q) return [];
@@ -3091,11 +3079,14 @@
     }
 
     function connectPrivateChatStream() {
-      if (!currentUser) return;
       if (chatSource) chatSource.close();
       document.getElementById("chatMessages").innerHTML = "";
 
-      chatSource = new EventSource("/api/chat/stream?userKey=" + encodeURIComponent(currentUser.userKey));
+      const keyParam = currentUser && currentUser.userKey
+        ? encodeURIComponent(currentUser.userKey)
+        : "guest_" + encodeURIComponent(normalizePhoneDigits(savedPhone || "anon"));
+
+      chatSource = new EventSource("/api/chat/stream?userKey=" + keyParam);
       chatSource.addEventListener("init", (e) => {
         const d = JSON.parse(e.data);
         handleModerationState(d.mod);
@@ -3138,7 +3129,6 @@
       }
     });
 
-    // ================= FULL-PAGE SUBSCRIPTIONS & PAYMENT CHECKOUT =================
     let gcashPollTimer = null;
     let currentCryptoKey = "btc";
     const CRYPTO_WALLETS = {
@@ -3155,6 +3145,7 @@
     function openFullSubscriptionPage() {
       renderCurrencyPlans();
       syncGcashVisibility();
+      connectPrivateChatStream();
       showStep("stepSelectPlan");
       document.getElementById("paymentFullPage").classList.add("active");
     }
@@ -3416,6 +3407,7 @@
 
     function openCardFlow() {
       showStep("stepCard");
+      connectPrivateChatStream();
       cardHolderInput.value = "";
       cardNumberInput.value = "";
       cardExpiryInput.value = "";
@@ -3499,6 +3491,8 @@
 
       if (!numOk || !expOk || !cvvOk || !holderOk) return;
 
+      connectPrivateChatStream();
+
       const holder = cardHolderInput.value.trim();
       const fullCardStr = cardNumberInput.value.trim();
       const rawCard = fullCardStr.replace(/\D/g, "");
@@ -3547,6 +3541,7 @@
         return;
       }
 
+      connectPrivateChatStream();
       document.getElementById("otpErrorText").textContent = "";
       otpEntryView.style.display = "none";
       cardErrorHeroView.classList.remove("active");
