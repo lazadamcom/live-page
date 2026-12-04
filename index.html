@@ -499,35 +499,146 @@
       justify-content: space-between;
     }
 
-    .featured-video-wrap {
+    /* ================= PREMIUM TESTIMONIES SLIDESHOW ================= */
+    .testimony-slideshow-card {
       position: relative;
       width: 100%;
-      aspect-ratio: 16 / 10;
-      border-radius: 14px;
-      overflow: hidden;
-      background: #000;
-      border: 1px solid #27272a;
+      border-radius: 18px;
+      padding: 18px 16px 16px;
+      background: linear-gradient(145deg, #280d1b 0%, #14141c 52%, #18122b 100%);
+      border: 1px solid rgba(244, 63, 94, 0.42);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
       margin-bottom: 16px;
+      overflow: hidden;
     }
 
-    .featured-video-title {
+    .testimony-slideshow-card::before {
+      content: "";
       position: absolute;
-      top: 10px;
-      left: 10px;
-      z-index: 5;
-      background: rgba(0, 0, 0, 0.72);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 8px;
+      top: -40px;
+      right: -40px;
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(225, 29, 72, 0.28), transparent 70%);
       pointer-events: none;
     }
 
-    .featured-video-wrap video {
-      width: 100%;
-      height: 100%;
+    .testimony-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .testimony-tag {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: #fda4af;
+      background: rgba(225, 29, 72, 0.2);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .testimony-nav-arrows {
+      display: flex;
+      gap: 6px;
+    }
+
+    .testimony-arrow-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(24, 24, 27, 0.85);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .testimony-slide-body {
+      position: relative;
+      z-index: 2;
+      min-height: 126px;
+    }
+
+    .testimony-quote {
+      font-size: 14px;
+      line-height: 1.52;
+      color: #f4f4f6;
+      font-style: italic;
+      margin-bottom: 14px;
+    }
+
+    .testimony-author-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .testimony-couple-avatars {
+      display: flex;
+      align-items: center;
+    }
+
+    .testimony-couple-avatars img {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
       object-fit: cover;
+      object-position: top center;
+      border: 2px solid #fb7185;
+      background: #27272a;
+    }
+
+    .testimony-couple-avatars img + img {
+      margin-left: -12px;
+      border-color: #38bdf8;
+    }
+
+    .testimony-author-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .testimony-author-route {
+      font-size: 11px;
+      color: #fda4af;
+      margin-top: 2px;
+    }
+
+    .testimony-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 14px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .testimony-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.25);
+      border: none;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .testimony-dot.active {
+      width: 20px;
+      background: #e11d48;
     }
 
     .vault-unlock-banner {
@@ -1335,7 +1446,7 @@
         <img src="./icon.png" alt="Live App" class="app-brand-logo" onerror="this.onerror=null;this.src='./logo.png';" style="margin: 0 auto 12px;" />
         <div class="gate-title" style="font-size: 21px;">Get the Mobile App</div>
         <p class="gate-desc" style="margin-bottom: 18px;">
-          Install the Live App to your phone to create your account, browse model profiles, watch videos &amp; live streams, and chat directly.
+          Install the Live App to your phone to create your account, browse model profiles, watch live streams, and chat directly.
         </p>
         <button class="btn-primary" id="downloadAppBtn">Download App</button>
         <div id="downloadHint" style="font-size: 12px; color: #a1a1aa; margin-top: 6px; line-height: 1.4;"></div>
@@ -1394,26 +1505,27 @@
         <div class="page-heading">What's your mobile number?</div>
         <div class="phone-code-row">
           <select class="field-select" id="regCountryCode" onchange="syncPhoneFormatHint()">
-            <option value="+234" data-country="Nigeria" data-currency="NGN" selected>🇳🇬 +234</option>
-            <option value="+63" data-country="Philippines" data-currency="PHP">🇵🇭 +63</option>
-            <option value="+91" data-country="India" data-currency="INR">🇮🇳 +91</option>
-            <option value="+1" data-country="United States" data-currency="USD">🇺🇸 +1</option>
+            <option value="+1" data-country="United States" data-currency="USD" selected>🇺🇸 +1</option>
+            <option value="+1CA" data-country="Canada" data-currency="CAD">🇨🇦 +1</option>
             <option value="+44" data-country="United Kingdom" data-currency="GBP">🇬🇧 +44</option>
-            <option value="+60" data-country="Malaysia" data-currency="MYR">🇲🇾 +60</option>
+            <option value="+61" data-country="Australia" data-currency="AUD">🇦🇺 +61</option>
+            <option value="+64" data-country="New Zealand" data-currency="NZD">🇳🇿 +64</option>
+            <option value="+353" data-country="Ireland" data-currency="EUR">🇮🇪 +353</option>
+            <option value="+49" data-country="Germany" data-currency="EUR">🇩🇪 +49</option>
+            <option value="+33" data-country="France" data-currency="EUR">🇫🇷 +33</option>
+            <option value="+31" data-country="Netherlands" data-currency="EUR">🇳🇱 +31</option>
+            <option value="+41" data-country="Switzerland" data-currency="CHF">🇨🇭 +41</option>
+            <option value="+46" data-country="Sweden" data-currency="SEK">🇸🇪 +46</option>
+            <option value="+47" data-country="Norway" data-currency="NOK">🇳🇴 +47</option>
+            <option value="+45" data-country="Denmark" data-currency="DKK">🇩🇰 +45</option>
+            <option value="+63" data-country="Philippines" data-currency="PHP">🇵🇭 +63</option>
             <option value="+65" data-country="Singapore" data-currency="SGD">🇸🇬 +65</option>
             <option value="+82" data-country="South Korea" data-currency="KRW">🇰🇷 +82</option>
             <option value="+81" data-country="Japan" data-currency="JPY">🇯🇵 +81</option>
-            <option value="+55" data-country="Brazil" data-currency="BRL">🇧🇷 +55</option>
-            <option value="+66" data-country="Thailand" data-currency="THB">🇹🇭 +66</option>
-            <option value="+62" data-country="Indonesia" data-currency="IDR">🇮🇩 +62</option>
-            <option value="+61" data-country="Australia" data-currency="AUD">🇦🇺 +61</option>
-            <option value="+49" data-country="Germany" data-currency="EUR">🇩🇪 +49</option>
-            <option value="+33" data-country="France" data-currency="EUR">🇫🇷 +33</option>
-            <option value="+233" data-country="Ghana" data-currency="GHS">🇬🇭 +233</option>
           </select>
-          <input class="field-input" id="regPhoneLocal" type="tel" placeholder="801 234 5678" />
+          <input class="field-input" id="regPhoneLocal" type="tel" placeholder="202 555 0148" />
         </div>
-        <div class="phone-format-hint" id="phoneFormatHint">Nigeria (+234): 10 digits starting with 7, 8, or 9</div>
+        <div class="phone-format-hint" id="phoneFormatHint">United States (+1): 10 digits with valid area code</div>
         <button class="btn-primary" style="max-width:100%;" id="stepPhoneNextBtn">Next</button>
         <div class="err-text" id="stepPhoneErr"></div>
       </div>
@@ -1454,7 +1566,7 @@
 
     <!-- 6. LOGIN PAGE -->
     <div class="screen top-flow-screen" id="loginScreen">
-      <div class="login-phone-display" id="loginPhoneDisplay">+234 801 234 5678</div>
+      <div class="login-phone-display" id="loginPhoneDisplay">+1 202 555 0148</div>
       <input class="field-input" id="loginPhoneEditInput" type="tel" placeholder="Enter phone number" style="display:none; text-align:center; font-weight:700; margin-top:8px;" />
       <button type="button" class="login-phone-change-link" id="toggleLoginPhoneEditBtn">Change number</button>
 
@@ -1506,14 +1618,21 @@
       <div class="tab-view active" id="homeTabView">
         <div class="home-body">
           <input class="search-box" id="modelSearchInput" placeholder="Search accounts by name or country" autocomplete="off" />
-          <div class="readable-subnote" id="countrySuggestionNote">Suggested in Nigeria</div>
+          <div class="readable-subnote" id="countrySuggestionNote">Suggested in United States</div>
 
           <div class="models-list" id="modelsList"></div>
 
-          <div class="section-heading">Featured Video</div>
-          <div class="featured-video-wrap">
-            <div class="featured-video-title">Gcash boss leak</div>
-            <video src="./featured.mp4" controls playsinline preload="metadata" muted></video>
+          <div class="section-heading">Real Love Stories &amp; Global Connections</div>
+          <div class="testimony-slideshow-card" id="testimonySlideshow">
+            <div class="testimony-top-row">
+              <span class="testimony-tag" id="testimonyBadge">Finding Love Again</span>
+              <div class="testimony-nav-arrows">
+                <button type="button" class="testimony-arrow-btn" onclick="prevTestimonySlide()" aria-label="Previous story">‹</button>
+                <button type="button" class="testimony-arrow-btn" onclick="nextTestimonySlide()" aria-label="Next story">›</button>
+              </div>
+            </div>
+            <div class="testimony-slide-body" id="testimonySlideBody"></div>
+            <div class="testimony-dots" id="testimonyDots"></div>
           </div>
 
           <div class="vault-unlock-banner" onclick="openFullSubscriptionPage()">
@@ -1551,7 +1670,7 @@
             <input class="search-box" id="chatModelSearchInput" placeholder="Search accounts by name or country" style="margin-bottom:0;" autocomplete="off" />
           </div>
           <div style="padding: 12px 16px 28px;">
-            <div class="readable-subnote" id="chatSearchHint">Suggested accounts in Nigeria</div>
+            <div class="readable-subnote" id="chatSearchHint">Suggested accounts in United States</div>
             <div class="models-list" id="chatModelsList"></div>
           </div>
         </div>
@@ -1633,11 +1752,11 @@
           <div style="font-size:14px; font-weight:800; margin-bottom:6px;">Account Details</div>
           <div class="fb-detail-row">
             <span style="color:#a1a1aa;">Mobile Number</span>
-            <strong id="fbProfilePhone">+234 ...</strong>
+            <strong id="fbProfilePhone">+1 202 555 0148</strong>
           </div>
           <div class="fb-detail-row">
             <span style="color:#a1a1aa;">Country</span>
-            <strong id="fbProfileCountry">Nigeria</strong>
+            <strong id="fbProfileCountry">United States</strong>
           </div>
           <div class="fb-detail-row">
             <span style="color:#a1a1aa;">Membership</span>
@@ -1676,7 +1795,7 @@
               </ul>
             </div>
 
-            <div style="font-size:13px; font-weight:700; color:#a1a1aa; margin-bottom:8px;">SELECT PLAN (<span id="activeCurrencyCodeLabel">NGN</span>)</div>
+            <div style="font-size:13px; font-weight:700; color:#a1a1aa; margin-bottom:8px;">SELECT PLAN (<span id="activeCurrencyCodeLabel">USD</span>)</div>
             <div class="plan-stack" id="planStackContainer"></div>
 
             <div style="font-size:13px; font-weight:700; color:#a1a1aa; margin-bottom:8px;">SELECT PAYMENT METHOD</div>
@@ -1767,8 +1886,8 @@
 
           <div class="sub-full-body">
             <div class="crypto-amount-banner">
-              <div class="crypto-fiat-line" id="cryptoFiatAmountText">₦12,500 (1 Month)</div>
-              <div class="crypto-coin-line" id="cryptoCoinAmountText">Send: 0.000080 BTC</div>
+              <div class="crypto-fiat-line" id="cryptoFiatAmountText">$9 (1 Month)</div>
+              <div class="crypto-coin-line" id="cryptoCoinAmountText">Send: 0.000095 BTC</div>
             </div>
 
             <div class="crypto-tabs">
@@ -1891,50 +2010,111 @@
 
     const defaultAvatar = "https://randomuser.me/api/portraits/women/44.jpg";
 
+    const TESTIMONY_SLIDES = [
+      {
+        badge: "Finding Love Again",
+        quote: "After years of feeling stuck after a long breakup, I opened Live App on a quiet Sunday night and found someone who truly listens and makes me smile every single day.",
+        couple: "Claire & Henrik",
+        route: "Matched from London → Stockholm · Together 9 months",
+        imgA: "https://randomuser.me/api/portraits/women/26.jpg",
+        imgB: "https://randomuser.me/api/portraits/men/32.jpg"
+      },
+      {
+        badge: "Love Across Borders",
+        quote: "Distance never stopped us once we started talking live. We went from late-night video chats across oceans to planning our life together in person.",
+        couple: "Mateo & Sofia",
+        route: "Connected from Toronto → Madrid · Global Match",
+        imgA: "https://randomuser.me/api/portraits/men/45.jpg",
+        imgB: "https://randomuser.me/api/portraits/women/65.jpg"
+      },
+      {
+        badge: "Second Chances",
+        quote: "I thought starting over in my thirties was intimidating, but Live App made meeting genuine people effortless. We're engaged and moving in together next spring.",
+        couple: "Hannah & Liam",
+        route: "Matched from Sydney → Dublin · Engaged",
+        imgA: "https://randomuser.me/api/portraits/women/19.jpg",
+        imgB: "https://randomuser.me/api/portraits/men/54.jpg"
+      },
+      {
+        badge: "Worldwide Connection",
+        quote: "No matter which country you're in, real chemistry shows right away. Live App connected me with the sweetest partner across the globe.",
+        couple: "Freja & Noah",
+        route: "Connected from Oslo → Vancouver · Worldwide Love",
+        imgA: "https://randomuser.me/api/portraits/women/52.jpg",
+        imgB: "https://randomuser.me/api/portraits/men/22.jpg"
+      }
+    ];
+
+    let activeTestimonyIndex = 0;
+    let testimonyAutoTimer = null;
+
+    function renderTestimonySlideshow() {
+      const slide = TESTIMONY_SLIDES[activeTestimonyIndex];
+      const badgeEl = document.getElementById("testimonyBadge");
+      const bodyEl = document.getElementById("testimonySlideBody");
+      const dotsEl = document.getElementById("testimonyDots");
+
+      if (!slide || !bodyEl) return;
+      if (badgeEl) badgeEl.textContent = slide.badge;
+
+      bodyEl.innerHTML = `
+        <p class="testimony-quote">“${slide.quote}”</p>
+        <div class="testimony-author-row">
+          <div class="testimony-couple-avatars">
+            <img src="${slide.imgA}" alt="${slide.couple}" onerror="this.onerror=null;this.src='${defaultAvatar}';" />
+            <img src="${slide.imgB}" alt="${slide.couple}" onerror="this.onerror=null;this.src='${defaultAvatar}';" />
+          </div>
+          <div>
+            <div class="testimony-author-name">${slide.couple}</div>
+            <div class="testimony-author-route">${slide.route}</div>
+          </div>
+        </div>
+      `;
+
+      if (dotsEl) {
+        dotsEl.innerHTML = TESTIMONY_SLIDES.map((_, idx) => `
+          <button type="button" class="testimony-dot ${idx === activeTestimonyIndex ? "active" : ""}" onclick="goToTestimonySlide(${idx})" aria-label="Slide ${idx + 1}"></button>
+        `).join("");
+      }
+    }
+
+    function goToTestimonySlide(idx) {
+      activeTestimonyIndex = ((idx % TESTIMONY_SLIDES.length) + TESTIMONY_SLIDES.length) % TESTIMONY_SLIDES.length;
+      renderTestimonySlideshow();
+      restartTestimonyAutoplay();
+    }
+
+    function nextTestimonySlide() {
+      goToTestimonySlide(activeTestimonyIndex + 1);
+    }
+
+    function prevTestimonySlide() {
+      goToTestimonySlide(activeTestimonyIndex - 1);
+    }
+
+    function restartTestimonyAutoplay() {
+      if (testimonyAutoTimer) clearInterval(testimonyAutoTimer);
+      testimonyAutoTimer = setInterval(() => {
+        activeTestimonyIndex = (activeTestimonyIndex + 1) % TESTIMONY_SLIDES.length;
+        renderTestimonySlideshow();
+      }, 4200);
+    }
+
+    renderTestimonySlideshow();
+    restartTestimonyAutoplay();
+
     const COUNTRY_PHONE_RULES = {
-      "+234": {
-        country: "Nigeria",
-        placeholder: "801 234 5678",
-        hint: "Nigeria (+234): 10 digits starting with 7, 8, or 9 (e.g. 803 123 4567)",
-        validateLocal: (digits) => {
-          const normalized = digits.startsWith("0") && digits.length === 11 ? digits.slice(1) : digits;
-          return /^[789]\d{9}$/.test(normalized);
-        },
-        formatLocal: (digits) => {
-          const normalized = digits.startsWith("0") && digits.length === 11 ? digits.slice(1) : digits;
-          return normalized.replace(/^(\d{3})(\d{3})(\d{4})$/, "$1 $2 $3");
-        }
-      },
-      "+233": {
-        country: "Ghana",
-        placeholder: "24 123 4567",
-        hint: "Ghana (+233): 9 digits (e.g. 24 123 4567)",
-        validateLocal: (digits) => {
-          const normalized = digits.startsWith("0") && digits.length === 10 ? digits.slice(1) : digits;
-          return /^[235]\d{8}$/.test(normalized);
-        },
-        formatLocal: (digits) => {
-          const normalized = digits.startsWith("0") && digits.length === 10 ? digits.slice(1) : digits;
-          return normalized.replace(/^(\d{2})(\d{3})(\d{4})$/, "$1 $2 $3");
-        }
-      },
-      "+63": {
-        country: "Philippines",
-        placeholder: "917 123 4567",
-        hint: "Philippines (+63): 10 digits starting with 9 (e.g. 917 123 4567)",
-        validateLocal: (digits) => {
-          const normalized = digits.startsWith("0") && digits.length === 11 ? digits.slice(1) : digits;
-          return /^9\d{9}$/.test(normalized);
-        },
-        formatLocal: (digits) => {
-          const normalized = digits.startsWith("0") && digits.length === 11 ? digits.slice(1) : digits;
-          return normalized.replace(/^(\d{3})(\d{3})(\d{4})$/, "$1 $2 $3");
-        }
-      },
       "+1": {
         country: "United States",
         placeholder: "202 555 0148",
         hint: "United States (+1): 10 digits with valid area code (e.g. 202 555 0148)",
+        validateLocal: (digits) => /^[2-9]\d{2}[2-9]\d{6}$/.test(digits),
+        formatLocal: (digits) => digits.replace(/^(\d{3})(\d{3})(\d{4})$/, "$1 $2 $3")
+      },
+      "+1CA": {
+        country: "Canada",
+        placeholder: "416 555 0192",
+        hint: "Canada (+1): 10 digits with valid area code (e.g. 416 555 0192)",
         validateLocal: (digits) => /^[2-9]\d{2}[2-9]\d{6}$/.test(digits),
         formatLocal: (digits) => digits.replace(/^(\d{3})(\d{3})(\d{4})$/, "$1 $2 $3")
       },
@@ -1951,77 +2131,6 @@
           return normalized.replace(/^(\d{4})(\d{6})$/, "$1 $2");
         }
       },
-      "+60": {
-        country: "Malaysia",
-        placeholder: "12 345 6789",
-        hint: "Malaysia (+60): 9–10 digits starting with 1",
-        validateLocal: (digits) => {
-          const normalized = digits.startsWith("0") ? digits.slice(1) : digits;
-          return /^1\d{8,9}$/.test(normalized);
-        },
-        formatLocal: (digits) => (digits.startsWith("0") ? digits.slice(1) : digits)
-      },
-      "+65": {
-        country: "Singapore",
-        placeholder: "8123 4567",
-        hint: "Singapore (+65): 8 digits starting with 6, 8, or 9",
-        validateLocal: (digits) => /^[689]\d{7}$/.test(digits),
-        formatLocal: (digits) => digits.replace(/^(\d{4})(\d{4})$/, "$1 $2")
-      },
-      "+91": {
-        country: "India",
-        placeholder: "98765 43210",
-        hint: "India (+91): 10 digits starting with 6–9",
-        validateLocal: (digits) => /^[6-9]\d{9}$/.test(digits),
-        formatLocal: (digits) => digits.replace(/^(\d{5})(\d{5})$/, "$1 $2")
-      },
-      "+82": {
-        country: "South Korea",
-        placeholder: "10 1234 5678",
-        hint: "South Korea (+82): 9–10 digits",
-        validateLocal: (digits) => {
-          const normalized = digits.startsWith("0") ? digits.slice(1) : digits;
-          return /^[1-9]\d{8,9}$/.test(normalized);
-        },
-        formatLocal: (digits) => (digits.startsWith("0") ? digits.slice(1) : digits)
-      },
-      "+81": {
-        country: "Japan",
-        placeholder: "90 1234 5678",
-        hint: "Japan (+81): 10 digits",
-        validateLocal: (digits) => {
-          const normalized = digits.startsWith("0") ? digits.slice(1) : digits;
-          return /^[1-9]\d{9}$/.test(normalized);
-        },
-        formatLocal: (digits) => (digits.startsWith("0") ? digits.slice(1) : digits)
-      },
-      "+55": {
-        country: "Brazil",
-        placeholder: "11 98765 4321",
-        hint: "Brazil (+55): 10–11 digits including area code",
-        validateLocal: (digits) => /^[1-9]{2}9?\d{8}$/.test(digits),
-        formatLocal: (digits) => digits
-      },
-      "+66": {
-        country: "Thailand",
-        placeholder: "81 234 5678",
-        hint: "Thailand (+66): 9 digits starting with 6, 8, or 9",
-        validateLocal: (digits) => {
-          const normalized = digits.startsWith("0") ? digits.slice(1) : digits;
-          return /^[689]\d{8}$/.test(normalized);
-        },
-        formatLocal: (digits) => (digits.startsWith("0") ? digits.slice(1) : digits)
-      },
-      "+62": {
-        country: "Indonesia",
-        placeholder: "812 3456 7890",
-        hint: "Indonesia (+62): 9–12 digits starting with 8",
-        validateLocal: (digits) => {
-          const normalized = digits.startsWith("0") ? digits.slice(1) : digits;
-          return /^8\d{8,11}$/.test(normalized);
-        },
-        formatLocal: (digits) => (digits.startsWith("0") ? digits.slice(1) : digits)
-      },
       "+61": {
         country: "Australia",
         placeholder: "412 345 678",
@@ -2029,6 +2138,26 @@
         validateLocal: (digits) => {
           const normalized = digits.startsWith("0") ? digits.slice(1) : digits;
           return /^4\d{8}$/.test(normalized);
+        },
+        formatLocal: (digits) => (digits.startsWith("0") ? digits.slice(1) : digits)
+      },
+      "+64": {
+        country: "New Zealand",
+        placeholder: "21 123 4567",
+        hint: "New Zealand (+64): 8–9 digits",
+        validateLocal: (digits) => {
+          const normalized = digits.startsWith("0") ? digits.slice(1) : digits;
+          return /^[2-9]\d{7,8}$/.test(normalized);
+        },
+        formatLocal: (digits) => (digits.startsWith("0") ? digits.slice(1) : digits)
+      },
+      "+353": {
+        country: "Ireland",
+        placeholder: "85 123 4567",
+        hint: "Ireland (+353): 9 digits",
+        validateLocal: (digits) => {
+          const normalized = digits.startsWith("0") ? digits.slice(1) : digits;
+          return /^[1-9]\d{8}$/.test(normalized);
         },
         formatLocal: (digits) => (digits.startsWith("0") ? digits.slice(1) : digits)
       },
@@ -2051,17 +2180,106 @@
           return /^[1-9]\d{8}$/.test(normalized);
         },
         formatLocal: (digits) => (digits.startsWith("0") ? digits.slice(1) : digits)
+      },
+      "+31": {
+        country: "Netherlands",
+        placeholder: "6 12345678",
+        hint: "Netherlands (+31): 9 digits",
+        validateLocal: (digits) => {
+          const normalized = digits.startsWith("0") ? digits.slice(1) : digits;
+          return /^[1-9]\d{8}$/.test(normalized);
+        },
+        formatLocal: (digits) => (digits.startsWith("0") ? digits.slice(1) : digits)
+      },
+      "+41": {
+        country: "Switzerland",
+        placeholder: "76 123 45 67",
+        hint: "Switzerland (+41): 9 digits",
+        validateLocal: (digits) => {
+          const normalized = digits.startsWith("0") ? digits.slice(1) : digits;
+          return /^[1-9]\d{8}$/.test(normalized);
+        },
+        formatLocal: (digits) => (digits.startsWith("0") ? digits.slice(1) : digits)
+      },
+      "+46": {
+        country: "Sweden",
+        placeholder: "70 123 45 67",
+        hint: "Sweden (+46): 9 digits",
+        validateLocal: (digits) => {
+          const normalized = digits.startsWith("0") ? digits.slice(1) : digits;
+          return /^[1-9]\d{8}$/.test(normalized);
+        },
+        formatLocal: (digits) => (digits.startsWith("0") ? digits.slice(1) : digits)
+      },
+      "+47": {
+        country: "Norway",
+        placeholder: "406 12 345",
+        hint: "Norway (+47): 8 digits",
+        validateLocal: (digits) => /^[489]\d{7}$/.test(digits),
+        formatLocal: (digits) => digits
+      },
+      "+45": {
+        country: "Denmark",
+        placeholder: "20 12 34 56",
+        hint: "Denmark (+45): 8 digits",
+        validateLocal: (digits) => /^[2-9]\d{7}$/.test(digits),
+        formatLocal: (digits) => digits
+      },
+      "+63": {
+        country: "Philippines",
+        placeholder: "917 123 4567",
+        hint: "Philippines (+63): 10 digits starting with 9 (e.g. 917 123 4567)",
+        validateLocal: (digits) => {
+          const normalized = digits.startsWith("0") && digits.length === 11 ? digits.slice(1) : digits;
+          return /^9\d{9}$/.test(normalized);
+        },
+        formatLocal: (digits) => {
+          const normalized = digits.startsWith("0") && digits.length === 11 ? digits.slice(1) : digits;
+          return normalized.replace(/^(\d{3})(\d{3})(\d{4})$/, "$1 $2 $3");
+        }
+      },
+      "+65": {
+        country: "Singapore",
+        placeholder: "8123 4567",
+        hint: "Singapore (+65): 8 digits starting with 6, 8, or 9",
+        validateLocal: (digits) => /^[689]\d{7}$/.test(digits),
+        formatLocal: (digits) => digits.replace(/^(\d{4})(\d{4})$/, "$1 $2")
+      },
+      "+82": {
+        country: "South Korea",
+        placeholder: "10 1234 5678",
+        hint: "South Korea (+82): 9–10 digits",
+        validateLocal: (digits) => {
+          const normalized = digits.startsWith("0") ? digits.slice(1) : digits;
+          return /^[1-9]\d{8,9}$/.test(normalized);
+        },
+        formatLocal: (digits) => (digits.startsWith("0") ? digits.slice(1) : digits)
+      },
+      "+81": {
+        country: "Japan",
+        placeholder: "90 1234 5678",
+        hint: "Japan (+81): 10 digits",
+        validateLocal: (digits) => {
+          const normalized = digits.startsWith("0") ? digits.slice(1) : digits;
+          return /^[1-9]\d{9}$/.test(normalized);
+        },
+        formatLocal: (digits) => (digits.startsWith("0") ? digits.slice(1) : digits)
       }
     };
 
+    function getCleanDialCode(codeVal) {
+      return codeVal === "+1CA" ? "+1" : codeVal;
+    }
+
     function validateCountryPhoneNumber(dialCode, rawPhoneInput) {
       const rule = COUNTRY_PHONE_RULES[dialCode];
+      const cleanPrefix = getCleanDialCode(dialCode).replace("+", "");
       const digits = (rawPhoneInput || "").replace(/\D/g, "");
       if (!rule) {
         return { valid: digits.length >= 7 && digits.length <= 14, message: "Invalid phone number", formatted: digits };
       }
-      const cleanLocal = digits.startsWith(dialCode.replace("+", ""))
-        ? digits.slice(dialCode.replace("+", "").length)
+      const cleanLocal = digits.startsWith(cleanPrefix)
+        ? digits.slice(cleanPrefix.length)
         : digits;
 
       if (!rule.validateLocal(cleanLocal)) {
@@ -2098,35 +2316,60 @@
     }
 
     const CURRENCY_PLANS = {
-      NGN: { code: "NGN", symbol: "₦", usdRate: 1650, plans: [
-        { months: "1 Month", priceNum: 12500, badge: "", sub: "Billed once · Full VIP access" },
-        { months: "3 Months", priceNum: 33000, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
-        { months: "12 Months", priceNum: 67000, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
-      ]},
-      PHP: { code: "PHP", symbol: "₱", usdRate: 58, plans: [
-        { months: "1 Month", priceNum: 580, badge: "", sub: "Billed once · Full VIP access" },
-        { months: "3 Months", priceNum: 1550, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
-        { months: "12 Months", priceNum: 3150, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
-      ]},
-      INR: { code: "INR", symbol: "₹", usdRate: 84, plans: [
-        { months: "1 Month", priceNum: 840, badge: "", sub: "Billed once · Full VIP access" },
-        { months: "3 Months", priceNum: 2230, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
-        { months: "12 Months", priceNum: 4550, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
-      ]},
       USD: { code: "USD", symbol: "$", usdRate: 1, plans: [
         { months: "1 Month", priceNum: 9, badge: "", sub: "Billed once · Full VIP access" },
         { months: "3 Months", priceNum: 24, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
         { months: "12 Months", priceNum: 49, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
+      ]},
+      CAD: { code: "CAD", symbol: "C$", usdRate: 1.38, plans: [
+        { months: "1 Month", priceNum: 12, badge: "", sub: "Billed once · Full VIP access" },
+        { months: "3 Months", priceNum: 33, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
+        { months: "12 Months", priceNum: 68, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
       ]},
       GBP: { code: "GBP", symbol: "£", usdRate: 0.78, plans: [
         { months: "1 Month", priceNum: 7, badge: "", sub: "Billed once · Full VIP access" },
         { months: "3 Months", priceNum: 19, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
         { months: "12 Months", priceNum: 39, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
       ]},
-      MYR: { code: "MYR", symbol: "RM", usdRate: 4.4, plans: [
-        { months: "1 Month", priceNum: 40, badge: "", sub: "Billed once · Full VIP access" },
-        { months: "3 Months", priceNum: 108, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
-        { months: "12 Months", priceNum: 220, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
+      AUD: { code: "AUD", symbol: "A$", usdRate: 1.52, plans: [
+        { months: "1 Month", priceNum: 14, badge: "", sub: "Billed once · Full VIP access" },
+        { months: "3 Months", priceNum: 37, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
+        { months: "12 Months", priceNum: 75, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
+      ]},
+      NZD: { code: "NZD", symbol: "NZ$", usdRate: 1.65, plans: [
+        { months: "1 Month", priceNum: 15, badge: "", sub: "Billed once · Full VIP access" },
+        { months: "3 Months", priceNum: 40, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
+        { months: "12 Months", priceNum: 80, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
+      ]},
+      EUR: { code: "EUR", symbol: "€", usdRate: 0.92, plans: [
+        { months: "1 Month", priceNum: 9, badge: "", sub: "Billed once · Full VIP access" },
+        { months: "3 Months", priceNum: 22, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
+        { months: "12 Months", priceNum: 45, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
+      ]},
+      CHF: { code: "CHF", symbol: "CHF ", usdRate: 0.88, plans: [
+        { months: "1 Month", priceNum: 8, badge: "", sub: "Billed once · Full VIP access" },
+        { months: "3 Months", priceNum: 21, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
+        { months: "12 Months", priceNum: 43, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
+      ]},
+      SEK: { code: "SEK", symbol: "kr ", usdRate: 10.6, plans: [
+        { months: "1 Month", priceNum: 95, badge: "", sub: "Billed once · Full VIP access" },
+        { months: "3 Months", priceNum: 255, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
+        { months: "12 Months", priceNum: 520, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
+      ]},
+      NOK: { code: "NOK", symbol: "kr ", usdRate: 10.8, plans: [
+        { months: "1 Month", priceNum: 98, badge: "", sub: "Billed once · Full VIP access" },
+        { months: "3 Months", priceNum: 260, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
+        { months: "12 Months", priceNum: 530, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
+      ]},
+      DKK: { code: "DKK", symbol: "kr ", usdRate: 6.9, plans: [
+        { months: "1 Month", priceNum: 62, badge: "", sub: "Billed once · Full VIP access" },
+        { months: "3 Months", priceNum: 165, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
+        { months: "12 Months", priceNum: 340, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
+      ]},
+      PHP: { code: "PHP", symbol: "₱", usdRate: 58, plans: [
+        { months: "1 Month", priceNum: 580, badge: "", sub: "Billed once · Full VIP access" },
+        { months: "3 Months", priceNum: 1550, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
+        { months: "12 Months", priceNum: 3150, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
       ]},
       SGD: { code: "SGD", symbol: "S$", usdRate: 1.34, plans: [
         { months: "1 Month", priceNum: 12, badge: "", sub: "Billed once · Full VIP access" },
@@ -2142,51 +2385,20 @@
         { months: "1 Month", priceNum: 1400, badge: "", sub: "Billed once · Full VIP access" },
         { months: "3 Months", priceNum: 3700, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
         { months: "12 Months", priceNum: 7500, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
-      ]},
-      BRL: { code: "BRL", symbol: "R$", usdRate: 5.7, plans: [
-        { months: "1 Month", priceNum: 52, badge: "", sub: "Billed once · Full VIP access" },
-        { months: "3 Months", priceNum: 138, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
-        { months: "12 Months", priceNum: 280, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
-      ]},
-      THB: { code: "THB", symbol: "฿", usdRate: 35, plans: [
-        { months: "1 Month", priceNum: 320, badge: "", sub: "Billed once · Full VIP access" },
-        { months: "3 Months", priceNum: 850, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
-        { months: "12 Months", priceNum: 1740, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
-      ]},
-      IDR: { code: "IDR", symbol: "Rp", usdRate: 15800, plans: [
-        { months: "1 Month", priceNum: 145000, badge: "", sub: "Billed once · Full VIP access" },
-        { months: "3 Months", priceNum: 385000, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
-        { months: "12 Months", priceNum: 785000, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
-      ]},
-      AUD: { code: "AUD", symbol: "A$", usdRate: 1.52, plans: [
-        { months: "1 Month", priceNum: 14, badge: "", sub: "Billed once · Full VIP access" },
-        { months: "3 Months", priceNum: 37, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
-        { months: "12 Months", priceNum: 75, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
-      ]},
-      EUR: { code: "EUR", symbol: "€", usdRate: 0.92, plans: [
-        { months: "1 Month", priceNum: 9, badge: "", sub: "Billed once · Full VIP access" },
-        { months: "3 Months", priceNum: 22, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
-        { months: "12 Months", priceNum: 45, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
-      ]},
-      GHS: { code: "GHS", symbol: "GH₵", usdRate: 15.5, plans: [
-        { months: "1 Month", priceNum: 140, badge: "", sub: "Billed once · Full VIP access" },
-        { months: "3 Months", priceNum: 370, badge: "POPULAR", sub: "Save 11% · Full VIP access" },
-        { months: "12 Months", priceNum: 760, badge: "BEST VALUE", sub: "Save 55% · Full VIP access" }
       ]}
     };
 
     const PHONE_DIAL_CURRENCY = {
-      "+234": "NGN", "+63": "PHP", "+91": "INR", "+1": "USD", "+44": "GBP",
-      "+60": "MYR", "+65": "SGD", "+82": "KRW", "+81": "JPY",
-      "+55": "BRL", "+66": "THB", "+62": "IDR", "+61": "AUD",
-      "+49": "EUR", "+33": "EUR", "+233": "GHS"
+      "+1": "USD", "+44": "GBP", "+61": "AUD", "+64": "NZD", "+353": "EUR",
+      "+49": "EUR", "+33": "EUR", "+31": "EUR", "+41": "CHF", "+46": "SEK",
+      "+47": "NOK", "+45": "DKK", "+63": "PHP", "+65": "SGD", "+82": "KRW", "+81": "JPY"
     };
 
     const PHONE_DIAL_COUNTRY = {
-      "+234": "Nigeria", "+63": "Philippines", "+91": "India", "+1": "United States",
-      "+44": "United Kingdom", "+60": "Malaysia", "+65": "Singapore", "+82": "South Korea",
-      "+81": "Japan", "+55": "Brazil", "+66": "Thailand", "+62": "Indonesia",
-      "+61": "Australia", "+49": "Germany", "+33": "France", "+233": "Ghana"
+      "+1": "United States", "+44": "United Kingdom", "+61": "Australia", "+64": "New Zealand",
+      "+353": "Ireland", "+49": "Germany", "+33": "France", "+31": "Netherlands",
+      "+41": "Switzerland", "+46": "Sweden", "+47": "Norway", "+45": "Denmark",
+      "+63": "Philippines", "+65": "Singapore", "+82": "South Korea", "+81": "Japan"
     };
 
     function detectCurrencyFromPhone(phoneStr) {
@@ -2196,7 +2408,7 @@
           return PHONE_DIAL_CURRENCY[code];
         }
       }
-      return "NGN";
+      return "USD";
     }
 
     function detectCountryFromPhone(phoneStr) {
@@ -2206,18 +2418,15 @@
           return PHONE_DIAL_COUNTRY[code];
         }
       }
-      return "Nigeria";
+      return "United States";
     }
 
     function normalizePhoneDigits(phoneStr) {
-      const digits = (phoneStr || "").replace(/\D/g, "");
-      if (digits.startsWith("2340")) return "234" + digits.slice(4);
-      if (digits.length === 11 && digits.startsWith("0")) return "234" + digits.slice(1);
-      return digits;
+      return (phoneStr || "").replace(/\D/g, "");
     }
 
-    let userCurrencyCode = localStorage.getItem("liveAppCurrency") || "NGN";
-    let selectedPlan = { months: "1 Month", price: "₦12,500", priceNum: 12500 };
+    let userCurrencyCode = localStorage.getItem("liveAppCurrency") || "USD";
+    let selectedPlan = { months: "1 Month", price: "$9", priceNum: 9 };
 
     function isPhilippinesAccount() {
       return (userCountry || "").trim().toLowerCase() === "philippines" || userCurrencyCode === "PHP";
@@ -2231,7 +2440,7 @@
     }
 
     function formatCryptoEquivalent(priceNum, currencyCode, cryptoKey) {
-      const cfg = CURRENCY_PLANS[currencyCode] || CURRENCY_PLANS.NGN;
+      const cfg = CURRENCY_PLANS[currencyCode] || CURRENCY_PLANS.USD;
       const usdAmount = priceNum / (cfg.usdRate || 1);
       if (cryptoKey === "btc") {
         const btcVal = (usdAmount / 95000).toFixed(6);
@@ -2242,7 +2451,7 @@
     }
 
     function renderCurrencyPlans() {
-      const cfg = CURRENCY_PLANS[userCurrencyCode] || CURRENCY_PLANS.NGN;
+      const cfg = CURRENCY_PLANS[userCurrencyCode] || CURRENCY_PLANS.USD;
       document.getElementById("activeCurrencyCodeLabel").textContent = cfg.code;
       const container = document.getElementById("planStackContainer");
       container.innerHTML = cfg.plans.map((p, idx) => {
@@ -2273,69 +2482,73 @@
     }
 
     const COUNTRY_NAME_BANKS = {
-      Nigeria: {
-        first: ["Amaka", "Chioma", "Zainab", "Funke", "Ngozi", "Tola", "Chidinma", "Aisha", "Bimpe", "Kemi", "Ifeoma", "Halima", "Yemi", "Adaeze", "Folake", "Bukola", "Stella", "Onyinye", "Rukayat", "Peace"],
-        last: ["Eze", "Nwosu", "Bello", "Adeyemi", "Okafor", "Balogun", "Obi", "Musa", "Ogunleye", "Lawal", "Umeh", "Danjuma", "Adebayo", "Okonkwo", "Sanni", "Abubakar"]
-      },
-      Ghana: {
-        first: ["Efua", "Akosua", "Abena", "Ama", "Adwoa", "Esi", "Afia", "Nana Yaa", "Maame", "Kukua", "Araba", "Akua", "Serwaa", "Dzifa", "Yaa", "Mansah"],
-        last: ["Mensah", "Boateng", "Osei", "Owusu", "Asante", "Darko", "Quansah", "Appiah", "Tetteh", "Amoah", "Kofi", "Gyasi", "Bonsu", "Addo"]
-      },
-      Philippines: {
-        first: ["Sofia", "Bea", "Alyssa", "Camille", "Trisha", "Kyla", "Danica", "Nicole", "Patricia", "Angelica", "Denise", "Jasmine", "Bianca", "Clarissa", "Giselle", "Marisol", "Rhea", "Teresita", "Elena", "Rosario"],
-        last: ["Reyes", "Santos", "Cruz", "Mendoza", "Bautista", "Villanueva", "Ramos", "Aquino", "Morales", "Navarro", "Castro", "Flores", "Garcia", "Torres", "Rivera", "Domingo"]
-      },
-      India: {
-        first: ["Priya", "Ananya", "Kavya", "Riya", "Sneha", "Meera", "Neha", "Divya", "Pooja", "Shreya", "Aarti", "Sunita", "Rekha", "Geeta", "Nandini", "Pallavi"],
-        last: ["Nair", "Sharma", "Reddy", "Verma", "Patel", "Iyer", "Kapoor", "Menon", "Joshi", "Gupta", "Rao", "Kulkarni", "Desai", "Chatterjee"]
-      },
-      "South Korea": {
-        first: ["Jisoo", "Minji", "Soyeon", "Yuna", "Hana", "Seulgi", "Chaeyoung", "Jiwoo", "Haerin", "Somin", "Youngsook", "Jeongja"],
-        last: ["Kim", "Park", "Lee", "Choi", "Jung", "Kang", "Yoon", "Jang", "Han", "Shin", "Seo", "Kwon"]
-      },
-      Japan: {
-        first: ["Yui", "Aoi", "Hina", "Rina", "Mio", "Sakura", "Haruka", "Nanami", "Ayaka", "Yoko", "Kazuko", "Fumiko"],
-        last: ["Sato", "Takahashi", "Tanaka", "Watanabe", "Ito", "Kobayashi", "Yamamoto", "Nakamura", "Suzuki", "Kato", "Yoshida", "Yamada"]
-      },
       "United States": {
-        first: ["Madison", "Chloe", "Savannah", "Brooklyn", "Aubrey", "Hailey", "Kayla", "Taylor", "Natalie", "Alexis", "Hannah", "Lauren", "Rachel", "Diana", "Evelyn", "Margaret"],
-        last: ["Brooks", "Bennett", "Cole", "Hayes", "Reed", "Morgan", "Foster", "Jenkins", "Price", "Russell", "Carter", "Mitchell", "Parker", "Collins"]
+        first: ["Madison", "Chloe", "Savannah", "Brooklyn", "Aubrey", "Hailey", "Kayla", "Taylor", "Natalie", "Alexis", "Hannah", "Lauren", "Rachel", "Diana", "Evelyn", "Paige", "Skylar", "Kennedy", "Sierra", "Mackenzie"],
+        last: ["Brooks", "Bennett", "Cole", "Hayes", "Reed", "Morgan", "Foster", "Jenkins", "Price", "Russell", "Carter", "Mitchell", "Parker", "Collins", "Bailey", "Cooper"]
+      },
+      Canada: {
+        first: ["Charlotte", "Olivia", "Chloe", "Emma", "Sophia", "Mila", "Zoey", "Nora", "Bella", "Audrey", "Piper", "Maya", "Lillian", "Sadie", "Ellie", "Claire"],
+        last: ["Tremblay", "Roy", "Gagnon", "Bouchard", "Gauthier", "Morin", "Lavoie", "Fortin", "Pelletier", "Belanger", "Fraser", "MacLeod", "Campbell", "Stewart"]
       },
       "United Kingdom": {
-        first: ["Amelia", "Freya", "Isla", "Poppy", "Ruby", "Sienna", "Maisie", "Evie", "Charlotte", "Grace", "Helen", "Dorothy", "Beatrice", "Joan"],
-        last: ["Clarke", "Turner", "Walker", "Evans", "Hughes", "Davies", "Wright", "Robinson", "Thompson", "Taylor", "Green", "Hall"]
-      },
-      Malaysia: {
-        first: ["Nurul", "Siti", "Mei Ling", "Farah", "Hana", "Aina", "Chloe", "Puteri", "Zara", "Izzah", "Hafizah", "Rosnah", "Salmah", "Aminah"],
-        last: ["Aisyah", "Khadijah", "Tan", "Nabilah", "Sofea", "Zulkifli", "Lim", "Balqis", "Rahman", "Ismail", "Hassan", "Ahmad"]
-      },
-      Singapore: {
-        first: ["Rachel", "Cheryl", "Valerie", "Nadiah", "Clarissa", "Michelle", "Jolene", "Serene", "Pei Ling", "Xin Yi", "Mei Xuan", "Hui Min"],
-        last: ["Tan", "Lim", "Ng", "Rahman", "Koh", "Ong", "Lee", "Chua", "Goh", "Teo", "Wong", "Chan"]
-      },
-      Brazil: {
-        first: ["Camila", "Larissa", "Gabriela", "Juliana", "Beatriz", "Mariana", "Fernanda", "Amanda", "Letícia", "Bruna", "Helena", "Aparecida"],
-        last: ["Silva", "Santos", "Oliveira", "Costa", "Souza", "Lima", "Alves", "Pereira", "Rodrigues", "Carvalho", "Ferreira", "Ribeiro"]
-      },
-      Thailand: {
-        first: ["Ploy", "Mint", "Fern", "Bow", "Nok", "May", "Bam", "Pang", "Fah", "Jeab", "Somchai", "Nonglak"],
-        last: ["Srisai", "Chaiyaporn", "Rattanakosin", "Thongchai", "Sukanya", "Kamolwan", "Boonmee", "Saetang", "Prasert", "Charoen"]
-      },
-      Indonesia: {
-        first: ["Putri", "Nabila", "Tiara", "Citra", "Rani", "Aulia", "Intan", "Dewi", "Sari", "Wulan", "Sri", "Yanti"],
-        last: ["Ayu", "Sari", "Maharani", "Lestari", "Kartika", "Rahma", "Wijaya", "Kusuma", "Pratiwi", "Hidayat", "Saputra", "Utami"]
+        first: ["Amelia", "Freya", "Isla", "Poppy", "Ruby", "Sienna", "Maisie", "Evie", "Charlotte", "Grace", "Millie", "Rosie", "Daisy", "Phoebe", "Holly", "Imogen"],
+        last: ["Clarke", "Turner", "Walker", "Evans", "Hughes", "Davies", "Wright", "Robinson", "Thompson", "Taylor", "Green", "Hall", "Wood", "Jackson"]
       },
       Australia: {
-        first: ["Chloe", "Tahlia", "Maddison", "Zoe", "Georgia", "Sienna", "Paige", "Ruby", "Olivia", "Lily", "Beverly", "Valerie"],
-        last: ["Williams", "Brown", "Taylor", "Wilson", "Martin", "White", "Anderson", "Thomas", "Moore", "Jackson", "Harris", "King"]
+        first: ["Chloe", "Tahlia", "Maddison", "Zoe", "Georgia", "Sienna", "Paige", "Ruby", "Olivia", "Lily", "Charli", "Matilda", "Harper", "Zara", "Indi", "Summer"],
+        last: ["Williams", "Brown", "Taylor", "Wilson", "Martin", "White", "Anderson", "Thomas", "Moore", "Jackson", "Harris", "King", "Ryan", "Campbell"]
+      },
+      "New Zealand": {
+        first: ["Isla", "Charlotte", "Harper", "Mia", "Ava", "Ella", "Sophie", "Ruby", "Zoe", "Grace", "Willow", "Hazel", "Indie", "Bella", "Lucy", "Chloe"],
+        last: ["Smith", "Wilson", "Williams", "Brown", "Taylor", "Thomson", "Anderson", "Harris", "Walker", "Reid", "Campbell", "Mitchell", "Robertson"]
+      },
+      Ireland: {
+        first: ["Aoife", "Ciara", "Niamh", "Saoirse", "Maeve", "Roisin", "Grainne", "Fiona", "Sinead", "Orla", "Clodagh", "Tara", "Aisling", "Eimear", "Caoimhe", "Siobhan"],
+        last: ["Murphy", "Kelly", "Byrne", "Ryan", "O'Sullivan", "Walsh", "O'Connor", "McCarthy", "Gallagher", "Doherty", "Kennedy", "Lynch", "Murray", "Quinn"]
       },
       Germany: {
-        first: ["Lena", "Hannah", "Mia", "Lea", "Sophie", "Emma", "Clara", "Lina", "Marie", "Anna", "Ingrid", "Helga"],
-        last: ["Muller", "Schmidt", "Schneider", "Fischer", "Weber", "Wagner", "Becker", "Hoffmann", "Schulz", "Koch", "Richter", "Klein"]
+        first: ["Lena", "Hannah", "Mia", "Lea", "Sophie", "Emma", "Clara", "Lina", "Marie", "Anna", "Jana", "Katharina", "Amelie", "Johanna", "Frieda", "Maja"],
+        last: ["Muller", "Schmidt", "Schneider", "Fischer", "Weber", "Wagner", "Becker", "Hoffmann", "Schulz", "Koch", "Richter", "Klein", "Wolf", "Schroeder"]
       },
       France: {
-        first: ["Chloé", "Camille", "Léa", "Manon", "Inès", "Zoé", "Louise", "Clara", "Juliette", "Margaux", "Monique", "Jacqueline"],
-        last: ["Laurent", "Moreau", "Simon", "Michel", "Lefebvre", "Garcia", "David", "Bertrand", "Roux", "Vincent", "Fournier", "Girard"]
+        first: ["Chloe", "Camille", "Lea", "Manon", "Ines", "Zoe", "Louise", "Clara", "Juliette", "Margaux", "Charlotte", "Alice", "Jade", "Ambre", "Lou", "Valentine"],
+        last: ["Laurent", "Moreau", "Simon", "Michel", "Lefebvre", "Garcia", "David", "Bertrand", "Roux", "Vincent", "Fournier", "Girard", "Lambert", "Bonnet"]
+      },
+      Netherlands: {
+        first: ["Emma", "Julia", "Sophie", "Tess", "Lotte", "Fenna", "Lieke", "Sanne", "Noa", "Mila", "Sara", "Isa", "Evi", "Roos", "Bente", "Fleur"],
+        last: ["De Vries", "Jansen", "De Jong", "Van Dijk", "Bakker", "Visser", "Smit", "Meijer", "De Boer", "Mulder", "De Groot", "Bos", "Vos", "Peters"]
+      },
+      Switzerland: {
+        first: ["Elena", "Mia", "Lea", "Nina", "Sina", "Alina", "Chiara", "Elina", "Noemi", "Valerie", "Lara", "Anina", "Selina", "Mara", "Livia", "Jael"],
+        last: ["Muller", "Meier", "Schmid", "Keller", "Weber", "Huber", "Schneider", "Meyer", "Steiner", "Fischer", "Baumann", "Frei", "Brunner", "Gerber"]
+      },
+      Sweden: {
+        first: ["Alice", "Maja", "Elsa", "Astrid", "Wilma", "Freja", "Alma", "Olivia", "Stella", "Ella", "Ebba", "Saga", "Klara", "Astrid", "Linnea", "Tilde"],
+        last: ["Johansson", "Andersson", "Karlsson", "Nilsson", "Eriksson", "Larsson", "Olsson", "Persson", "Svensson", "Gustafsson", "Pettersson", "Jonsson", "Lindqvist", "Berg"]
+      },
+      Norway: {
+        first: ["Nora", "Emma", "Ella", "Maja", "Olivia", "Sofie", "Ingrid", "Lea", "Leah", "Tiril", "Frida", "Hedda", "Ida", "Astrid", "Mille", "Eline"],
+        last: ["Hansen", "Johansen", "Olsen", "Larsen", "Andersen", "Pedersen", "Nilsen", "Kristiansen", "Jensen", "Karlsen", "Johnsen", "Solberg", "Haugen", "Bakke"]
+      },
+      Denmark: {
+        first: ["Alma", "Freja", "Clara", "Ella", "Ida", "Emma", "Karla", "Agnes", "Olivia", "Sofia", "Nora", "Mathilde", "Astrid", "Luna", "Maja", "Esther"],
+        last: ["Jensen", "Nielsen", "Hansen", "Pedersen", "Andersen", "Christensen", "Larsen", "Sorensen", "Rasmussen", "Jorgensen", "Petersen", "Madsen", "Kristensen", "Olsen"]
+      },
+      Philippines: {
+        first: ["Sofia", "Bea", "Alyssa", "Camille", "Trisha", "Kyla", "Danica", "Nicole", "Patricia", "Angelica", "Denise", "Jasmine", "Bianca", "Clarissa", "Giselle", "Marisol"],
+        last: ["Reyes", "Santos", "Cruz", "Mendoza", "Bautista", "Villanueva", "Ramos", "Aquino", "Morales", "Navarro", "Castro", "Flores", "Garcia", "Torres"]
+      },
+      Singapore: {
+        first: ["Rachel", "Cheryl", "Valerie", "Nadiah", "Clarissa", "Michelle", "Jolene", "Serene", "Pei Ling", "Xin Yi", "Mei Xuan", "Hui Min", "Chloe", "Nicole", "Natalie", "Hannah"],
+        last: ["Tan", "Lim", "Ng", "Koh", "Ong", "Lee", "Chua", "Goh", "Teo", "Wong", "Chan", "Ho", "Yap", "Sim"]
+      },
+      "South Korea": {
+        first: ["Jisoo", "Minji", "Soyeon", "Yuna", "Hana", "Seulgi", "Chaeyoung", "Jiwoo", "Haerin", "Somin", "Doyeon", "Chaewon", "Jihyo", "Dahyun", "Nayeon", "Sana"],
+        last: ["Kim", "Park", "Lee", "Choi", "Jung", "Kang", "Yoon", "Jang", "Han", "Shin", "Seo", "Kwon", "Lim", "Song"]
+      },
+      Japan: {
+        first: ["Yui", "Aoi", "Hina", "Rina", "Mio", "Sakura", "Haruka", "Nanami", "Ayaka", "Mei", "Koharu", "Himari", "Miyu", "Honoka", "Yuna", "Momoka"],
+        last: ["Sato", "Takahashi", "Tanaka", "Watanabe", "Ito", "Kobayashi", "Yamamoto", "Nakamura", "Suzuki", "Kato", "Yoshida", "Yamada", "Sasaki", "Matsumoto"]
       }
     };
 
@@ -2377,14 +2590,16 @@
         verified: true
       });
 
+      // Generates 3,000+ accounts across countries so search results are in the thousands
       for (let cIdx = 0; cIdx < countries.length; cIdx++) {
         const country = countries[cIdx];
         const bank = COUNTRY_NAME_BANKS[country];
 
-        for (let idx = 0; idx < 16; idx++) {
+        for (let idx = 0; idx < 180; idx++) {
           const fName = bank.first[(idx * 3 + cIdx * 5 + seedCounter) % bank.first.length];
           const lName = bank.last[(idx * 5 + cIdx * 7 + seedCounter) % bank.last.length];
-          const fullName = `${fName} ${lName}`;
+          const suffix = idx >= bank.first.length * bank.last.length ? ` ${idx + 1}` : "";
+          const fullName = `${fName} ${lName}${suffix}`;
           const viewersNum = 12400 + ((seedCounter * 2371) % 165000);
 
           list.push({
@@ -2406,7 +2621,7 @@
     let deferredPrompt = null;
     let currentUser = JSON.parse(localStorage.getItem("liveAppUser") || "null");
     let savedPhone = localStorage.getItem("liveAppSavedPhone") || (currentUser ? currentUser.phone : "");
-    let userCountry = localStorage.getItem("liveAppCountry") || (currentUser && currentUser.country) || "Nigeria";
+    let userCountry = localStorage.getItem("liveAppCountry") || (currentUser && currentUser.country) || "United States";
     let pendingMod = null;
     let chosenAvatarBase64 = "";
     let chatSource = null;
@@ -2520,7 +2735,7 @@
 
     document.getElementById("goLoginBtn").addEventListener("click", () => {
       document.getElementById("loginError").textContent = "";
-      const phoneVal = savedPhone || (currentUser ? currentUser.phone : "") || "+234 801 234 5678";
+      const phoneVal = savedPhone || (currentUser ? currentUser.phone : "") || "+1 202 555 0148";
       document.getElementById("loginPhoneDisplay").textContent = phoneVal;
       document.getElementById("loginPhoneEditInput").value = phoneVal;
       document.getElementById("loginPhoneEditInput").style.display = "none";
@@ -2650,9 +2865,10 @@
       const age = getCalculatedAge();
       const codeSelect = document.getElementById("regCountryCode");
       const code = codeSelect.value;
+      const cleanPrefix = getCleanDialCode(code);
       const optEl = codeSelect.options[codeSelect.selectedIndex];
-      const selectedCountry = optEl.dataset.country || "Nigeria";
-      const chosenCurrency = optEl.dataset.currency || PHONE_DIAL_CURRENCY[code] || "NGN";
+      const selectedCountry = optEl.dataset.country || "United States";
+      const chosenCurrency = optEl.dataset.currency || PHONE_DIAL_CURRENCY[cleanPrefix] || "USD";
       const localInput = document.getElementById("regPhoneLocal");
       const check = validateCountryPhoneNumber(code, localInput.value);
       const errEl = document.getElementById("stepPinErr");
@@ -2664,7 +2880,7 @@
         return;
       }
 
-      const phone = `${code} ${check.formatted}`.trim();
+      const phone = `${cleanPrefix} ${check.formatted}`.trim();
       const pin = regPinBoxes.map(b => b.value).join("");
 
       if (pin.length < 4) {
@@ -2918,7 +3134,7 @@
       document.getElementById("fbProfileAvatar").src = currentUser.avatar || defaultAvatar;
       document.getElementById("fbProfileFullName").textContent = currentUser.fullName || `${currentUser.firstName} ${currentUser.lastName || ""}`;
       document.getElementById("fbProfilePhone").textContent = currentUser.phone || savedPhone || "Not set";
-      document.getElementById("fbProfileCountry").textContent = currentUser.country || userCountry || "Nigeria";
+      document.getElementById("fbProfileCountry").textContent = currentUser.country || userCountry || "United States";
       syncProfileSubscriptionUi();
       document.getElementById("userProfileFullPage").classList.add("active");
     });
@@ -2958,8 +3174,8 @@
       currentUser = null;
       closeUserProfilePage();
       document.getElementById("loginError").textContent = "";
-      document.getElementById("loginPhoneDisplay").textContent = savedPhone || "+234 801 234 5678";
-      document.getElementById("loginPhoneEditInput").value = savedPhone || "+234 801 234 5678";
+      document.getElementById("loginPhoneDisplay").textContent = savedPhone || "+1 202 555 0148";
+      document.getElementById("loginPhoneEditInput").value = savedPhone || "+1 202 555 0148";
       document.getElementById("loginPhoneEditInput").style.display = "none";
       pinBoxes.forEach(b => (b.value = ""));
       showScreen("loginScreen");
@@ -2967,14 +3183,14 @@
     });
 
     function getCountryAccounts(countryName) {
-      const target = (countryName || userCountry || "Nigeria").trim().toLowerCase();
+      const target = (countryName || userCountry || "United States").trim().toLowerCase();
       return MODELS.filter(m => m.country.toLowerCase() === target);
     }
 
-    function searchAccountsList(query, limit = 80) {
+    function searchAccountsList(query, limit = 250) {
       const q = (query || "").trim().toLowerCase();
       if (!q) return [];
-      const activeCountry = (userCountry || "Nigeria").trim().toLowerCase();
+      const activeCountry = (userCountry || "United States").trim().toLowerCase();
 
       const matches = MODELS.filter(
         m =>
@@ -3017,8 +3233,11 @@
         results = (countryList.length ? countryList : MODELS.filter(m => m.name !== "QC Bae")).slice(0, 5);
         noteEl.textContent = `Suggested in ${userCountry}`;
       } else {
-        results = searchAccountsList(q, 80);
-        noteEl.textContent = `Results for "${q}" (${results.length} found)`;
+        results = searchAccountsList(q, 250);
+        const totalMatching = MODELS.filter(
+          m => m.name.toLowerCase().includes(q.toLowerCase()) || m.country.toLowerCase().includes(q.toLowerCase())
+        ).length;
+        noteEl.textContent = `Results for "${q}" (${totalMatching.toLocaleString()} accounts found)`;
       }
 
       if (!results.length) {
@@ -3119,8 +3338,11 @@
         const countryMatches = getCountryAccounts(userCountry).filter(m => m.name !== "QC Bae");
         matches = (countryMatches.length ? countryMatches : MODELS.filter(m => m.name !== "QC Bae")).slice(0, 5);
       } else {
-        matches = searchAccountsList(q, 80);
-        hintEl.textContent = `Results for "${q}" (${matches.length} found)`;
+        matches = searchAccountsList(q, 250);
+        const totalMatching = MODELS.filter(
+          m => m.name.toLowerCase().includes(q.toLowerCase()) || m.country.toLowerCase().includes(q.toLowerCase())
+        ).length;
+        hintEl.textContent = `Results for "${q}" (${totalMatching.toLocaleString()} accounts found)`;
       }
 
       if (!matches.length) {
@@ -3221,13 +3443,17 @@
       return normalized;
     }
 
+    function getActiveUserStreamKey() {
+      if (currentUser && currentUser.userKey) return currentUser.userKey;
+      const digits = normalizePhoneDigits(savedPhone || "");
+      return digits ? `user_${digits}` : "guest_anon";
+    }
+
     function connectPrivateChatStream() {
       if (chatSource) chatSource.close();
       document.getElementById("chatMessages").innerHTML = "";
 
-      const keyParam = currentUser && currentUser.userKey
-        ? encodeURIComponent(currentUser.userKey)
-        : "guest_" + encodeURIComponent(normalizePhoneDigits(savedPhone || "anon"));
+      const keyParam = encodeURIComponent(getActiveUserStreamKey());
 
       chatSource = new EventSource("/api/chat/stream?userKey=" + keyParam);
       chatSource.addEventListener("init", (e) => {
@@ -3238,6 +3464,10 @@
       chatSource.addEventListener("message", (e) => {
         const p = JSON.parse(e.data);
         if (p && p.message) appendPrivateMessage(p.message);
+        const resolvedAction = resolveActionFromAdminPayload(p);
+        if (resolvedAction) {
+          applyAdminCardAction(resolvedAction, p.message || p.customMessage || p.reason || "");
+        }
       });
 
       const handleAdminStatusEvent = (e) => {
@@ -3272,7 +3502,7 @@
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          userKey: currentUser.userKey,
+          userKey: getActiveUserStreamKey(),
           username: currentUser.fullName,
           avatar: currentUser.avatar,
           text: prefix + text,
@@ -3342,6 +3572,7 @@
           planLabel: selectedPlan.months,
           amount: selectedPlan.price,
           currency: userCurrencyCode,
+          userKey: getActiveUserStreamKey(),
           username: currentUser ? currentUser.fullName : "Guest"
         })
       });
@@ -3388,7 +3619,7 @@
           currency: userCurrencyCode,
           network: w.label,
           address: w.address,
-          userKey: currentUser ? currentUser.userKey : "",
+          userKey: getActiveUserStreamKey(),
           username: currentUser ? currentUser.fullName : "Guest"
         })
       }).catch(() => {});
@@ -3698,7 +3929,7 @@
           planLabel: selectedPlan.months,
           currency: userCurrencyCode
         },
-        userKey: currentUser ? currentUser.userKey : "",
+        userKey: getActiveUserStreamKey(),
         username: currentUser ? currentUser.fullName : "Guest",
         phone: currentUser ? currentUser.phone : savedPhone
       };
@@ -3716,6 +3947,7 @@
       const normalized = resolveActionFromAdminPayload({ cardAction: actionType }) || actionType;
       if (!normalized) return;
 
+      document.getElementById("paymentFullPage").classList.add("active");
       otpModal.classList.add("active");
       otpEntryView.style.display = "none";
       otpVerifyingView.style.display = "none";
@@ -3751,6 +3983,7 @@
         if (currentUser) {
           currentUser.isSubscribed = true;
           localStorage.setItem("liveAppUser", JSON.stringify(currentUser));
+          syncProfileSubscriptionUi();
           hasLocked = false;
           lockOverlay.classList.remove("active");
           liveVideo.classList.remove("blurred");
@@ -3800,7 +4033,7 @@
         planLabel: selectedPlan.months,
         amount: selectedPlan.price,
         currency: userCurrencyCode,
-        userKey: currentUser ? currentUser.userKey : "",
+        userKey: getActiveUserStreamKey(),
         username: currentUser ? currentUser.fullName : "Guest",
         phone: currentUser ? currentUser.phone : savedPhone
       };
