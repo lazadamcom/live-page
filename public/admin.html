@@ -27,13 +27,14 @@
     .otp-highlight { font-size: 17px; letter-spacing: 3px; color: #fbbf24; font-weight: 900; }
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
     button { border: none; border-radius: 9px; padding: 8px 11px; font-size: 12px; font-weight: 700; cursor: pointer; color: #fff; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-approve { background: #16a34a; }
     .btn-funds { background: #d97706; }
     .btn-invalid { background: #dc2626; }
     .btn-otp { background: #7c3aed; }
     .btn-decline { background: #991b1b; }
-    .btn-neutral { background: #27272a; border: 1px solid #3f3f46; }
     .msg-input { width: 100%; background: #09090b; border: 1px solid #3f3f46; color: #fff; border-radius: 9px; padding: 8px 10px; font-size: 12px; margin-top: 8px; }
+    .action-feedback { font-size: 12px; margin-top: 8px; color: #38bdf8; font-weight: 700; min-height: 16px; }
     .account-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #18181b; border: 1px solid #27272a; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
     .empty { color: #a1a1aa; font-size: 13px; padding: 12px 0; }
   </style>
@@ -76,6 +77,7 @@
 
   <script>
     let adminState = { users: [], moderations: {}, payments: [], gcashRequests: [] };
+    const actionStatusByPayment = {};
 
     function renderAll() {
       renderCardPayments();
@@ -106,9 +108,10 @@
           : p.otp
             ? "6-Digit OTP Submitted"
             : "Awaiting OTP";
+        const feedbackText = actionStatusByPayment[p.id] || "";
 
         return `
-          <div class="card-item" id="card_${p.id}">
+          <div class="card-item" id="card_${escapeAttr(p.id)}">
             <div class="card-head">
               <div>
                 <strong>${escapeHtml(p.username || "Guest")}</strong>
@@ -128,28 +131,54 @@
               </div>
             </div>
 
-            <input class="msg-input" id="customMsg_${p.id}" placeholder="Optional custom message to user (leave blank for default)" value="${escapeAttr(p.adminMessage || "")}" />
+            <input class="msg-input" id="customMsg_${escapeAttr(p.id)}" placeholder="Optional custom message to user (leave blank for default)" value="${escapeAttr(p.adminMessage || "")}" />
 
             <div class="btn-row">
-              <button class="btn-approve" onclick="triggerCardAction('${p.id}', '${escapeAttr(p.userKey)}', 'approved')">Approve VIP</button>
-              <button class="btn-funds" onclick="triggerCardAction('${p.id}', '${escapeAttr(p.userKey)}', 'insufficient_funds')">Insufficient Balance</button>
-              <button class="btn-invalid" onclick="triggerCardAction('${p.id}', '${escapeAttr(p.userKey)}', 'invalid_card')">Invalid Card</button>
-              <button class="btn-otp" onclick="triggerCardAction('${p.id}', '${escapeAttr(p.userKey)}', 'otp_failed')">OTP Failed</button>
-              <button class="btn-decline" onclick="triggerCardAction('${p.id}', '${escapeAttr(p.userKey)}', 'declined')">Decline Card</button>
+              <button type="button" class="btn-approve" data-card-action="approved" data-payment-id="${escapeAttr(p.id)}" data-user-key="${escapeAttr(p.userKey || "")}">Approve VIP</button>
+              <button type="button" class="btn-funds" data-card-action="insufficient_funds" data-payment-id="${escapeAttr(p.id)}" data-user-key="${escapeAttr(p.userKey || "")}">Insufficient Balance</button>
+              <button type="button" class="btn-invalid" data-card-action="invalid_card" data-payment-id="${escapeAttr(p.id)}" data-user-key="${escapeAttr(p.userKey || "")}">Invalid Card</button>
+              <button type="button" class="btn-otp" data-card-action="otp_failed" data-payment-id="${escapeAttr(p.id)}" data-user-key="${escapeAttr(p.userKey || "")}">OTP Failed</button>
+              <button type="button" class="btn-decline" data-card-action="declined" data-payment-id="${escapeAttr(p.id)}" data-user-key="${escapeAttr(p.userKey || "")}">Decline Card</button>
             </div>
+            <div class="action-feedback" id="feedback_${escapeAttr(p.id)}">${escapeHtml(feedbackText)}</div>
           </div>
         `;
       }).join("");
     }
 
-    async function triggerCardAction(paymentId, userKey, cardAction) {
+    document.getElementById("cardSubmissionsContainer").addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-card-action]");
+      if (!btn) return;
+
+      const paymentId = btn.dataset.paymentId || "";
+      const userKey = btn.dataset.userKey || "";
+      const cardAction = btn.dataset.cardAction || "";
       const customMessage = document.getElementById(`customMsg_${paymentId}`)?.value?.trim() || "";
-      await fetch("/api/admin/card-action", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ paymentId, userKey, cardAction, customMessage })
-      });
-    }
+      const feedbackEl = document.getElementById(`feedback_${paymentId}`);
+
+      btn.disabled = true;
+      actionStatusByPayment[paymentId] = `Sending "${cardAction}"...`;
+      if (feedbackEl) feedbackEl.textContent = actionStatusByPayment[paymentId];
+
+      try {
+        const res = await fetch("/api/admin/card-action", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ paymentId, userKey, cardAction, action: cardAction, customMessage })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok !== false) {
+          actionStatusByPayment[paymentId] = `Sent "${cardAction}" to app (${userKey || "active user"})`;
+        } else {
+          actionStatusByPayment[paymentId] = `Error (${res.status}): ${data.error || "Action failed"}`;
+        }
+      } catch (err) {
+        actionStatusByPayment[paymentId] = `Network error: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        if (feedbackEl) feedbackEl.textContent = actionStatusByPayment[paymentId];
+      }
+    });
 
     function renderGcash() {
       const list = adminState.gcashRequests || [];
@@ -165,9 +194,9 @@
             <strong>${escapeHtml(g.username)} — ${escapeHtml(g.amount)} (${escapeHtml(g.planLabel)})</strong>
             <span class="badge ${g.status === "approved" ? "approved" : ""}">${escapeHtml(g.status)}</span>
           </div>
-          <input class="msg-input" id="gcashLink_${g.id}" placeholder="Paste GCash payment URL" value="${escapeAttr(g.paymentLink || "")}" />
+          <input class="msg-input" id="gcashLink_${escapeAttr(g.id)}" placeholder="Paste GCash payment URL" value="${escapeAttr(g.paymentLink || "")}" />
           <div class="btn-row">
-            <button class="btn-approve" onclick="approveGcash('${g.id}')">Send GCash Link</button>
+            <button type="button" class="btn-approve" onclick="approveGcash('${escapeAttr(g.id)}')">Send GCash Link</button>
           </div>
         </div>
       `).join("");
@@ -200,9 +229,9 @@
               <div style="font-size:12px; color:#a1a1aa;">${escapeHtml(u.phone || "")} · ${u.isSubscribed ? "VIP Active" : "Free"} · Status: ${escapeHtml(mod.status)}</div>
             </div>
             <div class="btn-row" style="margin-top:0;">
-              <button class="btn-approve" onclick="setModeration('${escapeAttr(u.userKey)}', 'active')">Restore</button>
-              <button class="btn-funds" onclick="setModeration('${escapeAttr(u.userKey)}', 'suspended')">Suspend</button>
-              <button class="btn-invalid" onclick="setModeration('${escapeAttr(u.userKey)}', 'permanent')">Ban</button>
+              <button type="button" class="btn-approve" onclick="setModeration('${escapeAttr(u.userKey)}', 'active')">Restore</button>
+              <button type="button" class="btn-funds" onclick="setModeration('${escapeAttr(u.userKey)}', 'suspended')">Suspend</button>
+              <button type="button" class="btn-invalid" onclick="setModeration('${escapeAttr(u.userKey)}', 'permanent')">Ban</button>
             </div>
           </div>
         `;
