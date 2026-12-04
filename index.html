@@ -2226,7 +2226,7 @@
             <button type="button" class="pay-option" id="gcashPayOptionBtn" onclick="openGCashFlow()">
               <div class="pay-brand-left">
                 <div class="brand-icon-box" style="background:#1972F9;">
-                  <img src="./gcash.png" alt="GCash" style="width:100%; height:100%; object-fit:cover; display:block;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                  <img data-asset="gcash.png" src="./gcash.png" alt="GCash" style="width:100%; height:100%; object-fit:cover; display:block;" onload="handleAssetLoad(this)" onerror="handleAssetError(this)" />
                   <span style="display:none; width:100%; height:100%; align-items:center; justify-content:center; color:#fff; font-weight:900; font-size:20px;">G</span>
                 </div>
                 <div style="text-align:left;">
@@ -2280,7 +2280,7 @@
 
           <div class="sub-full-body" style="justify-content:center; align-items:center; text-align:center;">
             <div style="width:68px; height:68px; border-radius:18px; background:#1972F9; display:flex; align-items:center; justify-content:center; margin-bottom:14px; overflow:hidden;">
-              <img src="./gcash.png" alt="GCash" style="width:100%; height:100%; object-fit:cover; display:block;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+              <img data-asset="gcash.png" src="./gcash.png" alt="GCash" style="width:100%; height:100%; object-fit:cover; display:block;" onload="handleAssetLoad(this)" onerror="handleAssetError(this)" />
               <span style="display:none; width:100%; height:100%; align-items:center; justify-content:center; color:#fff; font-weight:900; font-size:32px;">G</span>
             </div>
             <div style="font-size:20px; font-weight:800; margin-bottom:4px;">GCash Express Pay</div>
@@ -2426,6 +2426,58 @@
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
 
+    const RESOLVED_ASSET_PATHS = {};
+    function getAssetCandidateList(filename) {
+      const clean = (filename || "").replace(/^\.?\//, "");
+      return [
+        `./${clean}`,
+        `${clean}`,
+        `/${clean}`,
+        `/public/${clean}`,
+        `./public/${clean}`
+      ];
+    }
+
+    function handleAssetLoad(imgEl) {
+      const assetName = imgEl.dataset.asset;
+      if (assetName && imgEl.currentSrc) {
+        RESOLVED_ASSET_PATHS[assetName] = imgEl.currentSrc;
+      }
+      imgEl.style.display = "block";
+      if (imgEl.nextElementSibling && imgEl.nextElementSibling.tagName === "SPAN") {
+        imgEl.nextElementSibling.style.display = "none";
+      }
+    }
+
+    function handleAssetError(imgEl) {
+      const assetName = imgEl.dataset.asset;
+      if (!assetName) return;
+      const candidates = getAssetCandidateList(assetName);
+      const step = Number(imgEl.dataset.assetStep || "0") + 1;
+      if (step < candidates.length) {
+        imgEl.dataset.assetStep = String(step);
+        imgEl.src = candidates[step];
+      } else {
+        imgEl.style.display = "none";
+        if (imgEl.nextElementSibling && imgEl.nextElementSibling.tagName === "SPAN") {
+          imgEl.nextElementSibling.style.display = "flex";
+        }
+      }
+    }
+
+    function refreshAllAssetImages() {
+      document.querySelectorAll("img[data-asset]").forEach(img => {
+        const assetName = img.dataset.asset;
+        if (RESOLVED_ASSET_PATHS[assetName]) {
+          img.src = RESOLVED_ASSET_PATHS[assetName];
+          img.style.display = "block";
+        } else {
+          img.dataset.assetStep = "0";
+          img.src = getAssetCandidateList(assetName)[0];
+        }
+      });
+    }
+
     let deferredPrompt = null;
 
     function detectDownloadedApp() {
@@ -2455,9 +2507,40 @@
       deferredPrompt = null;
     });
 
-    const BLANK_AVATAR_DATA =
-      "data:image/svg+xml;charset=UTF-8," +
-      encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96"><rect width="96" height="96" rx="48" fill="#27272a"/></svg>`);
+    function buildPortraitFallbackSvg(seedNum, isFemale) {
+      const hair = isFemale ? ["#3b1d2a", "#5c2c16", "#1e1b2e", "#7c3f1d"][seedNum % 4] : ["#1e293b", "#451a03", "#111827", "#3f2e21"][seedNum % 4];
+      const skin = ["#f5cba7", "#eab69f", "#d49a6a", "#8d5524", "#c68642"][seedNum % 5];
+      const shirt = ["#e11d48", "#2563eb", "#0d9488", "#7c3aed", "#d97706"][seedNum % 5];
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+        <rect width="120" height="120" rx="60" fill="#18181f"/>
+        <ellipse cx="60" cy="108" rx="40" ry="26" fill="${shirt}"/>
+        <rect x="51" y="70" width="18" height="18" rx="6" fill="${skin}"/>
+        ${isFemale ? `<ellipse cx="60" cy="56" rx="28" ry="32" fill="${hair}"/>` : ""}
+        <ellipse cx="60" cy="54" rx="22" ry="26" fill="${skin}"/>
+        <path d="M38 48 C38 26, 82 26, 82 48 C78 36, 42 36, 38 48 Z" fill="${hair}"/>
+        <circle cx="51" cy="53" r="2.6" fill="#18181b"/>
+        <circle cx="69" cy="53" r="2.6" fill="#18181b"/>
+        <path d="M53 65 Q60 70 67 65" stroke="#7f1d1d" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    const BLANK_AVATAR_DATA = buildPortraitFallbackSvg(1, true);
+
+    function handlePortraitError(imgEl, seedNum, isFemale) {
+      const stage = Number(imgEl.dataset.faceStage || "0") + 1;
+      imgEl.dataset.faceStage = String(stage);
+      const genderPath = isFemale ? "women" : "men";
+      const portraitId = ((seedNum - 1) % 95) + 1;
+      if (stage === 1) {
+        imgEl.src = `https://randomuser.me/api/portraits/${genderPath}/${portraitId}.jpg`;
+      } else if (stage === 2) {
+        imgEl.src = `https://i.pravatar.cc/150?img=${((seedNum - 1) % 70) + 1}`;
+      } else {
+        imgEl.onerror = null;
+        imgEl.src = buildPortraitFallbackSvg(seedNum, isFemale);
+      }
+    }
 
     const TESTIMONY_SLIDES = [
       {
@@ -2466,7 +2549,9 @@
         couple: "Claire & Henrik",
         route: "Matched from London → Stockholm · Together 9 months",
         imgA: "https://randomuser.me/api/portraits/women/26.jpg",
-        imgB: "https://randomuser.me/api/portraits/men/32.jpg"
+        imgB: "https://randomuser.me/api/portraits/men/32.jpg",
+        seedA: 26,
+        seedB: 32
       },
       {
         badge: "Love Across Borders",
@@ -2474,7 +2559,9 @@
         couple: "Mateo & Sofia",
         route: "Connected from Toronto → Madrid · Global Match",
         imgA: "https://randomuser.me/api/portraits/men/45.jpg",
-        imgB: "https://randomuser.me/api/portraits/women/65.jpg"
+        imgB: "https://randomuser.me/api/portraits/women/65.jpg",
+        seedA: 45,
+        seedB: 65
       },
       {
         badge: "Second Chances",
@@ -2482,7 +2569,9 @@
         couple: "Hannah & Liam",
         route: "Matched from Sydney → Dublin · Engaged",
         imgA: "https://randomuser.me/api/portraits/women/19.jpg",
-        imgB: "https://randomuser.me/api/portraits/men/54.jpg"
+        imgB: "https://randomuser.me/api/portraits/men/54.jpg",
+        seedA: 19,
+        seedB: 54
       },
       {
         badge: "Worldwide Connection",
@@ -2490,7 +2579,9 @@
         couple: "Freja & Noah",
         route: "Connected from Oslo → Vancouver · Worldwide Love",
         imgA: "https://randomuser.me/api/portraits/women/52.jpg",
-        imgB: "https://randomuser.me/api/portraits/men/22.jpg"
+        imgB: "https://randomuser.me/api/portraits/men/22.jpg",
+        seedA: 52,
+        seedB: 22
       }
     ];
 
@@ -2510,8 +2601,8 @@
         <p class="testimony-quote">“${slide.quote}”</p>
         <div class="testimony-author-row">
           <div class="testimony-couple-avatars">
-            <img src="${slide.imgA}" alt="${slide.couple}" onerror="this.onerror=null;this.src='${BLANK_AVATAR_DATA}';" />
-            <img src="${slide.imgB}" alt="${slide.couple}" onerror="this.onerror=null;this.src='${BLANK_AVATAR_DATA}';" />
+            <img src="${slide.imgA}" alt="${slide.couple}" onerror="handlePortraitError(this, ${slide.seedA}, true)" />
+            <img src="${slide.imgB}" alt="${slide.couple}" onerror="handlePortraitError(this, ${slide.seedB}, false)" />
           </div>
           <div>
             <div class="testimony-author-name">${slide.couple}</div>
@@ -2904,6 +2995,7 @@
       if (gcashBtn) {
         gcashBtn.style.display = isPhilippinesAccount() ? "flex" : "none";
       }
+      refreshAllAssetImages();
     }
 
     function formatCryptoEquivalent(priceNum, currencyCode, cryptoKey) {
@@ -3081,43 +3173,37 @@
     let nextRealFaceCursor = { women: 1, men: 1 };
 
     function getNextUniqueRealFaceUrl(gender) {
-      const folder = gender === "Female" ? "women" : "men";
+      const isFemale = gender === "Female";
+      const folder = isFemale ? "women" : "men";
       let num = nextRealFaceCursor[folder] || 1;
       let url = `https://randomuser.me/api/portraits/${folder}/${num}.jpg`;
       while (USED_REAL_FACE_URLS.has(url)) {
         num++;
+        if (num > 95) {
+          return {
+            url: `https://i.pravatar.cc/150?img=${((num - 1) % 70) + 1}`,
+            faceSeed: num,
+            isFemale
+          };
+        }
         url = `https://randomuser.me/api/portraits/${folder}/${num}.jpg`;
       }
       USED_REAL_FACE_URLS.add(url);
       nextRealFaceCursor[folder] = num + 1;
-      return url;
+      return { url, faceSeed: num, isFemale };
     }
 
-    function buildUniqueMonogramAvatar(country, initials, indexInCountry) {
-      const cfg = COUNTRY_PROFILES[country] || COUNTRY_PROFILES["United States"];
-      const bgA = cfg.palette[indexInCountry % cfg.palette.length];
-      const bgB = cfg.palette[(indexInCountry + 1) % cfg.palette.length];
-      const accent = cfg.accent;
-      const uid = `${country.replace(/\W+/g, "")}_${indexInCountry}`;
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
-        <defs>
-          <linearGradient id="g_${uid}" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="${bgA}"/>
-            <stop offset="100%" stop-color="${bgB}"/>
-          </linearGradient>
-        </defs>
-        <rect width="96" height="96" rx="48" fill="url(#g_${uid})"/>
-        <circle cx="48" cy="48" r="44" fill="none" stroke="${accent}" stroke-opacity="0.35" stroke-width="2"/>
-        <text x="48" y="54" text-anchor="middle" fill="#ffffff" font-size="24" font-weight="800" font-family="sans-serif">${initials}</text>
-      </svg>`;
-      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
-    }
-
-    function buildAccountPhoto(country, gender, initials, indexInCountry, useRealFace) {
+    function buildAccountPhoto(gender, indexInCountry, useRealFace) {
+      const isFemale = gender === "Female";
       if (useRealFace) {
         return getNextUniqueRealFaceUrl(gender);
       }
-      return buildUniqueMonogramAvatar(country, initials, indexInCountry);
+      const seedNum = indexInCountry + (isFemale ? 10 : 70);
+      return {
+        url: buildPortraitFallbackSvg(seedNum, isFemale),
+        faceSeed: seedNum,
+        isFemale
+      };
     }
 
     function buildDirectory() {
@@ -3137,6 +3223,8 @@
         gender: "Female",
         country: "Philippines",
         img: "./qc.jpg",
+        faceSeed: 1,
+        isFemale: true,
         viewers: "1,428 watching",
         verified: true,
         isLive: true,
@@ -3160,8 +3248,8 @@
           const fName = firstPool[(i * 7 + cIdx * 13) % firstPool.length];
           const lName = cfg.last[(i * 11 + cIdx * 17) % cfg.last.length];
           const fullName = `${fName} ${lName}`;
-          const initials = `${fName[0] || "U"}${lName[0] || ""}`.toUpperCase();
           const useRealFace = (i % 10) < 8;
+          const photoInfo = buildAccountPhoto(gender, i + 1, useRealFace);
           const isLive = (i % 10) < 4;
           const viewersNum = 450 + ((globalId * 1973) % 48000);
           const videosCount = 28 + ((globalId * 37) % 240);
@@ -3172,7 +3260,9 @@
             name: fullName,
             gender,
             country,
-            img: buildAccountPhoto(country, gender, initials, i + 1, useRealFace),
+            img: photoInfo.url,
+            faceSeed: photoInfo.faceSeed,
+            isFemale: photoInfo.isFemale,
             viewers: `${viewersNum.toLocaleString()} watching`,
             verified: globalId % 7 === 0,
             isLive,
@@ -3797,12 +3887,10 @@
 
       document.getElementById("accDetailHeaderTitle").textContent = acc.name;
       const mainPhotoEl = document.getElementById("accDetailMainPhoto");
+      mainPhotoEl.dataset.faceStage = "0";
       mainPhotoEl.src = acc.img;
       mainPhotoEl.alt = acc.name;
-      mainPhotoEl.onerror = () => {
-        mainPhotoEl.onerror = null;
-        mainPhotoEl.src = BLANK_AVATAR_DATA;
-      };
+      mainPhotoEl.onerror = () => handlePortraitError(mainPhotoEl, acc.faceSeed || 1, acc.isFemale !== false);
 
       document.getElementById("accDetailName").textContent = acc.name;
       document.getElementById("accDetailBadge").innerHTML = renderFbBadgeHtml(acc.verified);
@@ -3829,7 +3917,7 @@
         const label = isVid ? `▶ Video #${idx + 1}` : `🖼 Photo #${idx + 1}`;
         return `
           <div class="acc-locked-tile" onclick="handleLockedAccountMediaClick('${isVid ? "videos" : "photos"}')">
-            <img src="${acc.img}" alt="${label}" onerror="this.onerror=null;this.src='${BLANK_AVATAR_DATA}';" />
+            <img src="${acc.img}" alt="${label}" onerror="handlePortraitError(this, ${(acc.faceSeed || 1) + idx}, ${acc.isFemale !== false})" />
             <div class="acc-locked-tile-badge">
               <span>🔒</span>
               <span>${label}</span>
@@ -3932,7 +4020,7 @@
       return `
         <div class="model-card">
           <div class="model-left" onclick="openAccountProfileByName('${safeName}')">
-            <img class="model-avatar" src="${m.img}" alt="${m.name}" onerror="this.onerror=null;this.src='${BLANK_AVATAR_DATA}';" />
+            <img class="model-avatar" src="${m.img}" alt="${m.name}" onerror="handlePortraitError(this, ${m.faceSeed || 1}, ${m.isFemale !== false})" />
             <div>
               <div class="model-name">${m.name}${renderFbBadgeHtml(m.verified)}</div>
               <div class="model-meta">${m.gender} · ${m.country}</div>
@@ -4144,10 +4232,7 @@
 
       const avatarEl = document.getElementById("activeChatModelAvatar");
       avatarEl.src = activeChatModel.img;
-      avatarEl.onerror = () => {
-        avatarEl.onerror = null;
-        avatarEl.src = BLANK_AVATAR_DATA;
-      };
+      avatarEl.onerror = () => handlePortraitError(avatarEl, activeChatModel.faceSeed || 1, activeChatModel.isFemale !== false);
 
       const isSub = Boolean(currentUser && currentUser.isSubscribed);
       document.getElementById("chatSubscribeGateBanner").style.display = isSub ? "none" : "block";
@@ -4331,6 +4416,7 @@
     function showStep(stepId) {
       document.querySelectorAll("#paymentFullPage .sub-step").forEach(s => s.classList.remove("active"));
       document.getElementById(stepId).classList.add("active");
+      refreshAllAssetImages();
     }
 
     function openFullSubscriptionPage() {
@@ -4339,6 +4425,7 @@
       connectPrivateChatStream();
       showStep("stepSelectPlan");
       document.getElementById("paymentFullPage").classList.add("active");
+      refreshAllAssetImages();
     }
 
     function closeFullSubscriptionPage() {
@@ -4878,6 +4965,8 @@
       otpModal.style.display = "none";
       resetOtpModalToEntry();
     });
+
+    refreshAllAssetImages();
 
     if (!isInstalledPwa) {
       showScreen("landingScreen");
