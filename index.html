@@ -16,7 +16,7 @@
     }
 
     body {
-      background-color: #0b0b0f;
+      background-color: #06060a;
       color: #ffffff;
       display: flex;
       justify-content: center;
@@ -30,7 +30,7 @@
       max-width: 430px;
       height: 100vh;
       max-height: 860px;
-      background: #09090b;
+      background: #07070c;
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -48,15 +48,7 @@
       display: flex;
     }
 
-    /* ================= 18+ GATE & NO-SCROLL FULL-BLEED LANDING ================= */
-    .gate-screen {
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      padding: 28px 22px;
-      background: radial-gradient(circle at top, #1f1018 0%, #09090b 65%);
-    }
-
+    /* ================= REFINED NO-SCROLL HOME LANDING ================= */
     .landing-screen {
       position: relative;
       width: 100%;
@@ -65,7 +57,7 @@
       justify-content: flex-start;
       align-items: stretch;
       text-align: left;
-      padding: 22px 20px 24px;
+      padding: 20px 18px 20px;
       background: #07070c;
     }
 
@@ -75,7 +67,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      opacity: 0.42;
+      opacity: 0.45;
       pointer-events: none;
       z-index: 0;
     }
@@ -84,9 +76,9 @@
       position: absolute;
       inset: 0;
       background:
-        radial-gradient(circle at 85% 12%, rgba(225, 29, 72, 0.28), transparent 48%),
-        radial-gradient(circle at 15% 45%, rgba(79, 70, 229, 0.22), transparent 52%),
-        linear-gradient(180deg, rgba(7, 7, 12, 0.66) 0%, rgba(7, 7, 12, 0.78) 55%, rgba(7, 7, 12, 0.94) 100%);
+        radial-gradient(circle at 90% 10%, rgba(244, 63, 94, 0.24), transparent 46%),
+        radial-gradient(circle at 10% 38%, rgba(56, 189, 248, 0.14), transparent 48%),
+        linear-gradient(180deg, rgba(7, 7, 12, 0.56) 0%, rgba(7, 7, 12, 0.72) 52%, rgba(7, 7, 12, 0.94) 100%);
       pointer-events: none;
       z-index: 1;
     }
@@ -98,72 +90,104 @@
       display: flex;
       flex-direction: column;
       justify-content: flex-start;
-      gap: 16px;
+      gap: 14px;
       overflow: hidden;
     }
 
-    .landing-header-row {
+    .landing-brand-bar {
       display: flex;
       align-items: center;
-      gap: 12px;
+      justify-content: space-between;
       padding: 10px 12px;
       border-radius: 18px;
-      background: rgba(15, 15, 23, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      backdrop-filter: blur(10px);
+      background: rgba(16, 16, 25, 0.74);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(14px);
     }
 
-    .landing-hero-panel {
-      background: rgba(14, 14, 22, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+    .landing-brand-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .landing-app-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      object-fit: contain;
+      object-position: center;
+      background: #111118;
+      padding: 4px;
+      display: block;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .landing-edition-pill {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: #e4e4e7;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 5px 9px;
+      border-radius: 999px;
+    }
+
+    .landing-hero-card {
+      background: linear-gradient(155deg, rgba(20, 20, 31, 0.84) 0%, rgba(12, 12, 19, 0.88) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 22px;
-      padding: 18px 16px;
-      backdrop-filter: blur(12px);
+      padding: 18px 16px 16px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
     }
 
     .landing-kicker {
       display: inline-block;
       font-size: 10px;
       font-weight: 800;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.85px;
       text-transform: uppercase;
       color: #fda4af;
-      background: rgba(225, 29, 72, 0.22);
-      border: 1px solid rgba(244, 63, 94, 0.45);
+      background: rgba(225, 29, 72, 0.2);
+      border: 1px solid rgba(244, 63, 94, 0.42);
       padding: 4px 10px;
       border-radius: 999px;
       margin-bottom: 10px;
     }
 
     .landing-catchphrase {
-      font-size: 23px;
-      line-height: 1.22;
+      font-size: 22px;
+      line-height: 1.24;
       font-weight: 900;
       color: #ffffff;
       margin-bottom: 14px;
       letter-spacing: -0.25px;
     }
 
-    .landing-download-cta {
+    .landing-download-btn {
       width: 100%;
       padding: 15px 18px;
       border: none;
       border-radius: 14px;
-      background: linear-gradient(135deg, #f43f5e 0%, #e11d48 55%, #be123c 100%);
+      background: linear-gradient(135deg, #fb7185 0%, #e11d48 52%, #be123c 100%);
       color: #ffffff;
       font-size: 15px;
       font-weight: 800;
       letter-spacing: 0.2px;
       cursor: pointer;
-      box-shadow: 0 10px 24px rgba(225, 29, 72, 0.36);
+      box-shadow: 0 12px 26px rgba(225, 29, 72, 0.35);
     }
 
-    .landing-live-banner {
-      background: linear-gradient(135deg, rgba(38, 13, 27, 0.88) 0%, rgba(17, 17, 27, 0.88) 100%);
-      border: 1px solid rgba(244, 63, 94, 0.36);
+    .landing-live-card {
+      background: linear-gradient(140deg, rgba(44, 14, 30, 0.88) 0%, rgba(15, 15, 24, 0.9) 100%);
+      border: 1px solid rgba(244, 63, 94, 0.35);
       border-radius: 20px;
       padding: 15px 16px;
-      backdrop-filter: blur(10px);
+      backdrop-filter: blur(14px);
     }
 
     .landing-live-badge {
@@ -173,7 +197,7 @@
       font-size: 11px;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.65px;
       color: #fda4af;
       margin-bottom: 6px;
     }
@@ -190,31 +214,6 @@
       font-weight: 800;
       color: #ffffff;
       line-height: 1.35;
-    }
-
-    .badge-18 {
-      display: inline-block;
-      background: #e11d48;
-      color: #fff;
-      font-weight: 800;
-      font-size: 14px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      margin-bottom: 14px;
-    }
-
-    .gate-title {
-      font-size: 24px;
-      font-weight: 800;
-      margin-bottom: 10px;
-    }
-
-    .gate-desc {
-      font-size: 14px;
-      color: #a1a1aa;
-      line-height: 1.5;
-      max-width: 320px;
-      margin: 0 auto 22px;
     }
 
     .btn-primary {
@@ -245,7 +244,6 @@
       margin-bottom: 10px;
     }
 
-    /* Full logo shown intact without cropping */
     .app-brand-logo {
       width: 88px;
       height: 88px;
@@ -254,18 +252,6 @@
       object-position: center;
       background: #121218;
       padding: 6px;
-      display: block;
-      flex-shrink: 0;
-    }
-
-    .landing-app-icon {
-      width: 56px;
-      height: 56px;
-      border-radius: 14px;
-      object-fit: contain;
-      object-position: center;
-      background: #121218;
-      padding: 5px;
       display: block;
       flex-shrink: 0;
     }
@@ -1634,42 +1620,36 @@
 
   <div class="app-container">
 
-    <!-- 1. 18+ AGE CHECK -->
-    <div class="screen gate-screen active" id="ageGateScreen">
-      <div class="badge-18">18+ ADULTS ONLY</div>
-      <div class="gate-title">Are you 18 years or older?</div>
-      <p class="gate-desc">You must confirm that you are at least 18 years of age to access this platform.</p>
-      <button class="btn-primary" id="ageYesBtn">Yes, I am 18 or above</button>
-      <button class="btn-secondary" id="ageNoBtn">No, Exit</button>
-    </div>
-
-    <!-- 2. NO-SCROLL FULL-BLEED HOME LANDING PAGE -->
-    <div class="screen landing-screen" id="landingScreen">
+    <!-- FIRST AND ONLY HOME LANDING PAGE (NO 18+ GATE) -->
+    <div class="screen landing-screen active" id="landingScreen">
       <video class="landing-bg-video" src="./liveappchat.mp4" autoplay muted loop playsinline preload="auto"></video>
       <div class="landing-scrim"></div>
       <div class="landing-stage">
-        <div class="landing-header-row">
-          <img src="./icon.png" alt="Live App" class="landing-app-icon" onerror="this.onerror=null;this.src='./logo.png';" />
-          <div>
-            <div style="font-size:17px; font-weight:800; color:#fff;">Live App</div>
-            <div style="font-size:12px; color:#a1a1aa;">Official Mobile App</div>
+        <div class="landing-brand-bar">
+          <div class="landing-brand-left">
+            <img src="./icon.png" alt="Live App" class="landing-app-icon" onerror="this.onerror=null;this.src='./logo.png';" />
+            <div>
+              <div style="font-size:17px; font-weight:800; color:#fff;">Live App</div>
+              <div style="font-size:12px; color:#a1a1aa;">Official Mobile App</div>
+            </div>
           </div>
+          <span class="landing-edition-pill">Mobile App</span>
         </div>
 
-        <div class="landing-hero-panel">
+        <div class="landing-hero-card">
           <div class="landing-kicker">Global Live &amp; Chat</div>
           <h1 class="landing-catchphrase">Choose the right one for you from the million users on Live App.</h1>
-          <button class="landing-download-cta" id="downloadAppBtn">Download App</button>
+          <button class="landing-download-btn" id="downloadAppBtn">Download App</button>
         </div>
 
-        <div class="landing-live-banner">
+        <div class="landing-live-card">
           <div class="landing-live-badge"><span class="landing-live-dot"></span> Go Live · 24 Hrs Live Stream</div>
           <div class="landing-live-title">Go live, chat, and connect with lovers on Live App</div>
         </div>
       </div>
     </div>
 
-    <!-- 3. WELCOME TO LIVE APP (INSIDE INSTALLED / DOWNLOADED APP) -->
+    <!-- 2. WELCOME TO LIVE APP (INSIDE INSTALLED / DOWNLOADED APP) -->
     <div class="screen top-flow-screen" id="welcomeScreen" style="align-items:center; text-align:center; justify-content:center;">
       <img src="./icon.png" alt="Live App" class="app-brand-logo" onerror="this.onerror=null;this.src='./logo.png';" style="margin-bottom: 14px;" />
       <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 22px;">Welcome to Live App</h2>
@@ -1677,7 +1657,7 @@
       <button class="btn-secondary" id="goLoginBtn">Login</button>
     </div>
 
-    <!-- 4. CREATE ACCOUNT FLOW -->
+    <!-- 3. CREATE ACCOUNT FLOW -->
     <div class="screen top-flow-screen" id="createAccountScreen">
       <div class="signup-step active" id="signupStepName">
         <div class="page-heading">What's your name?</div>
@@ -1770,7 +1750,7 @@
       </div>
     </div>
 
-    <!-- 5. ADD PROFILE PICTURE PAGE -->
+    <!-- 4. ADD PROFILE PICTURE PAGE -->
     <div class="screen top-flow-screen" id="profilePhotoScreen">
       <div class="photo-picker-wrap">
         <div class="page-heading" style="margin-bottom:8px;">Add profile picture</div>
@@ -1785,7 +1765,7 @@
       </div>
     </div>
 
-    <!-- 6. LOGIN PAGE -->
+    <!-- 5. LOGIN PAGE -->
     <div class="screen top-flow-screen" id="loginScreen">
       <div class="login-phone-display" id="loginPhoneDisplay">+1 202 555 0148</div>
       <input class="field-input" id="loginPhoneEditInput" type="tel" placeholder="Enter phone number" style="display:none; text-align:center; font-weight:700; margin-top:8px;" />
@@ -1809,7 +1789,7 @@
       <div class="err-text" id="loginError"></div>
     </div>
 
-    <!-- 7. SUSPENDED ACCOUNT SCREEN -->
+    <!-- 6. SUSPENDED ACCOUNT SCREEN -->
     <div class="screen suspended-screen" id="suspendedScreen">
       <div class="suspended-card">
         <div class="suspended-icon">!</div>
@@ -1825,7 +1805,7 @@
       </div>
     </div>
 
-    <!-- 8. MAIN APP HOME FEED + LIVE + MODEL SEARCH CHAT -->
+    <!-- 7. MAIN APP HOME FEED + LIVE + MODEL SEARCH CHAT -->
     <div class="screen" id="mainAppScreen">
       <div class="app-top-greeting">
         <div class="greeting-text" id="greetingText">Live App</div>
@@ -3091,22 +3071,6 @@
       document.querySelectorAll(".signup-step").forEach(s => s.classList.remove("active"));
       document.getElementById(stepId).classList.add("active");
     }
-
-    document.getElementById("ageYesBtn").addEventListener("click", () => {
-      localStorage.setItem("age18Confirmed", "1");
-      if (currentUser && currentUser.firstName) {
-        enterMainApp(currentUser);
-      } else if (isInstalledApp) {
-        showScreen("welcomeScreen");
-      } else {
-        showScreen("landingScreen");
-      }
-    });
-
-    document.getElementById("ageNoBtn").addEventListener("click", () => {
-      window.close();
-      document.body.innerHTML = "<div style='color:#fff;padding:40px;text-align:center;font-family:sans-serif;'>Access restricted to 18+ users.</div>";
-    });
 
     document.getElementById("downloadAppBtn").addEventListener("click", async () => {
       if (deferredPrompt) {
@@ -4566,14 +4530,12 @@
       resetOtpModalToEntry();
     });
 
-    if (localStorage.getItem("age18Confirmed") === "1") {
-      if (currentUser && currentUser.firstName) {
-        enterMainApp(currentUser);
-      } else if (isInstalledApp) {
-        showScreen("welcomeScreen");
-      } else {
-        showScreen("landingScreen");
-      }
+    if (currentUser && currentUser.firstName) {
+      enterMainApp(currentUser);
+    } else if (isInstalledApp) {
+      showScreen("welcomeScreen");
+    } else {
+      showScreen("landingScreen");
     }
   </script>
 </body>
