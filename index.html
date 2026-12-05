@@ -2480,6 +2480,9 @@
   </div>
 
   <script>
+    const STARTUP_MAX_MS = 2000;
+    let startupSettled = false;
+
     const RESOLVED_ASSET_PATHS = {};
     function getAssetCandidateList(filename) {
       const clean = (filename || "").replace(/^\.?\//, "");
@@ -2571,7 +2574,7 @@
       deferredPrompt = null;
     });
 
-    /* ================= REGION-ACCURATE PORTRAIT + UNIQUE 68 UPLOADED IMAGES (NO REPEATED FACES) ================= */
+    /* ================= REGION-ACCURATE PORTRAIT + UNIQUE 68 UPLOADED IMAGES ================= */
     const REGION_TONES = {
       eastAsia: {
         skin: ["#f7d7c4", "#f3cbb6", "#ecd0bd", "#e5c1a8", "#f5d3be", "#e9c4ae"],
@@ -3392,6 +3395,7 @@
 
     let MODELS = null;
     let directoryBuildState = null;
+    let backgroundWarmupStarted = false;
 
     function createDirectoryBuilderState() {
       const countries = Object.keys(COUNTRY_PROFILES);
@@ -3431,7 +3435,7 @@
       };
     }
 
-    function stepDirectoryBuild(maxItems = 2500) {
+    function stepDirectoryBuild(maxItems = 24) {
       if (MODELS) return MODELS;
       if (!directoryBuildState) {
         directoryBuildState = createDirectoryBuilderState();
@@ -3449,7 +3453,8 @@
         const shuffledLastNames = deterministicShuffle(cfg.last, 1201 + st.cIdx);
 
         const countryItems = [];
-        for (let i = 0; i < countForCountry; i++) {
+        const batchLimit = Math.min(countForCountry, maxItems - processed);
+        for (let i = 0; i < batchLimit; i++) {
           const isFemale = i % 2 === 0;
           const gender = isFemale ? "Female" : "Male";
           const firstPool = isFemale ? shuffledFemaleNames : shuffledMaleNames;
@@ -3506,7 +3511,10 @@
           ? deterministicShuffle(countryItems, 4242 + st.cIdx)
           : countryItems;
         st.list.push(...orderedCountryItems);
-        st.cIdx++;
+
+        if (batchLimit >= countForCountry) {
+          st.cIdx++;
+        }
       }
 
       if (st.cIdx >= st.countries.length) {
@@ -3518,25 +3526,22 @@
       return st.list;
     }
 
-    function ensureModelsDirectory() {
+    function ensureModelsDirectory(maxSlice = 24) {
       if (MODELS) return MODELS;
-      return stepDirectoryBuild(100000);
+      return stepDirectoryBuild(maxSlice);
     }
 
     function scheduleBackgroundDirectoryWarmup() {
-      if (MODELS) return;
+      if (backgroundWarmupStarted || MODELS) return;
+      backgroundWarmupStarted = true;
       const runSlice = () => {
         if (MODELS) return;
-        stepDirectoryBuild(6000);
+        stepDirectoryBuild(1200);
         if (!MODELS) {
-          setTimeout(runSlice, 30);
+          setTimeout(runSlice, 80);
         }
       };
-      if (typeof requestIdleCallback === "function") {
-        requestIdleCallback(runSlice, { timeout: 250 });
-      } else {
-        setTimeout(runSlice, 60);
-      }
+      setTimeout(runSlice, 1200);
     }
 
     let activeSearchGenderFilter = "all";
@@ -3619,6 +3624,7 @@
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
       const targetEl = document.getElementById(screenId);
       if (targetEl) targetEl.classList.add("active");
+      startupSettled = true;
     }
 
     function showSignupStep(stepId) {
@@ -4046,14 +4052,12 @@
       if (!mainAppEnteredOnce) {
         mainAppEnteredOnce = true;
         renderTestimonySlideshow();
-        setTimeout(() => {
-          renderModels(document.getElementById("modelSearchInput").value || "");
-          scheduleBackgroundDirectoryWarmup();
-        }, 0);
+        renderModels(document.getElementById("modelSearchInput").value || "");
+        scheduleBackgroundDirectoryWarmup();
       }
       setTimeout(() => {
         connectPrivateChatStream();
-      }, 450);
+      }, 900);
     }
 
     function syncProfileSubscriptionUi() {
@@ -4137,7 +4141,7 @@
     });
 
     function openAccountProfileByName(encodedName) {
-      const directory = ensureModelsDirectory();
+      const directory = ensureModelsDirectory(120);
       const targetName = decodeURIComponent(encodedName);
       const acc = directory.find(m => m.name === targetName) || directory[0];
       if (!acc) return;
@@ -4261,7 +4265,7 @@
     }
 
     function getBalancedSuggestedAccounts(countryName, limit = 6) {
-      const directory = ensureModelsDirectory();
+      const directory = ensureModelsDirectory(36);
       const target = (countryName || userCountry || "United States").trim().toLowerCase();
       const pool = directory.filter(m => m.country.toLowerCase() === target && m.name !== "QC Bae");
       const sourcePool = pool.length ? pool : directory.filter(m => m.name !== "QC Bae");
@@ -4271,7 +4275,7 @@
         if (activeSearchGenderFilter === "Male") {
           return sourcePool.filter(m => m.gender === "Male").slice(0, limit);
         }
-        return pinayPool.slice(0, limit);
+        return (pinayPool.length ? pinayPool : sourcePool).slice(0, limit);
       }
 
       const females = sourcePool.filter(m => m.gender === "Female");
@@ -4286,11 +4290,11 @@
         if (females[i]) balanced.push(females[i]);
         if (males[i] && balanced.length < limit) balanced.push(males[i]);
       }
-      return balanced;
+      return balanced.length ? balanced : sourcePool.slice(0, limit);
     }
 
     function getMatchingAccounts(query) {
-      const directory = ensureModelsDirectory();
+      const directory = ensureModelsDirectory(4000);
       const q = (query || "").trim().toLowerCase();
       const activeCountry = (userCountry || "United States").trim().toLowerCase();
       const searchingPhilippines = q.includes("philippines") || q.includes("pinay") || activeCountry === "philippines";
@@ -4402,7 +4406,7 @@
     }
 
     function openModelLiveByName(encodedName) {
-      const directory = ensureModelsDirectory();
+      const directory = ensureModelsDirectory(120);
       const targetName = decodeURIComponent(encodedName);
       const model = directory.find(m => m.name === targetName);
 
@@ -4533,7 +4537,7 @@
     });
 
     function openDirectModelChat(encodedName) {
-      const directory = ensureModelsDirectory();
+      const directory = ensureModelsDirectory(120);
       const targetName = decodeURIComponent(encodedName);
       activeChatModel = directory.find(m => m.name === targetName) || getBalancedSuggestedAccounts(userCountry, 1)[0] || directory[0];
 
@@ -5292,20 +5296,33 @@
       resetOtpModalToEntry();
     });
 
-    if (!isInstalledPwa) {
-      refreshAllAssetImages();
-      showScreen("landingScreen");
-    } else if (currentUser && currentUser.firstName) {
-      enterMainApp(currentUser);
-    } else {
-      showScreen("welcomeScreen");
+    function runInitialStartup() {
+      if (!isInstalledPwa) {
+        showScreen("landingScreen");
+        setTimeout(refreshAllAssetImages, 150);
+      } else if (currentUser && currentUser.firstName) {
+        enterMainApp(currentUser);
+      } else {
+        showScreen("welcomeScreen");
+      }
     }
 
-    if ("serviceWorker" in navigator) {
-      setTimeout(() => {
-        navigator.serviceWorker.register("/sw.js").catch(() => {});
-      }, 400);
-    }
+    runInitialStartup();
+    updateCalculatedAge();
+    syncPhoneFormatHint();
+    renderCurrencyPlans();
+
+    setTimeout(() => {
+      if (!startupSettled) {
+        runInitialStartup();
+      }
+    }, STARTUP_MAX_MS);
+
+    window.addEventListener("load", () => {
+      if (!startupSettled) {
+        runInitialStartup();
+      }
+    });
   </script>
 </body>
 </html>
