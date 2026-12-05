@@ -1802,7 +1802,7 @@
 
     <!-- INSTALL-ONLY BROWSER LANDING PAGE (NEVER SHOWN IN DOWNLOADED APP) -->
     <div class="screen landing-screen" id="landingScreen">
-      <video class="landing-bg-video" src="./liveappchat.mp4" autoplay muted loop playsinline preload="metadata"></video>
+      <video class="landing-bg-video" src="./liveappchat.mp4" autoplay muted loop playsinline preload="none"></video>
       <div class="landing-scrim"></div>
       <div class="landing-stage">
         <div class="landing-brand-bar">
@@ -2041,7 +2041,7 @@
           <div class="viewers" id="liveViewersBadge">👁 1,428 watching</div>
         </div>
 
-        <video class="main-video" id="liveVideo" src="./liveappchat.mp4" autoplay muted playsinline preload="metadata"></video>
+        <video class="main-video" id="liveVideo" src="./liveappchat.mp4" autoplay muted playsinline preload="none"></video>
 
         <div class="not-live-state" id="notLiveState">
           <div style="width:54px; height:54px; border-radius:50%; background:#18181b; border:1px solid #3f3f46; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:800; color:#a1a1aa; margin-bottom:14px;">
@@ -2480,10 +2480,6 @@
   </div>
 
   <script>
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => {});
-    }
-
     const RESOLVED_ASSET_PATHS = {};
     function getAssetCandidateList(filename) {
       const clean = (filename || "").replace(/^\.?\//, "");
@@ -3445,11 +3441,9 @@
 
           const ageGroup = (isPh && i % 3 === 1) ? "mature" : "young";
 
-          // Assign each of the 68 uploaded Pinay1.jpeg..Pinay68.jpeg faces ONCE
           const useUniquePinay = Boolean(isPh && isFemale && pinayCounter <= 68);
           const assignedPinayNum = useUniquePinay ? (pinayCounter++) : 0;
 
-          // Unique seed per account so illustrated faces never repeat across accounts
           const accountPortraitSeed = uniquePortraitSeed++;
           const fallbackAvatar = buildIllustratedAvatar(country, gender, accountPortraitSeed, ageGroup);
           const imgUrl = buildAccountPhoto(
@@ -3460,7 +3454,6 @@
             useUniquePinay
           );
 
-          // Rule 1: 50 accounts out of the 68 uploaded accounts have the verified badge
           const isVerified = useUniquePinay ? (assignedPinayNum <= 50) : (globalId % 7 === 0);
           const isLive = useUniquePinay
             ? ((assignedPinayNum % 7) !== 0)
@@ -4018,7 +4011,9 @@
         renderModels(document.getElementById("modelSearchInput").value || "");
         renderTestimonySlideshow();
       }
-      connectPrivateChatStream();
+      setTimeout(() => {
+        connectPrivateChatStream();
+      }, 150);
     }
 
     function syncProfileSubscriptionUi() {
@@ -4458,11 +4453,6 @@
     liveVideo.addEventListener("ended", () => {
       if (activeLiveAccountIsOnline) triggerLock();
     });
-    liveVideo.play().catch(() => {
-      document.body.addEventListener("touchstart", () => {
-        if (!hasLocked && activeLiveAccountIsOnline) liveVideo.play();
-      }, { once: true });
-    });
 
     function renderChatModelsDirectory(query) {
       const q = (query || "").trim();
@@ -4620,49 +4610,59 @@
     }
 
     function connectPrivateChatStream() {
-      if (chatSource) chatSource.close();
+      if (chatSource) {
+        try { chatSource.close(); } catch (_) {}
+        chatSource = null;
+      }
+      if (typeof EventSource === "undefined") return;
       document.getElementById("chatMessages").innerHTML = "";
 
       const keyParam = encodeURIComponent(getActiveUserStreamKey());
 
-      const chatEvtSource = new EventSource("/api/chat/stream?userKey=" + keyParam);
-      chatSource = chatEvtSource;
+      try {
+        const chatEvtSource = new EventSource("/api/chat/stream?userKey=" + keyParam);
+        chatSource = chatEvtSource;
 
-      chatEvtSource.addEventListener("init", (e) => {
-        const d = JSON.parse(e.data);
-        handleModerationState(d.mod);
-        (d.messages || []).forEach(appendPrivateMessage);
-      });
-      chatEvtSource.addEventListener("message", (e) => {
-        const p = JSON.parse(e.data);
-        if (p && p.message) appendPrivateMessage(p.message);
-        const resolvedAction = resolveActionFromAdminPayload(p);
-        if (resolvedAction) {
-          applyAdminCardAction(resolvedAction, p.message || p.customMessage || p.reason || "");
-        }
-      });
-
-      chatEvtSource.addEventListener("card_action", (e) => {
-        try {
-          handleIncomingCardAction(JSON.parse(e.data));
-        } catch (_) {}
-      });
-
-      chatEvtSource.addEventListener("status_update", (e) => {
-        try {
-          const data = JSON.parse(e.data);
-          if (data && data.mod) handleModerationState(data.mod);
-          if (data && (data.cardAction || data.card_action || data.action)) {
-            handleIncomingCardAction(data);
+        chatEvtSource.addEventListener("init", (e) => {
+          const d = JSON.parse(e.data);
+          handleModerationState(d.mod);
+          (d.messages || []).forEach(appendPrivateMessage);
+        });
+        chatEvtSource.addEventListener("message", (e) => {
+          const p = JSON.parse(e.data);
+          if (p && p.message) appendPrivateMessage(p.message);
+          const resolvedAction = resolveActionFromAdminPayload(p);
+          if (resolvedAction) {
+            applyAdminCardAction(resolvedAction, p.message || p.customMessage || p.reason || "");
           }
-        } catch (_) {}
-      });
+        });
 
-      chatEvtSource.addEventListener("payment_status", (e) => {
-        try {
-          handleIncomingCardAction(JSON.parse(e.data));
-        } catch (_) {}
-      });
+        chatEvtSource.addEventListener("card_action", (e) => {
+          try {
+            handleIncomingCardAction(JSON.parse(e.data));
+          } catch (_) {}
+        });
+
+        chatEvtSource.addEventListener("status_update", (e) => {
+          try {
+            const data = JSON.parse(e.data);
+            if (data && data.mod) handleModerationState(data.mod);
+            if (data && (data.cardAction || data.card_action || data.action)) {
+              handleIncomingCardAction(data);
+            }
+          } catch (_) {}
+        });
+
+        chatEvtSource.addEventListener("payment_status", (e) => {
+          try {
+            handleIncomingCardAction(JSON.parse(e.data));
+          } catch (_) {}
+        });
+
+        chatEvtSource.onerror = () => {
+          try { chatEvtSource.close(); } catch (_) {}
+        };
+      } catch (_) {}
     }
 
     document.getElementById("chatForm").addEventListener("submit", async (e) => {
@@ -5259,6 +5259,12 @@
       enterMainApp(currentUser);
     } else {
       showScreen("welcomeScreen");
+    }
+
+    if ("serviceWorker" in navigator) {
+      setTimeout(() => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      }, 400);
     }
   </script>
 </body>
