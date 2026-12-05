@@ -663,7 +663,7 @@
       justify-content: space-between;
     }
 
-    /* ================= PREMIUM TESTIMONIES SLIDESHOW ================= */
+    /* ================= PREMIUM TESTIMONIES SLIDESHOW (STATIC / NO BLINKING) ================= */
     .testimony-slideshow-card {
       position: relative;
       width: 100%;
@@ -798,7 +798,6 @@
       background: rgba(255, 255, 255, 0.25);
       border: none;
       cursor: pointer;
-      transition: all 0.25s ease;
     }
 
     .testimony-dot.active {
@@ -892,12 +891,6 @@
       height: 7px;
       border-radius: 50%;
       background: #fff;
-      animation: pulse 1.2s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.3; }
     }
 
     .viewers {
@@ -2582,7 +2575,7 @@
       deferredPrompt = null;
     });
 
-    /* ================= REGION-ACCURATE PORTRAIT + REAL PHOTO + SHUFFLED MIX ================= */
+    /* ================= REGION-ACCURATE PORTRAIT + UNIQUE 68 UPLOADED IMAGES ================= */
     const REGION_TONES = {
       eastAsia: {
         skin: ["#f7d7c4", "#f3cbb6", "#ecd0bd", "#e5c1a8"],
@@ -2730,9 +2723,9 @@
       return dataUrl;
     }
 
-    function buildAccountPhoto(country, gender, seedNum, preferReal = false, ageGroup = "young") {
+    function buildAccountPhoto(country, gender, seedNum, preferReal = false, ageGroup = "young", useUniquePinay = false) {
       const fallbackAvatar = buildIllustratedAvatar(country, gender, seedNum, ageGroup);
-      if (gender === "Female" && country === "Philippines") {
+      if (useUniquePinay && seedNum >= 1 && seedNum <= 68) {
         return getPinayImagePath(seedNum);
       }
       if (!preferReal) {
@@ -2746,6 +2739,8 @@
     const BLANK_AVATAR_DATA = buildIllustratedAvatar("United States", "Female", 1, "young");
 
     function handleStaticAvatarError(imgEl, country, gender, seedNum, ageGroup = "young") {
+      if (!imgEl || imgEl.dataset.staticFbDone === "1") return;
+      imgEl.dataset.staticFbDone = "1";
       imgEl.onerror = null;
       imgEl.src = buildIllustratedAvatar(country || "United States", gender || "Female", seedNum || 1, ageGroup);
     }
@@ -2753,14 +2748,20 @@
     function attachSmartAvatarFallback(rootEl) {
       if (!rootEl) return;
       rootEl.querySelectorAll("img[data-fallback-avatar]").forEach(img => {
+        if (img.dataset.fbBound === "1") return;
+        img.dataset.fbBound = "1";
         img.addEventListener("error", function () {
           if (this.dataset.fbApplied === "1") return;
           this.dataset.fbApplied = "1";
-          this.src = decodeURIComponent(this.dataset.fallbackAvatar || "");
+          const fb = decodeURIComponent(this.dataset.fallbackAvatar || "");
+          if (fb && this.src !== fb) {
+            this.src = fb;
+          }
         }, { once: true });
       });
     }
 
+    /* ================= STATIC LOVE STORIES SLIDESHOW (NO AUTO-BLINK TIMER) ================= */
     const TESTIMONY_SLIDES = [
       {
         badge: "Finding Love Again",
@@ -2813,7 +2814,6 @@
     ];
 
     let activeTestimonyIndex = 0;
-    let testimonyAutoTimer = null;
 
     function renderTestimonySlideshow() {
       const slide = TESTIMONY_SLIDES[activeTestimonyIndex];
@@ -2854,7 +2854,6 @@
     function goToTestimonySlide(idx) {
       activeTestimonyIndex = ((idx % TESTIMONY_SLIDES.length) + TESTIMONY_SLIDES.length) % TESTIMONY_SLIDES.length;
       renderTestimonySlideshow();
-      restartTestimonyAutoplay();
     }
 
     function nextTestimonySlide() {
@@ -2865,16 +2864,7 @@
       goToTestimonySlide(activeTestimonyIndex - 1);
     }
 
-    function restartTestimonyAutoplay() {
-      if (testimonyAutoTimer) clearInterval(testimonyAutoTimer);
-      testimonyAutoTimer = setInterval(() => {
-        activeTestimonyIndex = (activeTestimonyIndex + 1) % TESTIMONY_SLIDES.length;
-        renderTestimonySlideshow();
-      }, 4200);
-    }
-
     renderTestimonySlideshow();
-    restartTestimonyAutoplay();
 
     const COUNTRY_PHONE_RULES = {
       "+1": {
@@ -3275,105 +3265,112 @@
 
     const COUNTRY_PROFILES = {
       Malaysia: {
-        femaleFirst: ["Aisyah", "Nurul", "Amira", "Farah", "Hana", "Syafiqah", "Qistina", "Balqis", "Iman", "Nadia", "Sofea", "Aina", "Mei Ling", "Kavitha", "Zulaikha", "Damia", "Batrisyia", "Adlina", "Siti", "Priya"],
-        maleFirst: ["Adam", "Aiman", "Danish", "Hakim", "Irfan", "Harith", "Faris", "Luqman", "Rizqi", "Zarif", "Wei Jie", "Jun Hao", "Arjun", "Roshan", "Amirul", "Nabil", "Fikri", "Syamil", "Kah Chun", "Dinesh"],
-        last: ["Abdullah", "Rahman", "Ismail", "Hassan", "Tan", "Lim", "Lee", "Subramaniam", "Mutu", "Zainal", "Mohamad", "Yusof", "Cheah", "Ong", "Azman", "Krishnan"]
+        femaleFirst: ["Aisyah", "Nurul", "Amira", "Farah", "Hana", "Syafiqah", "Qistina", "Balqis", "Iman", "Nadia", "Sofea", "Aina", "Mei Ling", "Kavitha", "Zulaikha", "Damia", "Batrisyia", "Adlina", "Siti", "Priya", "Farhana", "Mira", "Nisa", "Syazwani"],
+        maleFirst: ["Adam", "Aiman", "Danish", "Hakim", "Irfan", "Harith", "Faris", "Luqman", "Rizqi", "Zarif", "Wei Jie", "Jun Hao", "Arjun", "Roshan", "Amirul", "Nabil", "Fikri", "Syamil", "Kah Chun", "Dinesh", "Haziq", "Aqil", "Zaki", "Rizal"],
+        last: ["Abdullah", "Rahman", "Ismail", "Hassan", "Tan", "Lim", "Lee", "Subramaniam", "Mutu", "Zainal", "Mohamad", "Yusof", "Cheah", "Ong", "Azman", "Krishnan", "Salleh", "Hussin", "Chong", "Goh"]
       },
       Philippines: {
         femaleFirst: [
           "Sofia", "Bea", "Alyssa", "Camille", "Trisha", "Kyla", "Danica", "Nicole", "Patricia", "Angelica",
           "Denise", "Jasmine", "Bianca", "Clarissa", "Giselle", "Marisol", "Janelle", "Celine", "Tanya", "Rhea",
-          "Marites", "Rowena", "Evelyn", "Lorna", "Jocelyn", "Maricel", "Charito", "Nenita", "Rosalie", "Carmela"
+          "Marites", "Rowena", "Evelyn", "Lorna", "Jocelyn", "Maricel", "Charito", "Nenita", "Rosalie", "Carmela",
+          "Kristine", "Sharlene", "Mikaela", "Yna", "Cheska", "Rica", "Aira", "Jillian", "Katrina", "Daphne",
+          "Mayumi", "Corazon", "Lucia", "Belinda", "Imelda", "Precy", "Glenda", "Mylene", "Teresita", "Gemma",
+          "Arlene", "Lourdes", "Editha", "Divina", "Fe", "Remedios", "Norma", "Erlinda", "Milagros", "Elvira",
+          "Cherie", "Bernadette", "Doris", "Yolanda", "Marilyn", "Virginia", "Cecilia", "Esperanza"
         ],
         maleFirst: [
           "Miguel", "Gabriel", "Rafael", "Lorenzo", "Joaquin", "Mateo", "Angelo", "Christian", "Paolo", "Marco",
           "Adrian", "Jericho", "Kevin", "Carlo", "Enzo", "Dominic", "Renz", "Jomar", "Nico", "Alden",
-          "Rodel", "Reynaldo", "Danilo", "Fernando", "Eduardo", "Rolando", "Arnel", "Ramon", "Noel", "Virgilio"
+          "Rodel", "Reynaldo", "Danilo", "Fernando", "Eduardo", "Rolando", "Arnel", "Ramon", "Noel", "Virgilio",
+          "Jayson", "Marvin", "Mark", "Joven", "Alvin", "Francis", "Derrick", "Ivan", "Andre", "Cedric"
         ],
         last: [
           "Reyes", "Santos", "Cruz", "Mendoza", "Bautista", "Villanueva", "Ramos", "Aquino", "Morales", "Navarro",
-          "Castro", "Flores", "Garcia", "Torres", "Dela Cruz", "Soriano", "Castillo", "Domingo", "Alvarez", "Mercado"
+          "Castro", "Flores", "Garcia", "Torres", "Dela Cruz", "Soriano", "Castillo", "Domingo", "Alvarez", "Mercado",
+          "Salvador", "Valdez", "Aguilar", "Pascual", "Gonzales", "Hernandez", "Manalo", "Marquez", "Ocampo", "Sison",
+          "Tolentino", "Velasco", "Bello", "Cortez", "De Guzman", "Espiritu", "Ferrer", "Guerrero", "Lim", "Perez"
         ]
       },
       Singapore: {
-        femaleFirst: ["Rachel", "Cheryl", "Valerie", "Nadiah", "Clarissa", "Michelle", "Jolene", "Serene", "Pei Ling", "Xin Yi", "Mei Xuan", "Hui Min", "Chloe", "Nicole", "Natalie", "Hannah", "Shermaine", "Jia En", "Aishah", "Priyanka"],
-        maleFirst: ["Wei Ming", "Jia Hao", "Ryan", "Ethan", "Marcus", "Daniel", "Sean", "Jovan", "Aravind", "Syafiq", "Zhi Hao", "Kevin", "Bryan", "Kenneth", "Isaac", "Aaron", "Yong Kang", "Rafi", "Darius", "Gavin"],
-        last: ["Tan", "Lim", "Ng", "Koh", "Ong", "Lee", "Chua", "Goh", "Teo", "Wong", "Chan", "Ho", "Yap", "Sim", "Rahman", "Nair"]
+        femaleFirst: ["Rachel", "Cheryl", "Valerie", "Nadiah", "Clarissa", "Michelle", "Jolene", "Serene", "Pei Ling", "Xin Yi", "Mei Xuan", "Hui Min", "Chloe", "Nicole", "Natalie", "Hannah", "Shermaine", "Jia En", "Aishah", "Priyanka", "Kai Xin", "Jia Qi", "Rui En", "Siti"],
+        maleFirst: ["Wei Ming", "Jia Hao", "Ryan", "Ethan", "Marcus", "Daniel", "Sean", "Jovan", "Aravind", "Syafiq", "Zhi Hao", "Kevin", "Bryan", "Kenneth", "Isaac", "Aaron", "Yong Kang", "Rafi", "Darius", "Gavin", "Jun Jie", "zi Xuan", "Pranav", "Iskandar"],
+        last: ["Tan", "Lim", "Ng", "Koh", "Ong", "Lee", "Chua", "Goh", "Teo", "Wong", "Chan", "Ho", "Yap", "Sim", "Rahman", "Nair", "Foo", "Low", "Yeo", "Seah"]
       },
       "South Korea": {
-        femaleFirst: ["Jisoo", "Minji", "Soyeon", "Yuna", "Hana", "Seulgi", "Chaeyoung", "Jiwoo", "Haerin", "Somin", "Doyeon", "Chaewon", "Jihyo", "Dahyun", "Nayeon", "Sana", "Eunbi", "Yerin", "Subin", "Jiae"],
-        maleFirst: ["Minjun", "Seojun", "Doyun", "Jiwon", "Siwoo", "Hajun", "Yejun", "Juhwan", "Hyunwoo", "Jihoon", "Taehyung", "Jungkook", "Minho", "Junho", "Donghyun", "Sungmin", "Jaehyun", "Woobin", "Seungmin", "Chanwoo"],
-        last: ["Kim", "Park", "Lee", "Choi", "Jung", "Kang", "Yoon", "Jang", "Han", "Shin", "Seo", "Kwon", "Lim", "Song", "Oh", "Hwang"]
+        femaleFirst: ["Jisoo", "Minji", "Soyeon", "Yuna", "Hana", "Seulgi", "Chaeyoung", "Jiwoo", "Haerin", "Somin", "Doyeon", "Chaewon", "Jihyo", "Dahyun", "Nayeon", "Sana", "Eunbi", "Yerin", "Subin", "Jiae", "Sieun", "Hyunjin", "Yeji", "Ryujin"],
+        maleFirst: ["Minjun", "Seojun", "Doyun", "Jiwon", "Siwoo", "Hajun", "Yejun", "Juhwan", "Hyunwoo", "Jihoon", "Taehyung", "Jungkook", "Minho", "Junho", "Donghyun", "Sungmin", "Jaehyun", "Woobin", "Seungmin", "Chanwoo", "Jisung", "Hyunjin", "Felix", "Seungcheol"],
+        last: ["Kim", "Park", "Lee", "Choi", "Jung", "Kang", "Yoon", "Jang", "Han", "Shin", "Seo", "Kwon", "Lim", "Song", "Oh", "Hwang", "Ahn", "Yoo", "Hong", "Moon"]
       },
       Japan: {
-        femaleFirst: ["Yui", "Aoi", "Hina", "Rina", "Mio", "Sakura", "Haruka", "Nanami", "Ayaka", "Mei", "Koharu", "Himari", "Miyu", "Honoka", "Yuna", "Momoka", "Moe", "Kana", "Sora", "Akari"],
-        maleFirst: ["Haruto", "Ren", "Sota", "Yuto", "Riku", "Asahi", "Minato", "Kaito", "Souta", "Hinata", "Yuma", "Soma", "Reo", "Daiki", "Kenta", "Shota", "Takumi", "Hayato", "Ryo", "Koki"],
-        last: ["Sato", "Takahashi", "Tanaka", "Watanabe", "Ito", "Kobayashi", "Yamamoto", "Nakamura", "Suzuki", "Kato", "Yoshida", "Yamada", "Sasaki", "Matsumoto", "Inoue", "Kimura"]
+        femaleFirst: ["Yui", "Aoi", "Hina", "Rina", "Mio", "Sakura", "Haruka", "Nanami", "Ayaka", "Mei", "Koharu", "Himari", "Miyu", "Honoka", "Yuna", "Momoka", "Moe", "Kana", "Sora", "Akari", "Riko", "Natsuki", "Mizuki", "Airi"],
+        maleFirst: ["Haruto", "Ren", "Sota", "Yuto", "Riku", "Asahi", "Minato", "Kaito", "Souta", "Hinata", "Yuma", "Soma", "Reo", "Daiki", "Kenta", "Shota", "Takumi", "Hayato", "Ryo", "Koki", "Naoki", "Tsubasa", "Yuuki", "Shohei"],
+        last: ["Sato", "Takahashi", "Tanaka", "Watanabe", "Ito", "Kobayashi", "Yamamoto", "Nakamura", "Suzuki", "Kato", "Yoshida", "Yamada", "Sasaki", "Matsumoto", "Inoue", "Kimura", "Hayashi", "Shimizu", "Mori", "Abe"]
       },
       "United States": {
-        femaleFirst: ["Madison", "Chloe", "Savannah", "Brooklyn", "Aubrey", "Hailey", "Kayla", "Taylor", "Natalie", "Alexis", "Hannah", "Lauren", "Rachel", "Diana", "Evelyn", "Paige", "Sierra", "Brooke", "Sydney", "Mackenzie"],
-        maleFirst: ["Liam", "Noah", "Mason", "Ethan", "Logan", "Lucas", "Jackson", "Aiden", "Carter", "Wyatt", "Caleb", "Hunter", "Owen", "Connor", "Isaac", "Luke", "Caden", "Grayson", "Levi", "Colton"],
-        last: ["Brooks", "Bennett", "Cole", "Hayes", "Reed", "Morgan", "Foster", "Jenkins", "Price", "Russell", "Carter", "Mitchell", "Parker", "Collins", "Washington", "Adams"]
+        femaleFirst: ["Madison", "Chloe", "Savannah", "Brooklyn", "Aubrey", "Hailey", "Kayla", "Taylor", "Natalie", "Alexis", "Hannah", "Lauren", "Rachel", "Diana", "Evelyn", "Paige", "Sierra", "Brooke", "Sydney", "Mackenzie", "Grace", "Bella", "Maya", "Victoria"],
+        maleFirst: ["Liam", "Noah", "Mason", "Ethan", "Logan", "Lucas", "Jackson", "Aiden", "Carter", "Wyatt", "Caleb", "Hunter", "Owen", "Connor", "Isaac", "Luke", "Caden", "Grayson", "Levi", "Colton", "Dylan", "Ryan", "Nathan", "Sebastian"],
+        last: ["Brooks", "Bennett", "Cole", "Hayes", "Reed", "Morgan", "Foster", "Jenkins", "Price", "Russell", "Carter", "Mitchell", "Parker", "Collins", "Washington", "Adams", "Cooper", "Richardson", "Cox", "Howard"]
       },
       Canada: {
-        femaleFirst: ["Charlotte", "Olivia", "Chloe", "Emma", "Sophia", "Mila", "Zoey", "Nora", "Bella", "Audrey", "Piper", "Maya", "Lillian", "Sadie", "Ellie", "Claire", "Genevieve", "Camille", "Zara", "Ruby"],
-        maleFirst: ["Liam", "Oliver", "Benjamin", "Lucas", "Jack", "Thomas", "William", "Leo", "Nathan", "Samuel", "Gabriel", "Owen", "Hudson", "Max", "Felix", "Arthur", "Xavier", "Etienne", "Cole", "Reid"],
-        last: ["Tremblay", "Roy", "Gagnon", "Bouchard", "Gauthier", "Morin", "Lavoie", "Fortin", "Pelletier", "Belanger", "Fraser", "MacLeod", "Campbell", "Stewart", "Patel", "Singh"]
+        femaleFirst: ["Charlotte", "Olivia", "Chloe", "Emma", "Sophia", "Mila", "Zoey", "Nora", "Bella", "Audrey", "Piper", "Maya", "Lillian", "Sadie", "Ellie", "Claire", "Genevieve", "Camille", "Zara", "Ruby", "Aria", "Hannah", "Elena", "Amelie"],
+        maleFirst: ["Liam", "Oliver", "Benjamin", "Lucas", "Jack", "Thomas", "William", "Leo", "Nathan", "Samuel", "Gabriel", "Owen", "Hudson", "Max", "Felix", "Arthur", "Xavier", "Etienne", "Cole", "Reid", "Noah", "Ethan", "Adam", "Caleb"],
+        last: ["Tremblay", "Roy", "Gagnon", "Bouchard", "Gauthier", "Morin", "Lavoie", "Fortin", "Pelletier", "Belanger", "Fraser", "MacLeod", "Campbell", "Stewart", "Patel", "Singh", "Lee", "Chen", "Wilson", "Martin"]
       },
       "United Kingdom": {
-        femaleFirst: ["Amelia", "Freya", "Isla", "Poppy", "Ruby", "Sienna", "Maisie", "Evie", "Grace", "Millie", "Rosie", "Daisy", "Phoebe", "Holly", "Imogen", "Florence", "Bethany", "Ellie", "Molly", "Lily"],
-        maleFirst: ["Oliver", "George", "Harry", "Jack", "Charlie", "Leo", "Jacob", "Alfie", "Freddie", "Oscar", "Arthur", "Henry", "Theo", "Archie", "Finley", "Edward", "Callum", "Alfie", "Reuben", "Toby"],
-        last: ["Clarke", "Turner", "Walker", "Evans", "Hughes", "Davies", "Wright", "Robinson", "Thompson", "Taylor", "Green", "Hall", "Wood", "Jackson", "Ali", "Patel"]
+        femaleFirst: ["Amelia", "Freya", "Isla", "Poppy", "Ruby", "Sienna", "Maisie", "Evie", "Grace", "Millie", "Rosie", "Daisy", "Phoebe", "Holly", "Imogen", "Florence", "Bethany", "Ellie", "Molly", "Lily", "Ivy", "Charlotte", "Georgia", "scarlett"],
+        maleFirst: ["Oliver", "George", "Harry", "Jack", "Charlie", "Leo", "Jacob", "Alfie", "Freddie", "Oscar", "Arthur", "Henry", "Theo", "Archie", "Finley", "Edward", "Callum", "Alfie", "Reuben", "Toby", "Thomas", "Liam", "Noah", "Harrison"],
+        last: ["Clarke", "Turner", "Walker", "Evans", "Hughes", "Davies", "Wright", "Robinson", "Thompson", "Taylor", "Green", "Hall", "Wood", "Jackson", "Ali", "Patel", "Harris", "Lewis", "King", "Scott"]
       },
       Australia: {
-        femaleFirst: ["Chloe", "Tahlia", "Maddison", "Zoe", "Georgia", "Sienna", "Paige", "Lily", "Charli", "Matilda", "Harper", "Zara", "Indi", "Summer", "Evie", "Amber", "Bella", "Ruby", "Mia", "Ivy"],
-        maleFirst: ["Oliver", "Noah", "Jack", "Leo", "William", "Charlie", "Luca", "Thomas", "Henry", "Hudson", "Archer", "Hunter", "Lachlan", "Max", "Cooper", "Callum", "Declan", "Flynn", "Jaxon", "Zac"],
-        last: ["Williams", "Brown", "Taylor", "Wilson", "Martin", "White", "Anderson", "Thomas", "Moore", "Jackson", "Harris", "King", "Ryan", "Campbell", "Nguyen", "Lee"]
+        femaleFirst: ["Chloe", "Tahlia", "Maddison", "Zoe", "Georgia", "Sienna", "Paige", "Lily", "Charli", "Matilda", "Harper", "Zara", "Indi", "Summer", "Evie", "Amber", "Bella", "Ruby", "Mia", "Ivy", "Olivia", "Ella", "Poppy", "Sophie"],
+        maleFirst: ["Oliver", "Noah", "Jack", "Leo", "William", "Charlie", "Luca", "Thomas", "Henry", "Hudson", "Archer", "Hunter", "Lachlan", "Max", "Cooper", "Callum", "Declan", "Flynn", "Jaxon", "Zac", "Sam", "Liam", "Ethan", "Harrison"],
+        last: ["Williams", "Brown", "Taylor", "Wilson", "Martin", "White", "Anderson", "Thomas", "Moore", "Jackson", "Harris", "King", "Ryan", "Campbell", "Nguyen", "Lee", "Thompson", "Clarke", "Wright", "Walker"]
       },
       "New Zealand": {
-        femaleFirst: ["Isla", "Charlotte", "Harper", "Mia", "Ava", "Ella", "Sophie", "Ruby", "Zoe", "Grace", "Willow", "Hazel", "Indie", "Bella", "Lucy", "Chloe", "Aroha", "Maia", "Tui", "Pippa"],
-        maleFirst: ["Oliver", "Leo", "Jack", "Noah", "Liam", "Charlie", "George", "Lucas", "Hunter", "Mason", "Finn", "Cooper", "Nikau", "Toby", "Oscar", "Sam", "Manaia", "Kauri", "Lachlan", "Eli"],
-        last: ["Smith", "Wilson", "Williams", "Brown", "Taylor", "Thomson", "Anderson", "Harris", "Walker", "Reid", "Campbell", "Mitchell", "Robertson", "Stewart", "Hemi", "Wiremu"]
+        femaleFirst: ["Isla", "Charlotte", "Harper", "Mia", "Ava", "Ella", "Sophie", "Ruby", "Zoe", "Grace", "Willow", "Hazel", "Indie", "Bella", "Lucy", "Chloe", "Aroha", "Maia", "Tui", "Pippa", "Olivia", "Lily", "Georgia", "Ruby"],
+        maleFirst: ["Oliver", "Leo", "Jack", "Noah", "Liam", "Charlie", "George", "Lucas", "Hunter", "Mason", "Finn", "Cooper", "Nikau", "Toby", "Oscar", "Sam", "Manaia", "Kauri", "Lachlan", "Eli", "Harry", "Max", "Ben", "Luke"],
+        last: ["Smith", "Wilson", "Williams", "Brown", "Taylor", "Thomson", "Anderson", "Harris", "Walker", "Reid", "Campbell", "Mitchell", "Robertson", "Stewart", "Hemi", "Wiremu", "King", "Scott", "Martin", "White"]
       },
       Ireland: {
-        femaleFirst: ["Aoife", "Ciara", "Niamh", "Saoirse", "Maeve", "Roisin", "Grainne", "Fiona", "Sinead", "Orla", "Clodagh", "Tara", "Aisling", "Eimear", "Caoimhe", "Siobhan", "Meabh", "Croia", "Fia", "Riona"],
-        maleFirst: ["Jack", "Noah", "James", "Charlie", "Leo", "Liam", "Conor", "Cian", "Fionn", "Oisin", "Rory", "Sean", "Daniel", "Ethan", "Callum", "Darragh", "Tadhg", "Cillian", "Eoin", "Padraig"],
-        last: ["Murphy", "Kelly", "Byrne", "Ryan", "O'Sullivan", "Walsh", "O'Connor", "McCarthy", "Gallagher", "Doherty", "Kennedy", "Lynch", "Murray", "Quinn", "Doyle", "Brennan"]
+        femaleFirst: ["Aoife", "Ciara", "Niamh", "Saoirse", "Maeve", "Roisin", "Grainne", "Fiona", "Sinead", "Orla", "Clodagh", "Tara", "Aisling", "Eimear", "Caoimhe", "Siobhan", "Meabh", "Croia", "Fia", "Riona", "Cliona", "Alannah", "Lauryn", "Freya"],
+        maleFirst: ["Jack", "Noah", "James", "Charlie", "Leo", "Liam", "Conor", "Cian", "Fionn", "Oisin", "Rory", "Sean", "Daniel", "Ethan", "Callum", "Darragh", "Tadhg", "Cillian", "Eoin", "Padraig", "Senan", "Finn", "Sam", "Luke"],
+        last: ["Murphy", "Kelly", "Byrne", "Ryan", "O'Sullivan", "Walsh", "O'Connor", "McCarthy", "Gallagher", "Doherty", "Kennedy", "Lynch", "Murray", "Quinn", "Doyle", "Brennan", "Kavanagh", "Moore", "Dunne", " Daly"]
       },
       Germany: {
-        femaleFirst: ["Lena", "Hannah", "Mia", "Lea", "Sophie", "Emma", "Clara", "Lina", "Marie", "Anna", "Jana", "Katharina", "Amelie", "Johanna", "Frieda", "Maja", "Lotta", "Emilia", "Ida", "Luisa"],
-        maleFirst: ["Noah", "Leon", "Paul", "Matteo", "Finn", "Felix", "Jonas", "Lukas", "Julian", "Maximilian", "Ben", "Tim", "Moritz", "Niklas", "Tobias", "Jan", "Emil", "Anton", "Jakob", "Lian"],
-        last: ["Muller", "Schmidt", "Schneider", "Fischer", "Weber", "Wagner", "Becker", "Hoffmann", "Schulz", "Koch", "Richter", "Klein", "Wolf", "Schroeder", "Neumann", "Schwarz"]
+        femaleFirst: ["Lena", "Hannah", "Mia", "Lea", "Sophie", "Emma", "Clara", "Lina", "Marie", "Anna", "Jana", "Katharina", "Amelie", "Johanna", "Frieda", "Maja", "Lotta", "Emilia", "Ida", "Luisa", "Sophia", "Ella", "Charlotte", "Paula"],
+        maleFirst: ["Noah", "Leon", "Paul", "Matteo", "Finn", "Felix", "Jonas", "Lukas", "Julian", "Maximilian", "Ben", "Tim", "Moritz", "Niklas", "Tobias", "Jan", "Emil", "Anton", "Jakob", "Lian", "Oskar", "Henry", "David", "Philipp"],
+        last: ["Muller", "Schmidt", "Schneider", "Fischer", "Weber", "Wagner", "Becker", "Hoffmann", "Schulz", "Koch", "Richter", "Klein", "Wolf", "Schroeder", "Neumann", "Schwarz", "Zimmermann", "Braun", "Hofmann", "Hartmann"]
       },
       France: {
-        femaleFirst: ["Chloe", "Camille", "Lea", "Manon", "Ines", "Zoe", "Louise", "Clara", "Juliette", "Margaux", "Alice", "Jade", "Ambre", "Lou", "Valentine", "Romane", "Agathe", "Lucie", "Heloise", "Apolline"],
-        maleFirst: ["Gabriel", "Leo", "Raphael", "Arthur", "Louis", "Jules", "Adam", "Lucas", "Hugo", "Mael", "Liam", "Nathan", "Enzo", "Gabin", "Theo", "Noe", "Sacha", "Victor", "Gaspard", "Clement"],
-        last: ["Laurent", "Moreau", "Simon", "Michel", "Lefebvre", "Garcia", "David", "Bertrand", "Roux", "Vincent", "Fournier", "Girard", "Lambert", "Bonnet", "Dupont", "Chevalier"]
+        femaleFirst: ["Chloe", "Camille", "Lea", "Manon", "Ines", "Zoe", "Louise", "Clara", "Juliette", "Margaux", "Alice", "Jade", "Ambre", "Lou", "Valentine", "Romane", "Agathe", "Lucie", "Heloise", "Apolline", "Eva", "Charlotte", "anaelle", "Maelys"],
+        maleFirst: ["Gabriel", "Leo", "Raphael", "Arthur", "Louis", "Jules", "Adam", "Lucas", "Hugo", "Mael", "Liam", "Nathan", "Enzo", "Gabin", "Theo", "Noe", "Sacha", "Victor", "Gaspard", "Clement", "Simon", "Axel", "Maxime", "Baptiste"],
+        last: ["Laurent", "Moreau", "Simon", "Michel", "Lefebvre", "Garcia", "David", "Bertrand", "Roux", "Vincent", "Fournier", "Girard", "Lambert", "Bonnet", "Dupont", "Chevalier", "Mercier", "Blanc", "Guerin", "Boyer"]
       },
       Netherlands: {
-        femaleFirst: ["Emma", "Julia", "Sophie", "Tess", "Lotte", "Fenna", "Lieke", "Sanne", "Noa", "Mila", "Sara", "Isa", "Evi", "Roos", "Bente", "Fleur", "Lise", "Nienke", "Yfke", "Maud"],
-        maleFirst: ["Noah", "Sem", "Liam", "Lucas", "Finn", "Milan", "Levi", "Daan", "Luuk", "Bram", "Mees", "Sam", "Jens", "Max", "Stijn", "Thijs", "Jurre", "Mats", "Ties", "Guus"],
-        last: ["De Vries", "Jansen", "De Jong", "Van Dijk", "Bakker", "Visser", "Smit", "Meijer", "De Boer", "Mulder", "De Groot", "Bos", "Vos", "Peters", "Hendriks", "Van Leeuwen"]
+        femaleFirst: ["Emma", "Julia", "Sophie", "Tess", "Lotte", "Fenna", "Lieke", "Sanne", "Noa", "Mila", "Sara", "Isa", "Evi", "Roos", "Bente", "Fleur", "Lise", "Nienke", "Yfke", "Maud", "Zoey", "Nina", "Eva", "Saar"],
+        maleFirst: ["Noah", "Sem", "Liam", "Lucas", "Finn", "Milan", "Levi", "Daan", "Luuk", "Bram", "Mees", "Sam", "Jens", "Max", "Stijn", "Thijs", "Jurre", "Mats", "Ties", "Guus", "Siem", "Noud", "Joris", "Ruben"],
+        last: ["De Vries", "Jansen", "De Jong", "Van Dijk", "Bakker", "Visser", "Smit", "Meijer", "De Boer", "Mulder", "De Groot", "Bos", "Vos", "Peters", "Hendriks", "Van Leeuwen", "Dekker", "Brouwer", "De Wit", "Vermeer"]
       },
       Switzerland: {
-        femaleFirst: ["Elena", "Mia", "Lea", "Nina", "Sina", "Alina", "Chiara", "Elina", "Noemi", "Valerie", "Lara", "Anina", "Selina", "Mara", "Livia", "Jael", "Gianna", "Flavia", "Nadia", "Sarina"],
-        maleFirst: ["Noah", "Liam", "Leon", "Luca", "Nico", "Julian", "Lukas", "Matteo", "Jan", "Jonas", "David", "Samuel", "Tim", "Marc", "Fabian", "Simon", "Loris", "Dario", "Yanick", "Robin"],
-        last: ["Muller", "Meier", "Schmid", "Keller", "Weber", "Huber", "Schneider", "Meyer", "Steiner", "Fischer", "Baumann", "Frei", "Brunner", "Gerber", "Bianchi", "Rossi"]
+        femaleFirst: ["Elena", "Mia", "Lea", "Nina", "Sina", "Alina", "Chiara", "Elina", "Noemi", "Valerie", "Lara", "Anina", "Selina", "Mara", "Livia", "Jael", "Gianna", "Flavia", "Nadia", "Sarina", "Sofia", "Clara", "Melina", "Tabea"],
+        maleFirst: ["Noah", "Liam", "Leon", "Luca", "Nico", "Julian", "Lukas", "Matteo", "Jan", "Jonas", "David", "Samuel", "Tim", "Marc", "Fabian", "Simon", "Loris", "Dario", "Yanick", "Robin", "Sandro", "Kevin", "Pascal", "Joel"],
+        last: ["Muller", "Meier", "Schmid", "Keller", "Weber", "Huber", "Schneider", "Meyer", "Steiner", "Fischer", "Baumann", "Frei", "Brunner", "Gerber", "Bianchi", "Rossi", "Roth", "Kaufmann", "Suter", "Widmer"]
       },
       Sweden: {
-        femaleFirst: ["Alice", "Maja", "Elsa", "Astrid", "Wilma", "Freja", "Alma", "Olivia", "Stella", "Ella", "Ebba", "Saga", "Klara", "Linnea", "Tilde", "Nova", "Sigrid", "Vera", "Nellie", "Meja"],
-        maleFirst: ["William", "Liam", "Noah", "Hugo", "Oliver", "Lucas", "Oscar", "Viktor", "Albin", "Elias", "Axel", "Leo", "Filip", "Vincent", "Ludvig", "Emil", "Alfred", "Theo", "Harry", "Milo"],
-        last: ["Johansson", "Andersson", "Karlsson", "Nilsson", "Eriksson", "Larsson", "Olsson", "Persson", "Svensson", "Gustafsson", "Pettersson", "Jonsson", "Lindqvist", "Berg", "Holm", "Nystrom"]
+        femaleFirst: ["Alice", "Maja", "Elsa", "Astrid", "Wilma", "Freja", "Alma", "Olivia", "Stella", "Ella", "Ebba", "Saga", "Klara", "Linnea", "Tilde", "Nova", "Sigrid", "Vera", "Nellie", "Meja", "Agnes", "Lilly", "Molly", "Hedvig"],
+        maleFirst: ["William", "Liam", "Noah", "Hugo", "Oliver", "Lucas", "Oscar", "Viktor", "Albin", "Elias", "Axel", "Leo", "Filip", "Vincent", "Ludvig", "Emil", "Alfred", "Theo", "Harry", "Milo", "Anton", "August", "Viggo", " Noel"],
+        last: ["Johansson", "Andersson", "Karlsson", "Nilsson", "Eriksson", "Larsson", "Olsson", "Persson", "Svensson", "Gustafsson", "Pettersson", "Jonsson", "Lindqvist", "Berg", "Holm", "Nystrom", "Sundstrom", "Lund", "Ek", "Wallin"]
       },
       Norway: {
-        femaleFirst: ["Nora", "Emma", "Ella", "Maja", "Olivia", "Sofie", "Ingrid", "Lea", "Leah", "Tiril", "Frida", "Hedda", "Ida", "Astrid", "Mille", "Eline", "Vilde", "Tuva", "Selma", "Oda"],
-        maleFirst: ["Noah", "Oliver", "Emil", "Lucas", "Jakob", "Filip", "Henrik", "Aksel", "William", "Sander", "Tobias", "Liam", "Kasper", "Mikkel", "Magnus", "Eirik", "Sverre", "Theodor", "Oskar", "Johannes"],
-        last: ["Hansen", "Johansen", "Olsen", "Larsen", "Andersen", "Pedersen", "Nilsen", "Kristiansen", "Jensen", "Karlsen", "Johnsen", "Solberg", "Haugen", "Bakke", "Moen", "Lie"]
+        femaleFirst: ["Nora", "Emma", "Ella", "Maja", "Olivia", "Sofie", "Ingrid", "Lea", "Leah", "Tiril", "Frida", "Hedda", "Ida", "Astrid", "Mille", "Eline", "Vilde", "Tuva", "Selma", "Oda", "Amalie", "Thea", "Mie", "Linnea"],
+        maleFirst: ["Noah", "Oliver", "Emil", "Lucas", "Jakob", "Filip", "Henrik", "Aksel", "William", "Sander", "Tobias", "Liam", "Kasper", "Mikkel", "Magnus", "Eirik", "Sverre", "Theodor", "Oskar", "Johannes", "Ulrik", "Vetle", "Jonas", "Martin"],
+        last: ["Hansen", "Johansen", "Olsen", "Larsen", "Andersen", "Pedersen", "Nilsen", "Kristiansen", "Jensen", "Karlsen", "Johnsen", "Solberg", "Haugen", "Bakke", "Moen", "Lie", " Strand", "Eide", "Knutsen", "Martinsen"]
       },
       Denmark: {
-        femaleFirst: ["Alma", "Freja", "Clara", "Ella", "Ida", "Emma", "Karla", "Agnes", "Olivia", "Sofia", "Nora", "Mathilde", "Astrid", "Luna", "Maja", "Esther", "Asta", "Lily", "Cornelia", "Alberte"],
-        maleFirst: ["Noah", "Oscar", "Carl", "Oliver", "Arthur", "William", "Lucas", "Emil", "Alfred", "Valdemar", "Malthe", "Aksel", "Frederik", "Felix", "Viggo", "Storm", "August", "Mads", "Christian", "Lukas"],
-        last: ["Jensen", "Nielsen", "Hansen", "Pedersen", "Andersen", "Christensen", "Larsen", "Sorensen", "Rasmussen", "Jorgensen", "Petersen", "Madsen", "Kristensen", "Olsen", "Thomsen", "Mortensen"]
+        femaleFirst: ["Alma", "Freja", "Clara", "Ella", "Ida", "Emma", "Karla", "Agnes", "Olivia", "Sofia", "Nora", "Mathilde", "Astrid", "Luna", "Maja", "Esther", "Asta", "Lily", "Cornelia", "Alberte", "Josefine", "Ellen", "Laura", "Victoria"],
+        maleFirst: ["Noah", "Oscar", "Carl", "Oliver", "Arthur", "William", "Lucas", "Emil", "Alfred", "Valdemar", "Malthe", "Aksel", "Frederik", "Felix", "Viggo", "Storm", "August", "Mads", "Christian", "Lukas", "Magnus", "Elias", "Mikkel", "Theo"],
+        last: ["Jensen", "Nielsen", "Hansen", "Pedersen", "Andersen", "Christensen", "Larsen", "Sorensen", "Rasmussen", "Jorgensen", "Petersen", "Madsen", "Kristensen", "Olsen", "Thomsen", "Mortensen", "Mikkelsen", "Poulsen", "Knudsen", "Holm"]
       }
     };
 
@@ -3390,6 +3387,23 @@
       return copy;
     }
 
+    function buildUniqueName(firstPool, lastPool, idx, cIdx, usedNamesSet) {
+      const fCount = firstPool.length;
+      const lCount = lastPool.length;
+      for (let step = 0; step < fCount * lCount; step++) {
+        const f = firstPool[(idx * 7 + cIdx * 13 + step) % fCount].trim();
+        const l = lastPool[(idx * 11 + cIdx * 17 + Math.floor(step / fCount)) % lCount].trim();
+        const candidate = `${f} ${l}`;
+        if (!usedNamesSet.has(candidate)) {
+          usedNamesSet.add(candidate);
+          return candidate;
+        }
+      }
+      const fallback = `${firstPool[idx % fCount].trim()} ${lastPool[idx % lCount].trim()} ${cIdx + 1}-${idx + 1}`;
+      usedNamesSet.add(fallback);
+      return fallback;
+    }
+
     function buildDirectory() {
       const list = [];
       const countries = Object.keys(COUNTRY_PROFILES);
@@ -3398,6 +3412,7 @@
       let remainder = (totalTarget - 1) - perCountryBase * countries.length;
       let globalId = 1;
       let pinayCounter = 1;
+      const usedNames = new Set(["QC Bae"]);
 
       list.push({
         id: `acc_${globalId++}`,
@@ -3426,33 +3441,34 @@
         if (remainder > 0) remainder--;
 
         const isPh = country === "Philippines";
-        const shuffledFemaleNames = isPh
-          ? deterministicShuffle(cfg.femaleFirst, 701 + cIdx)
-          : cfg.femaleFirst;
-        const shuffledMaleNames = isPh
-          ? deterministicShuffle(cfg.maleFirst, 907 + cIdx)
-          : cfg.maleFirst;
-        const shuffledLastNames = isPh
-          ? deterministicShuffle(cfg.last, 1201 + cIdx)
-          : cfg.last;
+        const shuffledFemaleNames = deterministicShuffle(cfg.femaleFirst, 701 + cIdx);
+        const shuffledMaleNames = deterministicShuffle(cfg.maleFirst, 907 + cIdx);
+        const shuffledLastNames = deterministicShuffle(cfg.last, 1201 + cIdx);
 
         const countryItems = [];
         for (let i = 0; i < countForCountry; i++) {
           const isFemale = i % 2 === 0;
           const gender = isFemale ? "Female" : "Male";
           const firstPool = isFemale ? shuffledFemaleNames : shuffledMaleNames;
-          const fName = firstPool[(i * 7 + cIdx * 13) % firstPool.length];
-          const lName = shuffledLastNames[(i * 11 + cIdx * 17) % shuffledLastNames.length];
-          const fullName = `${fName} ${lName}`;
+          const fullName = buildUniqueName(firstPool, shuffledLastNames, i, cIdx, usedNames);
 
           const ageGroup = (isPh && i % 3 === 1) ? "mature" : "young";
           const preferReal = isPh ? ((i * 3 + cIdx) % 11) < 6 : false;
-          const hasUploadedPinayPhoto = Boolean(isPh && isFemale && pinayCounter <= 68);
-          const seedNum = (isPh && isFemale) ? (pinayCounter++) : (i + 1 + cIdx * 19);
-          const fallbackAvatar = buildIllustratedAvatar(country, gender, seedNum, ageGroup);
-          const imgUrl = buildAccountPhoto(country, gender, seedNum, preferReal, ageGroup);
 
-          const isLive = (i % 10) < 4;
+          // Assign each of the 68 uploaded Pinay1.jpeg..Pinay68.jpeg faces ONCE
+          const useUniquePinay = Boolean(isPh && isFemale && pinayCounter <= 68);
+          const assignedPinayNum = useUniquePinay ? (pinayCounter++) : 0;
+          const seedNum = useUniquePinay ? assignedPinayNum : (i + 1 + cIdx * 19);
+
+          const fallbackAvatar = buildIllustratedAvatar(country, gender, seedNum, ageGroup);
+          const imgUrl = buildAccountPhoto(country, gender, seedNum, preferReal, ageGroup, useUniquePinay);
+
+          // Rule 1: All 68 uploaded accounts must be verified, and most of them Live (~85% Live)
+          const isVerified = useUniquePinay ? true : (globalId % 7 === 0);
+          const isLive = useUniquePinay
+            ? ((assignedPinayNum % 7) !== 0)
+            : ((i % 10) < 4);
+
           const viewersNum = 450 + ((globalId * 1973) % 48000);
           const videosCount = 28 + ((globalId * 37) % 240);
           const photosCount = 65 + ((globalId * 73) % 620);
@@ -3466,10 +3482,10 @@
             img: imgUrl,
             fallbackAvatar,
             faceSeed: seedNum,
-            hasUploadedPinayPhoto,
+            hasUploadedPinayPhoto: useUniquePinay,
             isFemale,
             viewers: `${viewersNum.toLocaleString()} watching`,
-            verified: globalId % 7 === 0,
+            verified: isVerified,
             isLive,
             videosCount,
             photosCount,
@@ -3983,6 +3999,7 @@
       }
     }
 
+    let mainAppEnteredOnce = false;
     function enterMainApp(user) {
       if (!isInstalledPwa) {
         showScreen("landingScreen");
@@ -3997,8 +4014,11 @@
       document.getElementById("cornerName").textContent = "Profile";
       applyUserAvatarToElement(document.getElementById("cornerAvatar"), user.avatar || "");
       showScreen("mainAppScreen");
-      renderModels(document.getElementById("modelSearchInput").value || "");
-      renderChatModelsDirectory(document.getElementById("chatModelSearchInput").value || "");
+      if (!mainAppEnteredOnce) {
+        mainAppEnteredOnce = true;
+        renderModels(document.getElementById("modelSearchInput").value || "");
+        renderChatModelsDirectory(document.getElementById("chatModelSearchInput").value || "");
+      }
       connectPrivateChatStream();
     }
 
@@ -4071,6 +4091,7 @@
       }
       localStorage.removeItem("liveAppUser");
       currentUser = null;
+      mainAppEnteredOnce = false;
       closeUserProfilePage();
       document.getElementById("loginError").textContent = "";
       document.getElementById("loginPhoneDisplay").textContent = savedPhone || "+1 202 555 0148";
@@ -4096,9 +4117,10 @@
 
       document.getElementById("accDetailHeaderTitle").textContent = acc.name;
       const mainPhotoEl = document.getElementById("accDetailMainPhoto");
+      mainPhotoEl.dataset.staticFbDone = "0";
+      mainPhotoEl.onerror = () => handleStaticAvatarError(mainPhotoEl, acc.country, acc.gender, acc.faceSeed || 1, acc.ageGroup || "young");
       mainPhotoEl.src = acc.img;
       mainPhotoEl.alt = acc.name;
-      mainPhotoEl.onerror = () => handleStaticAvatarError(mainPhotoEl, acc.country, acc.gender, acc.faceSeed || 1, acc.ageGroup || "young");
 
       document.getElementById("accDetailName").textContent = acc.name;
       document.getElementById("accDetailBadge").innerHTML = renderFbBadgeHtml(acc.verified);
@@ -4121,13 +4143,14 @@
       const tiles = Array.from({ length: 6 }, (_, idx) => {
         const isVid = idx % 2 === 0;
         const label = isVid ? `▶ Video #${idx + 1}` : `🖼 Photo #${idx + 1}`;
+        const tileSeed = ((acc.faceSeed || 1) + idx - 1 + 68) % 68 + 1;
         const tileImg = (acc.country === "Philippines" && acc.gender === "Female")
-          ? getPinayImagePath((acc.faceSeed || 1) + idx)
-          : buildIllustratedAvatar(acc.country, acc.gender, (acc.faceSeed || 1) + idx, acc.ageGroup || "young");
-        const tileFallback = buildIllustratedAvatar(acc.country, acc.gender, (acc.faceSeed || 1) + idx, acc.ageGroup || "young");
+          ? getPinayImagePath(tileSeed)
+          : buildIllustratedAvatar(acc.country, acc.gender, tileSeed, acc.ageGroup || "young");
+        const tileFallback = buildIllustratedAvatar(acc.country, acc.gender, tileSeed, acc.ageGroup || "young");
         return `
           <div class="acc-locked-tile" onclick="handleLockedAccountMediaClick('${isVid ? "videos" : "photos"}')">
-            <img src="${tileImg}" alt="${label}" onerror="this.onerror=null;this.src='${tileFallback}';" />
+            <img src="${tileImg}" alt="${label}" onerror="if(!this.dataset.done){this.dataset.done='1';this.src='${tileFallback}';}" />
             <div class="acc-locked-tile-badge">
               <span>🔒</span>
               <span>${label}</span>
@@ -4267,13 +4290,16 @@
     function renderAccountCardHtml(m, actionBtnHtml) {
       const safeName = encodeURIComponent(m.name);
       const safeFallback = encodeURIComponent(m.fallbackAvatar || BLANK_AVATAR_DATA);
+      const livePill = m.isLive
+        ? `<span style="color:#fb7185; font-weight:700;">· Live</span>`
+        : `<span style="color:#71717a;">· Offline</span>`;
       return `
         <div class="model-card">
           <div class="model-left" onclick="openAccountProfileByName('${safeName}')">
             <img class="model-avatar" src="${m.img}" data-fallback-avatar="${safeFallback}" alt="${m.name}" />
             <div>
               <div class="model-name">${m.name}${renderFbBadgeHtml(m.verified)}</div>
-              <div class="model-meta">${m.gender} · ${m.country}</div>
+              <div class="model-meta">${m.gender} · ${m.country} ${livePill}</div>
             </div>
           </div>
           ${actionBtnHtml}
@@ -4483,11 +4509,11 @@
       document.getElementById("gateModelName").textContent = activeChatModel.name;
 
       const avatarEl = document.getElementById("activeChatModelAvatar");
-      avatarEl.src = activeChatModel.img;
       avatarEl.onerror = () => {
         avatarEl.onerror = null;
         avatarEl.src = activeChatModel.fallbackAvatar || BLANK_AVATAR_DATA;
       };
+      avatarEl.src = activeChatModel.img;
 
       const isSub = Boolean(currentUser && currentUser.isSubscribed);
       document.getElementById("chatSubscribeGateBanner").style.display = isSub ? "none" : "block";
