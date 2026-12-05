@@ -1802,7 +1802,7 @@
 
     <!-- INSTALL-ONLY BROWSER LANDING PAGE (NEVER SHOWN IN DOWNLOADED APP) -->
     <div class="screen landing-screen" id="landingScreen">
-      <video class="landing-bg-video" src="./liveappchat.mp4" autoplay muted loop playsinline preload="auto"></video>
+      <video class="landing-bg-video" src="./liveappchat.mp4" autoplay muted loop playsinline preload="metadata"></video>
       <div class="landing-scrim"></div>
       <div class="landing-stage">
         <div class="landing-brand-bar">
@@ -2041,7 +2041,7 @@
           <div class="viewers" id="liveViewersBadge">👁 1,428 watching</div>
         </div>
 
-        <video class="main-video" id="liveVideo" src="./liveappchat.mp4" autoplay muted playsinline preload="auto"></video>
+        <video class="main-video" id="liveVideo" src="./liveappchat.mp4" autoplay muted playsinline preload="metadata"></video>
 
         <div class="not-live-state" id="notLiveState">
           <div style="width:54px; height:54px; border-radius:50%; background:#18181b; border:1px solid #3f3f46; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:800; color:#a1a1aa; margin-bottom:14px;">
@@ -2575,31 +2575,31 @@
       deferredPrompt = null;
     });
 
-    /* ================= REGION-ACCURATE PORTRAIT + UNIQUE 68 UPLOADED IMAGES ================= */
+    /* ================= REGION-ACCURATE PORTRAIT + UNIQUE 68 UPLOADED IMAGES (NO REPEATED FACES) ================= */
     const REGION_TONES = {
       eastAsia: {
-        skin: ["#f7d7c4", "#f3cbb6", "#ecd0bd", "#e5c1a8"],
-        hair: ["#14151a", "#231a16", "#2b211c", "#18181b"],
+        skin: ["#f7d7c4", "#f3cbb6", "#ecd0bd", "#e5c1a8", "#f5d3be", "#e9c4ae"],
+        hair: ["#14151a", "#231a16", "#2b211c", "#18181b", "#31241e", "#1e1b18"],
         eyes: "#17171c"
       },
       southeastAsia: {
-        skin: ["#dfab84", "#cf966b", "#bc8157", "#e3b48f"],
-        hair: ["#141316", "#211915", "#191614", "#2a1e17"],
+        skin: ["#dfab84", "#cf966b", "#bc8157", "#e3b48f", "#c88d62", "#d8a179"],
+        hair: ["#141316", "#211915", "#191614", "#2a1e17", "#1c1715", "#251c17"],
         eyes: "#1b1613"
       },
       nordic: {
-        skin: ["#fae4d8", "#f5d7c8", "#f0cfc0", "#fceae0"],
-        hair: ["#e6c88a", "#d4ae6a", "#c49652", "#8a683b"],
+        skin: ["#fae4d8", "#f5d7c8", "#f0cfc0", "#fceae0", "#f2d2c2", "#f7dcd0"],
+        hair: ["#e6c88a", "#d4ae6a", "#c49652", "#8a683b", "#ddb874", "#b88a48"],
         eyes: "#2563eb"
       },
       westernEuropean: {
-        skin: ["#f5d5c3", "#ecc6b0", "#e2b59b", "#f8e0d2"],
-        hair: ["#5c3a21", "#8c5832", "#3b2618", "#c89b54"],
+        skin: ["#f5d5c3", "#ecc6b0", "#e2b59b", "#f8e0d2", "#e8be9f", "#f2cfbc"],
+        hair: ["#5c3a21", "#8c5832", "#3b2618", "#c89b54", "#6e472b", "#4a301e"],
         eyes: "#2b4c7e"
       },
       anglo: {
-        skin: ["#f4d1be", "#e8be9f", "#d6a482", "#9c633b"],
-        hair: ["#4a2e1b", "#7c4d2b", "#261912", "#b88446"],
+        skin: ["#f4d1be", "#e8be9f", "#d6a482", "#9c633b", "#eab998", "#b5794d"],
+        hair: ["#4a2e1b", "#7c4d2b", "#261912", "#b88446", "#5e3c24", "#352216"],
         eyes: "#2c4a6b"
       }
     };
@@ -2627,28 +2627,30 @@
 
     const PORTRAIT_CACHE = new Map();
 
-    const REAL_MALE_PHOTO_IDS = [
-      32, 41, 45, 52, 57, 61, 64, 71, 75, 83, 18, 22, 29, 36, 48, 54, 62, 68, 77, 85,
-      11, 16, 25, 34, 43, 51, 59, 66, 73, 79, 88, 92
-    ];
-
-    function buildIllustratedAvatar(country, gender, seedNum, ageGroup = "young") {
+    function buildIllustratedAvatar(country, gender, uniqueSeed, ageGroup = "young") {
       const regionKey = COUNTRY_REGION_MAP[country] || "anglo";
       const reg = REGION_TONES[regionKey];
       const isFemale = gender === "Female";
-      const cacheKey = `svg_${regionKey}_${isFemale ? "F" : "M"}_${seedNum}_${ageGroup}`;
+      const seedNum = Math.abs(Number(uniqueSeed) || 1);
+      const cacheKey = `svg_v2_${regionKey}_${isFemale ? "F" : "M"}_${seedNum}_${ageGroup}`;
       if (PORTRAIT_CACHE.has(cacheKey)) {
         return PORTRAIT_CACHE.get(cacheKey);
       }
 
-      const skin = reg.skin[seedNum % reg.skin.length];
-      let hair = reg.hair[(seedNum * 3) % reg.hair.length];
+      const h1 = ((seedNum * 2654435761) >>> 0);
+      const h2 = ((seedNum * 1597334677) >>> 0);
+      const h3 = ((seedNum * 2246822519) >>> 0);
+
+      const skin = reg.skin[h1 % reg.skin.length];
+      let hair = reg.hair[h2 % reg.hair.length];
       if (ageGroup === "mature") {
-        hair = "#4b4e58";
+        hair = h3 % 2 === 0 ? "#4b4e58" : "#6b6e78";
       }
       const eyes = reg.eyes;
-      const shirts = ["#be123c", "#1d4ed8", "#0f766e", "#6d28d9", "#b45309", "#1e293b"];
-      const shirt = shirts[(seedNum * 5 + country.length) % shirts.length];
+      const shirts = ["#be123c", "#1d4ed8", "#0f766e", "#6d28d9", "#b45309", "#1e293b", "#9d174d", "#0369a1"];
+      const shirt = shirts[h3 % shirts.length];
+      const smileCurve = 65.5 + ((h1 % 5) * 0.6);
+      const browLift = 46 + ((h2 % 3) * 0.8);
 
       let hairLayer = "";
       if (isFemale) {
@@ -2692,13 +2694,13 @@
         `;
 
       const browLayer = `
-        <path d="M45 47 Q50 44.5 55 47" stroke="${hair}" stroke-width="2" fill="none" stroke-linecap="round"/>
-        <path d="M65 47 Q70 44.5 75 47" stroke="${hair}" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M45 ${browLift} Q50 ${browLift - 2.5} 55 ${browLift}" stroke="${hair}" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M65 ${browLift} Q70 ${browLift - 2.5} 75 ${browLift}" stroke="${hair}" stroke-width="2" fill="none" stroke-linecap="round"/>
       `;
 
       const mouthLayer = isFemale
-        ? `<path d="M54 66 Q60 70.5 66 66" stroke="#b94a5a" stroke-width="2.3" fill="none" stroke-linecap="round"/>`
-        : `<path d="M54 66 Q60 69 66 66" stroke="#7c4a3a" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+        ? `<path d="M54 ${smileCurve} Q60 ${smileCurve + 4.5} 66 ${smileCurve}" stroke="#b94a5a" stroke-width="2.3" fill="none" stroke-linecap="round"/>`
+        : `<path d="M54 ${smileCurve} Q60 ${smileCurve + 3} 66 ${smileCurve}" stroke="#7c4a3a" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
 
       const matureLines = ageGroup === "mature"
         ? `<path d="M44 59 Q45 62 46 63" stroke="#8a5a44" stroke-width="1.2" fill="none" opacity="0.65"/><path d="M76 59 Q75 62 74 63" stroke="#8a5a44" stroke-width="1.2" fill="none" opacity="0.65"/>`
@@ -2723,20 +2725,14 @@
       return dataUrl;
     }
 
-    function buildAccountPhoto(country, gender, seedNum, preferReal = false, ageGroup = "young", useUniquePinay = false) {
-      const fallbackAvatar = buildIllustratedAvatar(country, gender, seedNum, ageGroup);
-      if (useUniquePinay && seedNum >= 1 && seedNum <= 68) {
-        return getPinayImagePath(seedNum);
+    function buildAccountPhoto(country, gender, uniqueSeed, ageGroup = "young", useUniquePinay = false) {
+      if (useUniquePinay && uniqueSeed >= 1 && uniqueSeed <= 68) {
+        return getPinayImagePath(uniqueSeed);
       }
-      if (!preferReal) {
-        return fallbackAvatar;
-      }
-      const pool = REAL_MALE_PHOTO_IDS;
-      const photoId = pool[Math.abs(seedNum) % pool.length];
-      return `https://randomuser.me/api/portraits/men/${photoId}.jpg`;
+      return buildIllustratedAvatar(country, gender, uniqueSeed, ageGroup);
     }
 
-    const BLANK_AVATAR_DATA = buildIllustratedAvatar("United States", "Female", 1, "young");
+    const BLANK_AVATAR_DATA = buildIllustratedAvatar("United States", "Female", 999991, "young");
 
     function handleStaticAvatarError(imgEl, country, gender, seedNum, ageGroup = "young") {
       if (!imgEl || imgEl.dataset.staticFbDone === "1") return;
@@ -2770,10 +2766,10 @@
         route: "Matched from London → Stockholm · Together 9 months",
         countryA: "United Kingdom",
         genderA: "Female",
-        seedA: 12,
+        seedA: 500012,
         countryB: "Sweden",
         genderB: "Male",
-        seedB: 18
+        seedB: 500018
       },
       {
         badge: "Love Across Borders",
@@ -2782,10 +2778,10 @@
         route: "Connected from Manila → Toronto · Global Match",
         countryA: "Philippines",
         genderA: "Female",
-        seedA: 24,
+        seedA: 500024,
         countryB: "Canada",
         genderB: "Male",
-        seedB: 31
+        seedB: 500031
       },
       {
         badge: "Second Chances",
@@ -2794,10 +2790,10 @@
         route: "Matched from Sydney → Dublin · Engaged",
         countryA: "Australia",
         genderA: "Female",
-        seedA: 41,
+        seedA: 500041,
         countryB: "Ireland",
         genderB: "Male",
-        seedB: 48
+        seedB: 500048
       },
       {
         badge: "Worldwide Connection",
@@ -2806,10 +2802,10 @@
         route: "Connected from Oslo → Vancouver · Worldwide Love",
         countryA: "Norway",
         genderA: "Female",
-        seedA: 53,
+        seedA: 500053,
         countryB: "Canada",
         genderB: "Male",
-        seedB: 62
+        seedB: 500062
       }
     ];
 
@@ -2824,17 +2820,14 @@
       if (!slide || !bodyEl) return;
       if (badgeEl) badgeEl.textContent = slide.badge;
 
-      const avatarA = slide.countryA === "Philippines" && slide.genderA === "Female"
-        ? getPinayImagePath(slide.seedA)
-        : buildIllustratedAvatar(slide.countryA, slide.genderA, slide.seedA, "young");
+      const avatarA = buildIllustratedAvatar(slide.countryA, slide.genderA, slide.seedA, "young");
       const avatarB = buildIllustratedAvatar(slide.countryB, slide.genderB, slide.seedB, "young");
-      const fallbackA = buildIllustratedAvatar(slide.countryA, slide.genderA, slide.seedA, "young");
 
       bodyEl.innerHTML = `
         <p class="testimony-quote">“${slide.quote}”</p>
         <div class="testimony-author-row">
           <div class="testimony-couple-avatars">
-            <img src="${avatarA}" alt="${slide.couple}" onerror="this.onerror=null;this.src='${fallbackA}';" />
+            <img src="${avatarA}" alt="${slide.couple}" />
             <img src="${avatarB}" alt="${slide.couple}" />
           </div>
           <div>
@@ -2863,8 +2856,6 @@
     function prevTestimonySlide() {
       goToTestimonySlide(activeTestimonyIndex - 1);
     }
-
-    renderTestimonySlideshow();
 
     const COUNTRY_PHONE_RULES = {
       "+1": {
@@ -3218,7 +3209,6 @@
       if (gcashBtn) {
         gcashBtn.style.display = isPhilippinesAccount() ? "flex" : "none";
       }
-      refreshAllAssetImages();
     }
 
     function formatCryptoEquivalent(priceNum, currencyCode, cryptoKey) {
@@ -3294,7 +3284,7 @@
       },
       Singapore: {
         femaleFirst: ["Rachel", "Cheryl", "Valerie", "Nadiah", "Clarissa", "Michelle", "Jolene", "Serene", "Pei Ling", "Xin Yi", "Mei Xuan", "Hui Min", "Chloe", "Nicole", "Natalie", "Hannah", "Shermaine", "Jia En", "Aishah", "Priyanka", "Kai Xin", "Jia Qi", "Rui En", "Siti"],
-        maleFirst: ["Wei Ming", "Jia Hao", "Ryan", "Ethan", "Marcus", "Daniel", "Sean", "Jovan", "Aravind", "Syafiq", "Zhi Hao", "Kevin", "Bryan", "Kenneth", "Isaac", "Aaron", "Yong Kang", "Rafi", "Darius", "Gavin", "Jun Jie", "zi Xuan", "Pranav", "Iskandar"],
+        maleFirst: ["Wei Ming", "Jia Hao", "Ryan", "Ethan", "Marcus", "Daniel", "Sean", "Jovan", "Aravind", "Syafiq", "Zhi Hao", "Kevin", "Bryan", "Kenneth", "Isaac", "Aaron", "Yong Kang", "Rafi", "Darius", "Gavin", "Jun Jie", "Zhi Xuan", "Pranav", "Iskandar"],
         last: ["Tan", "Lim", "Ng", "Koh", "Ong", "Lee", "Chua", "Goh", "Teo", "Wong", "Chan", "Ho", "Yap", "Sim", "Rahman", "Nair", "Foo", "Low", "Yeo", "Seah"]
       },
       "South Korea": {
@@ -3318,8 +3308,8 @@
         last: ["Tremblay", "Roy", "Gagnon", "Bouchard", "Gauthier", "Morin", "Lavoie", "Fortin", "Pelletier", "Belanger", "Fraser", "MacLeod", "Campbell", "Stewart", "Patel", "Singh", "Lee", "Chen", "Wilson", "Martin"]
       },
       "United Kingdom": {
-        femaleFirst: ["Amelia", "Freya", "Isla", "Poppy", "Ruby", "Sienna", "Maisie", "Evie", "Grace", "Millie", "Rosie", "Daisy", "Phoebe", "Holly", "Imogen", "Florence", "Bethany", "Ellie", "Molly", "Lily", "Ivy", "Charlotte", "Georgia", "scarlett"],
-        maleFirst: ["Oliver", "George", "Harry", "Jack", "Charlie", "Leo", "Jacob", "Alfie", "Freddie", "Oscar", "Arthur", "Henry", "Theo", "Archie", "Finley", "Edward", "Callum", "Alfie", "Reuben", "Toby", "Thomas", "Liam", "Noah", "Harrison"],
+        femaleFirst: ["Amelia", "Freya", "Isla", "Poppy", "Ruby", "Sienna", "Maisie", "Evie", "Grace", "Millie", "Rosie", "Daisy", "Phoebe", "Holly", "Imogen", "Florence", "Bethany", "Ellie", "Molly", "Lily", "Ivy", "Charlotte", "Georgia", "Scarlett"],
+        maleFirst: ["Oliver", "George", "Harry", "Jack", "Charlie", "Leo", "Jacob", "Alfie", "Freddie", "Oscar", "Arthur", "Henry", "Theo", "Archie", "Finley", "Edward", "Callum", "Reuben", "Toby", "Thomas", "Liam", "Noah", "Harrison", "Jude"],
         last: ["Clarke", "Turner", "Walker", "Evans", "Hughes", "Davies", "Wright", "Robinson", "Thompson", "Taylor", "Green", "Hall", "Wood", "Jackson", "Ali", "Patel", "Harris", "Lewis", "King", "Scott"]
       },
       Australia: {
@@ -3335,7 +3325,7 @@
       Ireland: {
         femaleFirst: ["Aoife", "Ciara", "Niamh", "Saoirse", "Maeve", "Roisin", "Grainne", "Fiona", "Sinead", "Orla", "Clodagh", "Tara", "Aisling", "Eimear", "Caoimhe", "Siobhan", "Meabh", "Croia", "Fia", "Riona", "Cliona", "Alannah", "Lauryn", "Freya"],
         maleFirst: ["Jack", "Noah", "James", "Charlie", "Leo", "Liam", "Conor", "Cian", "Fionn", "Oisin", "Rory", "Sean", "Daniel", "Ethan", "Callum", "Darragh", "Tadhg", "Cillian", "Eoin", "Padraig", "Senan", "Finn", "Sam", "Luke"],
-        last: ["Murphy", "Kelly", "Byrne", "Ryan", "O'Sullivan", "Walsh", "O'Connor", "McCarthy", "Gallagher", "Doherty", "Kennedy", "Lynch", "Murray", "Quinn", "Doyle", "Brennan", "Kavanagh", "Moore", "Dunne", " Daly"]
+        last: ["Murphy", "Kelly", "Byrne", "Ryan", "O'Sullivan", "Walsh", "O'Connor", "McCarthy", "Gallagher", "Doherty", "Kennedy", "Lynch", "Murray", "Quinn", "Doyle", "Brennan", "Kavanagh", "Moore", "Dunne", "Daly"]
       },
       Germany: {
         femaleFirst: ["Lena", "Hannah", "Mia", "Lea", "Sophie", "Emma", "Clara", "Lina", "Marie", "Anna", "Jana", "Katharina", "Amelie", "Johanna", "Frieda", "Maja", "Lotta", "Emilia", "Ida", "Luisa", "Sophia", "Ella", "Charlotte", "Paula"],
@@ -3343,7 +3333,7 @@
         last: ["Muller", "Schmidt", "Schneider", "Fischer", "Weber", "Wagner", "Becker", "Hoffmann", "Schulz", "Koch", "Richter", "Klein", "Wolf", "Schroeder", "Neumann", "Schwarz", "Zimmermann", "Braun", "Hofmann", "Hartmann"]
       },
       France: {
-        femaleFirst: ["Chloe", "Camille", "Lea", "Manon", "Ines", "Zoe", "Louise", "Clara", "Juliette", "Margaux", "Alice", "Jade", "Ambre", "Lou", "Valentine", "Romane", "Agathe", "Lucie", "Heloise", "Apolline", "Eva", "Charlotte", "anaelle", "Maelys"],
+        femaleFirst: ["Chloe", "Camille", "Lea", "Manon", "Ines", "Zoe", "Louise", "Clara", "Juliette", "Margaux", "Alice", "Jade", "Ambre", "Lou", "Valentine", "Romane", "Agathe", "Lucie", "Heloise", "Apolline", "Eva", "Charlotte", "Anaelle", "Maelys"],
         maleFirst: ["Gabriel", "Leo", "Raphael", "Arthur", "Louis", "Jules", "Adam", "Lucas", "Hugo", "Mael", "Liam", "Nathan", "Enzo", "Gabin", "Theo", "Noe", "Sacha", "Victor", "Gaspard", "Clement", "Simon", "Axel", "Maxime", "Baptiste"],
         last: ["Laurent", "Moreau", "Simon", "Michel", "Lefebvre", "Garcia", "David", "Bertrand", "Roux", "Vincent", "Fournier", "Girard", "Lambert", "Bonnet", "Dupont", "Chevalier", "Mercier", "Blanc", "Guerin", "Boyer"]
       },
@@ -3359,13 +3349,13 @@
       },
       Sweden: {
         femaleFirst: ["Alice", "Maja", "Elsa", "Astrid", "Wilma", "Freja", "Alma", "Olivia", "Stella", "Ella", "Ebba", "Saga", "Klara", "Linnea", "Tilde", "Nova", "Sigrid", "Vera", "Nellie", "Meja", "Agnes", "Lilly", "Molly", "Hedvig"],
-        maleFirst: ["William", "Liam", "Noah", "Hugo", "Oliver", "Lucas", "Oscar", "Viktor", "Albin", "Elias", "Axel", "Leo", "Filip", "Vincent", "Ludvig", "Emil", "Alfred", "Theo", "Harry", "Milo", "Anton", "August", "Viggo", " Noel"],
+        maleFirst: ["William", "Liam", "Noah", "Hugo", "Oliver", "Lucas", "Oscar", "Viktor", "Albin", "Elias", "Axel", "Leo", "Filip", "Vincent", "Ludvig", "Emil", "Alfred", "Theo", "Harry", "Milo", "Anton", "August", "Viggo", "Noel"],
         last: ["Johansson", "Andersson", "Karlsson", "Nilsson", "Eriksson", "Larsson", "Olsson", "Persson", "Svensson", "Gustafsson", "Pettersson", "Jonsson", "Lindqvist", "Berg", "Holm", "Nystrom", "Sundstrom", "Lund", "Ek", "Wallin"]
       },
       Norway: {
         femaleFirst: ["Nora", "Emma", "Ella", "Maja", "Olivia", "Sofie", "Ingrid", "Lea", "Leah", "Tiril", "Frida", "Hedda", "Ida", "Astrid", "Mille", "Eline", "Vilde", "Tuva", "Selma", "Oda", "Amalie", "Thea", "Mie", "Linnea"],
         maleFirst: ["Noah", "Oliver", "Emil", "Lucas", "Jakob", "Filip", "Henrik", "Aksel", "William", "Sander", "Tobias", "Liam", "Kasper", "Mikkel", "Magnus", "Eirik", "Sverre", "Theodor", "Oskar", "Johannes", "Ulrik", "Vetle", "Jonas", "Martin"],
-        last: ["Hansen", "Johansen", "Olsen", "Larsen", "Andersen", "Pedersen", "Nilsen", "Kristiansen", "Jensen", "Karlsen", "Johnsen", "Solberg", "Haugen", "Bakke", "Moen", "Lie", " Strand", "Eide", "Knutsen", "Martinsen"]
+        last: ["Hansen", "Johansen", "Olsen", "Larsen", "Andersen", "Pedersen", "Nilsen", "Kristiansen", "Jensen", "Karlsen", "Johnsen", "Solberg", "Haugen", "Bakke", "Moen", "Lie", "Strand", "Eide", "Knutsen", "Martinsen"]
       },
       Denmark: {
         femaleFirst: ["Alma", "Freja", "Clara", "Ella", "Ida", "Emma", "Karla", "Agnes", "Olivia", "Sofia", "Nora", "Mathilde", "Astrid", "Luna", "Maja", "Esther", "Asta", "Lily", "Cornelia", "Alberte", "Josefine", "Ellen", "Laura", "Victoria"],
@@ -3412,6 +3402,7 @@
       let remainder = (totalTarget - 1) - perCountryBase * countries.length;
       let globalId = 1;
       let pinayCounter = 1;
+      let uniquePortraitSeed = 1000;
       const usedNames = new Set(["QC Bae"]);
 
       list.push({
@@ -3421,8 +3412,8 @@
         country: "Philippines",
         ageGroup: "young",
         img: getQcBaeImagePath(),
-        fallbackAvatar: buildIllustratedAvatar("Philippines", "Female", 1, "young"),
-        faceSeed: 1,
+        fallbackAvatar: buildIllustratedAvatar("Philippines", "Female", uniquePortraitSeed++, "young"),
+        faceSeed: uniquePortraitSeed - 1,
         hasUploadedPinayPhoto: false,
         isFemale: true,
         viewers: "1,428 watching",
@@ -3453,18 +3444,24 @@
           const fullName = buildUniqueName(firstPool, shuffledLastNames, i, cIdx, usedNames);
 
           const ageGroup = (isPh && i % 3 === 1) ? "mature" : "young";
-          const preferReal = isPh ? ((i * 3 + cIdx) % 11) < 6 : false;
 
           // Assign each of the 68 uploaded Pinay1.jpeg..Pinay68.jpeg faces ONCE
           const useUniquePinay = Boolean(isPh && isFemale && pinayCounter <= 68);
           const assignedPinayNum = useUniquePinay ? (pinayCounter++) : 0;
-          const seedNum = useUniquePinay ? assignedPinayNum : (i + 1 + cIdx * 19);
 
-          const fallbackAvatar = buildIllustratedAvatar(country, gender, seedNum, ageGroup);
-          const imgUrl = buildAccountPhoto(country, gender, seedNum, preferReal, ageGroup, useUniquePinay);
+          // Unique seed per account so illustrated faces never repeat across accounts
+          const accountPortraitSeed = uniquePortraitSeed++;
+          const fallbackAvatar = buildIllustratedAvatar(country, gender, accountPortraitSeed, ageGroup);
+          const imgUrl = buildAccountPhoto(
+            country,
+            gender,
+            useUniquePinay ? assignedPinayNum : accountPortraitSeed,
+            ageGroup,
+            useUniquePinay
+          );
 
-          // Rule 1: All 68 uploaded accounts must be verified, and most of them Live (~85% Live)
-          const isVerified = useUniquePinay ? true : (globalId % 7 === 0);
+          // Rule 1: 50 accounts out of the 68 uploaded accounts have the verified badge
+          const isVerified = useUniquePinay ? (assignedPinayNum <= 50) : (globalId % 7 === 0);
           const isLive = useUniquePinay
             ? ((assignedPinayNum % 7) !== 0)
             : ((i % 10) < 4);
@@ -3481,7 +3478,7 @@
             ageGroup,
             img: imgUrl,
             fallbackAvatar,
-            faceSeed: seedNum,
+            faceSeed: accountPortraitSeed,
             hasUploadedPinayPhoto: useUniquePinay,
             isFemale,
             viewers: `${viewersNum.toLocaleString()} watching`,
@@ -3504,7 +3501,14 @@
       return list;
     }
 
-    let MODELS = buildDirectory();
+    let MODELS = null;
+    function ensureModelsDirectory() {
+      if (!MODELS) {
+        MODELS = buildDirectory();
+      }
+      return MODELS;
+    }
+
     let activeSearchGenderFilter = "all";
 
     let currentUser = JSON.parse(localStorage.getItem("liveAppUser") || "null");
@@ -3527,8 +3531,6 @@
       localStorage.setItem("liveAppCurrency", userCurrencyCode);
       localStorage.setItem("liveAppCountry", userCountry);
     }
-    renderCurrencyPlans();
-    syncPhoneFormatHint();
 
     const dobDaySelect = document.getElementById("dobDay");
     const dobYearSelect = document.getElementById("dobYear");
@@ -3567,7 +3569,6 @@
       label.textContent = `${age} years old`;
       label.style.color = age >= 18 ? "#38bdf8" : "#f87171";
     }
-    updateCalculatedAge();
 
     const AUTH_OR_APP_SCREENS = new Set([
       "welcomeScreen",
@@ -3781,7 +3782,6 @@
       userCountry = selectedCountry;
       localStorage.setItem("liveAppCurrency", userCurrencyCode);
       localStorage.setItem("liveAppCountry", userCountry);
-      renderCurrencyPlans();
 
       let userRecord = {
         userKey: "user_" + normalizePhoneDigits(phone),
@@ -3908,7 +3908,6 @@
         userCountry = detectCountryFromPhone(phone);
         localStorage.setItem("liveAppCurrency", userCurrencyCode);
         localStorage.setItem("liveAppCountry", userCountry);
-        renderCurrencyPlans();
 
         currentUser = {
           ...(matchedLocal || {}),
@@ -3932,7 +3931,6 @@
         userCountry = matchedLocal.country || detectCountryFromPhone(phone);
         localStorage.setItem("liveAppCurrency", userCurrencyCode);
         localStorage.setItem("liveAppCountry", userCountry);
-        renderCurrencyPlans();
 
         currentUser = { ...matchedLocal, phone, country: userCountry, currency: userCurrencyCode, avatar: matchedLocal.avatar || "" };
         savedPhone = phone;
@@ -4016,8 +4014,9 @@
       showScreen("mainAppScreen");
       if (!mainAppEnteredOnce) {
         mainAppEnteredOnce = true;
+        ensureModelsDirectory();
         renderModels(document.getElementById("modelSearchInput").value || "");
-        renderChatModelsDirectory(document.getElementById("chatModelSearchInput").value || "");
+        renderTestimonySlideshow();
       }
       connectPrivateChatStream();
     }
@@ -4103,8 +4102,9 @@
     });
 
     function openAccountProfileByName(encodedName) {
+      const directory = ensureModelsDirectory();
       const targetName = decodeURIComponent(encodedName);
-      const acc = MODELS.find(m => m.name === targetName) || MODELS[0];
+      const acc = directory.find(m => m.name === targetName) || directory[0];
       if (!acc) return;
       activeDetailAccount = acc;
 
@@ -4143,14 +4143,11 @@
       const tiles = Array.from({ length: 6 }, (_, idx) => {
         const isVid = idx % 2 === 0;
         const label = isVid ? `▶ Video #${idx + 1}` : `🖼 Photo #${idx + 1}`;
-        const tileSeed = ((acc.faceSeed || 1) + idx - 1 + 68) % 68 + 1;
-        const tileImg = (acc.country === "Philippines" && acc.gender === "Female")
-          ? getPinayImagePath(tileSeed)
-          : buildIllustratedAvatar(acc.country, acc.gender, tileSeed, acc.ageGroup || "young");
-        const tileFallback = buildIllustratedAvatar(acc.country, acc.gender, tileSeed, acc.ageGroup || "young");
+        const tileSeed = ((acc.faceSeed || 1000) * 13 + idx + 1);
+        const tileImg = buildIllustratedAvatar(acc.country, acc.gender, tileSeed, acc.ageGroup || "young");
         return `
           <div class="acc-locked-tile" onclick="handleLockedAccountMediaClick('${isVid ? "videos" : "photos"}')">
-            <img src="${tileImg}" alt="${label}" onerror="if(!this.dataset.done){this.dataset.done='1';this.src='${tileFallback}';}" />
+            <img src="${tileImg}" alt="${label}" />
             <div class="acc-locked-tile-badge">
               <span>🔒</span>
               <span>${label}</span>
@@ -4229,9 +4226,10 @@
     }
 
     function getBalancedSuggestedAccounts(countryName, limit = 6) {
+      const directory = ensureModelsDirectory();
       const target = (countryName || userCountry || "United States").trim().toLowerCase();
-      const pool = MODELS.filter(m => m.country.toLowerCase() === target && m.name !== "QC Bae");
-      const sourcePool = pool.length ? pool : MODELS.filter(m => m.name !== "QC Bae");
+      const pool = directory.filter(m => m.country.toLowerCase() === target && m.name !== "QC Bae");
+      const sourcePool = pool.length ? pool : directory.filter(m => m.name !== "QC Bae");
 
       if (target === "philippines") {
         const pinayPool = sourcePool.filter(m => m.hasUploadedPinayPhoto);
@@ -4257,11 +4255,12 @@
     }
 
     function getMatchingAccounts(query) {
+      const directory = ensureModelsDirectory();
       const q = (query || "").trim().toLowerCase();
       const activeCountry = (userCountry || "United States").trim().toLowerCase();
       const searchingPhilippines = q.includes("philippines") || q.includes("pinay") || activeCountry === "philippines";
 
-      return MODELS.filter(m => {
+      return directory.filter(m => {
         const genderOk = activeSearchGenderFilter === "all" || m.gender === activeSearchGenderFilter;
         if (!genderOk) return false;
         if (!q) return true;
@@ -4368,8 +4367,9 @@
     }
 
     function openModelLiveByName(encodedName) {
+      const directory = ensureModelsDirectory();
       const targetName = decodeURIComponent(encodedName);
-      const model = MODELS.find(m => m.name === targetName);
+      const model = directory.find(m => m.name === targetName);
 
       if (qcBaePreviewTimer) {
         clearTimeout(qcBaePreviewTimer);
@@ -4440,8 +4440,12 @@
       document.querySelectorAll("#mainAppScreen .tab-view").forEach(v => v.classList.remove("active"));
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
       if (btnEl) btnEl.classList.add("active");
-      if (tab === "home") document.getElementById("homeTabView").classList.add("active");
-      if (tab === "live") document.getElementById("liveTabView").classList.add("active");
+      if (tab === "home") {
+        document.getElementById("homeTabView").classList.add("active");
+      }
+      if (tab === "live") {
+        document.getElementById("liveTabView").classList.add("active");
+      }
       if (tab === "chat") {
         document.getElementById("chatTabView").classList.add("active");
         renderChatModelsDirectory(document.getElementById("chatModelSearchInput").value || "");
@@ -4499,8 +4503,9 @@
     });
 
     function openDirectModelChat(encodedName) {
+      const directory = ensureModelsDirectory();
       const targetName = decodeURIComponent(encodedName);
-      activeChatModel = MODELS.find(m => m.name === targetName) || getBalancedSuggestedAccounts(userCountry, 1)[0] || MODELS[0];
+      activeChatModel = directory.find(m => m.name === targetName) || getBalancedSuggestedAccounts(userCountry, 1)[0] || directory[0];
 
       document.getElementById("chatModelDirectory").style.display = "none";
       document.getElementById("selectedChatConversation").classList.add("active");
@@ -5247,9 +5252,8 @@
       resetOtpModalToEntry();
     });
 
-    refreshAllAssetImages();
-
     if (!isInstalledPwa) {
+      refreshAllAssetImages();
       showScreen("landingScreen");
     } else if (currentUser && currentUser.firstName) {
       enterMainApp(currentUser);
