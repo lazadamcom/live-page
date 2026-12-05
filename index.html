@@ -3390,26 +3390,23 @@
       return fallback;
     }
 
-    function buildDirectory() {
-      const list = [];
+    let MODELS = null;
+    let directoryBuildState = null;
+
+    function createDirectoryBuilderState() {
       const countries = Object.keys(COUNTRY_PROFILES);
       const totalTarget = 100000;
       const perCountryBase = Math.floor((totalTarget - 1) / countries.length);
-      let remainder = (totalTarget - 1) - perCountryBase * countries.length;
-      let globalId = 1;
-      let pinayCounter = 1;
-      let uniquePortraitSeed = 1000;
-      const usedNames = new Set(["QC Bae"]);
-
-      list.push({
-        id: `acc_${globalId++}`,
+      const remainder = (totalTarget - 1) - perCountryBase * countries.length;
+      const list = [{
+        id: "acc_1",
         name: "QC Bae",
         gender: "Female",
         country: "Philippines",
         ageGroup: "young",
         img: getQcBaeImagePath(),
-        fallbackAvatar: buildIllustratedAvatar("Philippines", "Female", uniquePortraitSeed++, "young"),
-        faceSeed: uniquePortraitSeed - 1,
+        fallbackAvatar: buildIllustratedAvatar("Philippines", "Female", 1000, "young"),
+        faceSeed: 1000,
         hasUploadedPinayPhoto: false,
         isFemale: true,
         viewers: "1,428 watching",
@@ -3419,32 +3416,51 @@
         photosCount: 459,
         likes: 2480,
         dislikes: 34
-      });
+      }];
+      return {
+        list,
+        countries,
+        perCountryBase,
+        remainder,
+        cIdx: 0,
+        globalId: 2,
+        pinayCounter: 1,
+        uniquePortraitSeed: 1001,
+        usedNames: new Set(["QC Bae"]),
+        done: false
+      };
+    }
 
-      for (let cIdx = 0; cIdx < countries.length; cIdx++) {
-        const country = countries[cIdx];
+    function stepDirectoryBuild(maxItems = 2500) {
+      if (MODELS) return MODELS;
+      if (!directoryBuildState) {
+        directoryBuildState = createDirectoryBuilderState();
+      }
+      const st = directoryBuildState;
+      let processed = 0;
+
+      while (st.cIdx < st.countries.length && processed < maxItems) {
+        const country = st.countries[st.cIdx];
         const cfg = COUNTRY_PROFILES[country];
-        const countForCountry = perCountryBase + (remainder > 0 ? 1 : 0);
-        if (remainder > 0) remainder--;
-
+        const countForCountry = st.perCountryBase + (st.cIdx < st.remainder ? 1 : 0);
         const isPh = country === "Philippines";
-        const shuffledFemaleNames = deterministicShuffle(cfg.femaleFirst, 701 + cIdx);
-        const shuffledMaleNames = deterministicShuffle(cfg.maleFirst, 907 + cIdx);
-        const shuffledLastNames = deterministicShuffle(cfg.last, 1201 + cIdx);
+        const shuffledFemaleNames = deterministicShuffle(cfg.femaleFirst, 701 + st.cIdx);
+        const shuffledMaleNames = deterministicShuffle(cfg.maleFirst, 907 + st.cIdx);
+        const shuffledLastNames = deterministicShuffle(cfg.last, 1201 + st.cIdx);
 
         const countryItems = [];
         for (let i = 0; i < countForCountry; i++) {
           const isFemale = i % 2 === 0;
           const gender = isFemale ? "Female" : "Male";
           const firstPool = isFemale ? shuffledFemaleNames : shuffledMaleNames;
-          const fullName = buildUniqueName(firstPool, shuffledLastNames, i, cIdx, usedNames);
+          const fullName = buildUniqueName(firstPool, shuffledLastNames, i, st.cIdx, st.usedNames);
 
           const ageGroup = (isPh && i % 3 === 1) ? "mature" : "young";
 
-          const useUniquePinay = Boolean(isPh && isFemale && pinayCounter <= 68);
-          const assignedPinayNum = useUniquePinay ? (pinayCounter++) : 0;
+          const useUniquePinay = Boolean(isPh && isFemale && st.pinayCounter <= 68);
+          const assignedPinayNum = useUniquePinay ? (st.pinayCounter++) : 0;
 
-          const accountPortraitSeed = uniquePortraitSeed++;
+          const accountPortraitSeed = st.uniquePortraitSeed++;
           const fallbackAvatar = buildIllustratedAvatar(country, gender, accountPortraitSeed, ageGroup);
           const imgUrl = buildAccountPhoto(
             country,
@@ -3454,17 +3470,17 @@
             useUniquePinay
           );
 
-          const isVerified = useUniquePinay ? (assignedPinayNum <= 50) : (globalId % 7 === 0);
+          const isVerified = useUniquePinay ? (assignedPinayNum <= 50) : (st.globalId % 7 === 0);
           const isLive = useUniquePinay
             ? ((assignedPinayNum % 7) !== 0)
             : ((i % 10) < 4);
 
-          const viewersNum = 450 + ((globalId * 1973) % 48000);
-          const videosCount = 28 + ((globalId * 37) % 240);
-          const photosCount = 65 + ((globalId * 73) % 620);
+          const viewersNum = 450 + ((st.globalId * 1973) % 48000);
+          const videosCount = 28 + ((st.globalId * 37) % 240);
+          const photosCount = 65 + ((st.globalId * 73) % 620);
 
           countryItems.push({
-            id: `acc_${globalId}`,
+            id: `acc_${st.globalId}`,
             name: fullName,
             gender,
             country,
@@ -3479,27 +3495,48 @@
             isLive,
             videosCount,
             photosCount,
-            likes: 120 + ((globalId * 53) % 3900),
-            dislikes: 4 + ((globalId * 11) % 85)
+            likes: 120 + ((st.globalId * 53) % 3900),
+            dislikes: 4 + ((st.globalId * 11) % 85)
           });
-          globalId++;
+          st.globalId++;
+          processed++;
         }
 
         const orderedCountryItems = isPh
-          ? deterministicShuffle(countryItems, 4242 + cIdx)
+          ? deterministicShuffle(countryItems, 4242 + st.cIdx)
           : countryItems;
-        list.push(...orderedCountryItems);
+        st.list.push(...orderedCountryItems);
+        st.cIdx++;
       }
 
-      return list;
+      if (st.cIdx >= st.countries.length) {
+        st.done = true;
+        MODELS = st.list;
+        directoryBuildState = null;
+        return MODELS;
+      }
+      return st.list;
     }
 
-    let MODELS = null;
     function ensureModelsDirectory() {
-      if (!MODELS) {
-        MODELS = buildDirectory();
+      if (MODELS) return MODELS;
+      return stepDirectoryBuild(100000);
+    }
+
+    function scheduleBackgroundDirectoryWarmup() {
+      if (MODELS) return;
+      const runSlice = () => {
+        if (MODELS) return;
+        stepDirectoryBuild(6000);
+        if (!MODELS) {
+          setTimeout(runSlice, 30);
+        }
+      };
+      if (typeof requestIdleCallback === "function") {
+        requestIdleCallback(runSlice, { timeout: 250 });
+      } else {
+        setTimeout(runSlice, 60);
       }
-      return MODELS;
     }
 
     let activeSearchGenderFilter = "all";
@@ -4005,15 +4042,18 @@
       document.getElementById("cornerName").textContent = "Profile";
       applyUserAvatarToElement(document.getElementById("cornerAvatar"), user.avatar || "");
       showScreen("mainAppScreen");
+
       if (!mainAppEnteredOnce) {
         mainAppEnteredOnce = true;
-        ensureModelsDirectory();
-        renderModels(document.getElementById("modelSearchInput").value || "");
         renderTestimonySlideshow();
+        setTimeout(() => {
+          renderModels(document.getElementById("modelSearchInput").value || "");
+          scheduleBackgroundDirectoryWarmup();
+        }, 0);
       }
       setTimeout(() => {
         connectPrivateChatStream();
-      }, 150);
+      }, 450);
     }
 
     function syncProfileSubscriptionUi() {
