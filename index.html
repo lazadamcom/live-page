@@ -2505,8 +2505,12 @@
 
     function getPinayImagePath(indexOneBased) {
       const num = ((Math.abs(Number(indexOneBased) || 1) - 1) % 68) + 1;
-      const filename = `Pinay${num}.jpg`;
+      const filename = `Pinay${num}.jpeg`;
       return RESOLVED_ASSET_PATHS[filename] || `./${filename}`;
+    }
+
+    function getQcBaeImagePath() {
+      return RESOLVED_ASSET_PATHS["qc.jpg"] || "./qc.jpg";
     }
 
     function handleAssetLoad(imgEl) {
@@ -3401,9 +3405,10 @@
         gender: "Female",
         country: "Philippines",
         ageGroup: "young",
-        img: getPinayImagePath(pinayCounter++),
+        img: getQcBaeImagePath(),
         fallbackAvatar: buildIllustratedAvatar("Philippines", "Female", 1, "young"),
         faceSeed: 1,
+        hasUploadedPinayPhoto: false,
         isFemale: true,
         viewers: "1,428 watching",
         verified: true,
@@ -3442,6 +3447,7 @@
 
           const ageGroup = (isPh && i % 3 === 1) ? "mature" : "young";
           const preferReal = isPh ? ((i * 3 + cIdx) % 11) < 6 : false;
+          const hasUploadedPinayPhoto = Boolean(isPh && isFemale && pinayCounter <= 68);
           const seedNum = (isPh && isFemale) ? (pinayCounter++) : (i + 1 + cIdx * 19);
           const fallbackAvatar = buildIllustratedAvatar(country, gender, seedNum, ageGroup);
           const imgUrl = buildAccountPhoto(country, gender, seedNum, preferReal, ageGroup);
@@ -3460,6 +3466,7 @@
             img: imgUrl,
             fallbackAvatar,
             faceSeed: seedNum,
+            hasUploadedPinayPhoto,
             isFemale,
             viewers: `${viewersNum.toLocaleString()} watching`,
             verified: globalId % 7 === 0,
@@ -4202,6 +4209,15 @@
       const target = (countryName || userCountry || "United States").trim().toLowerCase();
       const pool = MODELS.filter(m => m.country.toLowerCase() === target && m.name !== "QC Bae");
       const sourcePool = pool.length ? pool : MODELS.filter(m => m.name !== "QC Bae");
+
+      if (target === "philippines") {
+        const pinayPool = sourcePool.filter(m => m.hasUploadedPinayPhoto);
+        if (activeSearchGenderFilter === "Male") {
+          return sourcePool.filter(m => m.gender === "Male").slice(0, limit);
+        }
+        return pinayPool.slice(0, limit);
+      }
+
       const females = sourcePool.filter(m => m.gender === "Female");
       const males = sourcePool.filter(m => m.gender === "Male");
 
@@ -4220,6 +4236,7 @@
     function getMatchingAccounts(query) {
       const q = (query || "").trim().toLowerCase();
       const activeCountry = (userCountry || "United States").trim().toLowerCase();
+      const searchingPhilippines = q.includes("philippines") || q.includes("pinay") || activeCountry === "philippines";
 
       return MODELS.filter(m => {
         const genderOk = activeSearchGenderFilter === "all" || m.gender === activeSearchGenderFilter;
@@ -4231,6 +4248,16 @@
           m.gender.toLowerCase().includes(q)
         );
       }).sort((a, b) => {
+        if (searchingPhilippines) {
+          const aPh = a.country.toLowerCase() === "philippines" ? 0 : 1;
+          const bPh = b.country.toLowerCase() === "philippines" ? 0 : 1;
+          if (aPh !== bPh) return aPh - bPh;
+          if (aPh === 0 && bPh === 0) {
+            const aPinay = a.hasUploadedPinayPhoto ? 0 : 1;
+            const bPinay = b.hasUploadedPinayPhoto ? 0 : 1;
+            if (aPinay !== bPinay) return aPinay - bPinay;
+          }
+        }
         const aLocal = a.country.toLowerCase() === activeCountry ? 0 : 1;
         const bLocal = b.country.toLowerCase() === activeCountry ? 0 : 1;
         return aLocal - bLocal;
