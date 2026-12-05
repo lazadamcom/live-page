@@ -663,7 +663,7 @@
       justify-content: space-between;
     }
 
-    /* ================= PREMIUM TESTIMONIES SLIDESHOW (STATIC / NO BLINKING) ================= */
+    /* ================= PREMIUM TESTIMONIES SLIDESHOW ================= */
     .testimony-slideshow-card {
       position: relative;
       width: 100%;
@@ -2127,7 +2127,7 @@
         </button>
       </div>
 
-      <!-- ACCOUNT PROFILE DETAIL PAGE (WHEN AN ACCOUNT OR AVATAR IS PRESSED) -->
+      <!-- ACCOUNT PROFILE DETAIL PAGE -->
       <div class="fullpage-overlay" id="accountDetailFullPage">
         <div class="fb-profile-topbar">
           <button type="button" onclick="closeAccountDetailPage()" style="background:none; border:none; color:#fff; font-size:15px; font-weight:700; cursor:pointer;">← Back</button>
@@ -2574,7 +2574,7 @@
       deferredPrompt = null;
     });
 
-    /* ================= REGION-ACCURATE PORTRAIT + UNIQUE 68 UPLOADED IMAGES ================= */
+    /* ================= REGION-ACCURATE PORTRAIT + REAL RANDOM PORTRAITS + 68 UPLOADED IMAGES ================= */
     const REGION_TONES = {
       eastAsia: {
         skin: ["#f7d7c4", "#f3cbb6", "#ecd0bd", "#e5c1a8", "#f5d3be", "#e9c4ae"],
@@ -2724,9 +2724,18 @@
       return dataUrl;
     }
 
-    function buildAccountPhoto(country, gender, uniqueSeed, ageGroup = "young", useUniquePinay = false) {
+    function getRealRandomPortraitUrl(gender, uniqueSeed) {
+      const folder = gender === "Female" ? "women" : "men";
+      const idx = Math.abs(Number(uniqueSeed) || 1) % 100;
+      return `https://randomuser.me/api/portraits/${folder}/${idx}.jpg`;
+    }
+
+    function buildAccountPhoto(country, gender, uniqueSeed, ageGroup = "young", useUniquePinay = false, useRealPortrait = false) {
       if (useUniquePinay && uniqueSeed >= 1 && uniqueSeed <= 68) {
         return getPinayImagePath(uniqueSeed);
+      }
+      if (useRealPortrait) {
+        return getRealRandomPortraitUrl(gender, uniqueSeed);
       }
       return buildIllustratedAvatar(country, gender, uniqueSeed, ageGroup);
     }
@@ -2756,7 +2765,7 @@
       });
     }
 
-    /* ================= STATIC LOVE STORIES SLIDESHOW (NO AUTO-BLINK TIMER) ================= */
+    /* ================= STATIC LOVE STORIES SLIDESHOW ================= */
     const TESTIMONY_SLIDES = [
       {
         badge: "Finding Love Again",
@@ -2819,15 +2828,17 @@
       if (!slide || !bodyEl) return;
       if (badgeEl) badgeEl.textContent = slide.badge;
 
-      const avatarA = buildIllustratedAvatar(slide.countryA, slide.genderA, slide.seedA, "young");
-      const avatarB = buildIllustratedAvatar(slide.countryB, slide.genderB, slide.seedB, "young");
+      const avatarA = getRealRandomPortraitUrl(slide.genderA, slide.seedA);
+      const avatarB = getRealRandomPortraitUrl(slide.genderB, slide.seedB);
+      const fbA = encodeURIComponent(buildIllustratedAvatar(slide.countryA, slide.genderA, slide.seedA, "young"));
+      const fbB = encodeURIComponent(buildIllustratedAvatar(slide.countryB, slide.genderB, slide.seedB, "young"));
 
       bodyEl.innerHTML = `
         <p class="testimony-quote">“${slide.quote}”</p>
         <div class="testimony-author-row">
           <div class="testimony-couple-avatars">
-            <img src="${avatarA}" alt="${slide.couple}" />
-            <img src="${avatarB}" alt="${slide.couple}" />
+            <img src="${avatarA}" data-fallback-avatar="${fbA}" alt="${slide.couple}" />
+            <img src="${avatarB}" data-fallback-avatar="${fbB}" alt="${slide.couple}" />
           </div>
           <div>
             <div class="testimony-author-name">${slide.couple}</div>
@@ -2835,6 +2846,7 @@
           </div>
         </div>
       `;
+      attachSmartAvatarFallback(bodyEl);
 
       if (dotsEl) {
         dotsEl.innerHTML = TESTIMONY_SLIDES.map((_, idx) => `
@@ -3412,6 +3424,7 @@
         fallbackAvatar: buildIllustratedAvatar("Philippines", "Female", 1000, "young"),
         faceSeed: 1000,
         hasUploadedPinayPhoto: false,
+        hasRealPortraitPhoto: true,
         isFemale: true,
         viewers: "1,428 watching",
         verified: true,
@@ -3421,16 +3434,58 @@
         likes: 2480,
         dislikes: 34
       }];
+
+      // Pre-seed all 68 uploaded Pinay image accounts immediately so they are always available
+      const phCfg = COUNTRY_PROFILES.Philippines;
+      const usedNames = new Set(["QC Bae"]);
+      const shuffledPhFemale = deterministicShuffle(phCfg.femaleFirst, 709);
+      const shuffledPhLast = deterministicShuffle(phCfg.last, 1209);
+      let globalId = 2;
+      let uniquePortraitSeed = 1001;
+
+      for (let pNum = 1; pNum <= 68; pNum++) {
+        const fullName = buildUniqueName(shuffledPhFemale, shuffledPhLast, pNum - 1, 14, usedNames);
+        const ageGroup = (pNum % 3 === 1) ? "mature" : "young";
+        const accountPortraitSeed = uniquePortraitSeed++;
+        const fallbackAvatar = buildIllustratedAvatar("Philippines", "Female", accountPortraitSeed, ageGroup);
+        const imgUrl = getPinayImagePath(pNum);
+        const viewersNum = 450 + ((globalId * 1973) % 48000);
+        const videosCount = 28 + ((globalId * 37) % 240);
+        const photosCount = 65 + ((globalId * 73) % 620);
+
+        list.push({
+          id: `acc_${globalId}`,
+          name: fullName,
+          gender: "Female",
+          country: "Philippines",
+          ageGroup,
+          img: imgUrl,
+          fallbackAvatar,
+          faceSeed: accountPortraitSeed,
+          pinayImageIndex: pNum,
+          hasUploadedPinayPhoto: true,
+          hasRealPortraitPhoto: true,
+          isFemale: true,
+          viewers: `${viewersNum.toLocaleString()} watching`,
+          verified: pNum <= 50,
+          isLive: (pNum % 7) !== 0,
+          videosCount,
+          photosCount,
+          likes: 120 + ((globalId * 53) % 3900),
+          dislikes: 4 + ((globalId * 11) % 85)
+        });
+        globalId++;
+      }
+
       return {
         list,
         countries,
         perCountryBase,
         remainder,
         cIdx: 0,
-        globalId: 2,
-        pinayCounter: 1,
-        uniquePortraitSeed: 1001,
-        usedNames: new Set(["QC Bae"]),
+        globalId,
+        uniquePortraitSeed,
+        usedNames,
         done: false
       };
     }
@@ -3446,7 +3501,8 @@
       while (st.cIdx < st.countries.length && processed < maxItems) {
         const country = st.countries[st.cIdx];
         const cfg = COUNTRY_PROFILES[country];
-        const countForCountry = st.perCountryBase + (st.cIdx < st.remainder ? 1 : 0);
+        const baseCount = st.perCountryBase + (st.cIdx < st.remainder ? 1 : 0);
+        const countForCountry = country === "Philippines" ? Math.max(0, baseCount - 68) : baseCount;
         const isPh = country === "Philippines";
         const shuffledFemaleNames = deterministicShuffle(cfg.femaleFirst, 701 + st.cIdx);
         const shuffledMaleNames = deterministicShuffle(cfg.maleFirst, 907 + st.cIdx);
@@ -3461,24 +3517,22 @@
           const fullName = buildUniqueName(firstPool, shuffledLastNames, i, st.cIdx, st.usedNames);
 
           const ageGroup = (isPh && i % 3 === 1) ? "mature" : "young";
-
-          const useUniquePinay = Boolean(isPh && isFemale && st.pinayCounter <= 68);
-          const assignedPinayNum = useUniquePinay ? (st.pinayCounter++) : 0;
-
           const accountPortraitSeed = st.uniquePortraitSeed++;
           const fallbackAvatar = buildIllustratedAvatar(country, gender, accountPortraitSeed, ageGroup);
+
+          // Give first 100 accounts per non-PH country (and male PH accounts) real random portrait images
+          const useRealPortrait = !isPh ? (i < 100) : (!isFemale && i < 60);
           const imgUrl = buildAccountPhoto(
             country,
             gender,
-            useUniquePinay ? assignedPinayNum : accountPortraitSeed,
+            accountPortraitSeed,
             ageGroup,
-            useUniquePinay
+            false,
+            useRealPortrait
           );
 
-          const isVerified = useUniquePinay ? (assignedPinayNum <= 50) : (st.globalId % 7 === 0);
-          const isLive = useUniquePinay
-            ? ((assignedPinayNum % 7) !== 0)
-            : ((i % 10) < 4);
+          const isVerified = st.globalId % 7 === 0;
+          const isLive = (i % 10) < 4;
 
           const viewersNum = 450 + ((st.globalId * 1973) % 48000);
           const videosCount = 28 + ((st.globalId * 37) % 240);
@@ -3493,7 +3547,8 @@
             img: imgUrl,
             fallbackAvatar,
             faceSeed: accountPortraitSeed,
-            hasUploadedPinayPhoto: useUniquePinay,
+            hasUploadedPinayPhoto: false,
+            hasRealPortraitPhoto: useRealPortrait,
             isFemale,
             viewers: `${viewersNum.toLocaleString()} watching`,
             verified: isVerified,
@@ -3507,10 +3562,7 @@
           processed++;
         }
 
-        const orderedCountryItems = isPh
-          ? deterministicShuffle(countryItems, 4242 + st.cIdx)
-          : countryItems;
-        st.list.push(...orderedCountryItems);
+        st.list.push(...countryItems);
 
         if (batchLimit >= countForCountry) {
           st.cIdx++;
@@ -3542,6 +3594,31 @@
         }
       };
       setTimeout(runSlice, 1200);
+    }
+
+    /* ================= FACEBOOK-STYLE DYNAMIC SUGGESTED ROTATION ================= */
+    let suggestionRotationOffset = Math.floor(Date.now() / 60000);
+    let suggestionRotationTimer = null;
+
+    function getDynamicSuggestedSlice(pool, count, seedBump = 0) {
+      if (!pool || !pool.length) return [];
+      const shuffled = deterministicShuffle(pool, suggestionRotationOffset + seedBump);
+      return shuffled.slice(0, Math.min(count, shuffled.length));
+    }
+
+    function startDynamicSuggestionRotation() {
+      if (suggestionRotationTimer) return;
+      suggestionRotationTimer = setInterval(() => {
+        suggestionRotationOffset += 1;
+        const homeSearchEmpty = !(document.getElementById("modelSearchInput")?.value || "").trim();
+        const chatSearchEmpty = !(document.getElementById("chatModelSearchInput")?.value || "").trim();
+        if (homeSearchEmpty && document.getElementById("homeTabView")?.classList.contains("active")) {
+          renderModels("");
+        }
+        if (chatSearchEmpty && document.getElementById("chatTabView")?.classList.contains("active")) {
+          renderChatModelsDirectory("");
+        }
+      }, 45000);
     }
 
     let activeSearchGenderFilter = "all";
@@ -4044,6 +4121,7 @@
       } else if (user && user.phone) {
         userCountry = detectCountryFromPhone(user.phone);
       }
+      suggestionRotationOffset = Math.floor(Date.now() / 15000);
       document.getElementById("greetingText").textContent = "Live App";
       document.getElementById("cornerName").textContent = "Profile";
       applyUserAvatarToElement(document.getElementById("cornerAvatar"), user.avatar || "");
@@ -4054,6 +4132,9 @@
         renderTestimonySlideshow();
         renderModels(document.getElementById("modelSearchInput").value || "");
         scheduleBackgroundDirectoryWarmup();
+        startDynamicSuggestionRotation();
+      } else {
+        renderModels(document.getElementById("modelSearchInput").value || "");
       }
       setTimeout(() => {
         connectPrivateChatStream();
@@ -4141,7 +4222,7 @@
     });
 
     function openAccountProfileByName(encodedName) {
-      const directory = ensureModelsDirectory(120);
+      const directory = ensureModelsDirectory(200);
       const targetName = decodeURIComponent(encodedName);
       const acc = directory.find(m => m.name === targetName) || directory[0];
       if (!acc) return;
@@ -4264,22 +4345,29 @@
       renderChatModelsDirectory(document.getElementById("chatModelSearchInput").value || "");
     }
 
-    function getBalancedSuggestedAccounts(countryName, limit = 6) {
-      const directory = ensureModelsDirectory(36);
+    function getBalancedSuggestedAccounts(countryName, limit = 6, seedOffset = 0) {
+      const directory = ensureModelsDirectory(1800);
       const target = (countryName || userCountry || "United States").trim().toLowerCase();
       const pool = directory.filter(m => m.country.toLowerCase() === target && m.name !== "QC Bae");
       const sourcePool = pool.length ? pool : directory.filter(m => m.name !== "QC Bae");
 
+      // Philippines: 6 Suggested ALWAYS come from the 68 uploaded Pinay image accounts and rotate over time
       if (target === "philippines") {
-        const pinayPool = sourcePool.filter(m => m.hasUploadedPinayPhoto);
+        const pinay68Pool = sourcePool.filter(m => m.hasUploadedPinayPhoto);
         if (activeSearchGenderFilter === "Male") {
-          return sourcePool.filter(m => m.gender === "Male").slice(0, limit);
+          const phMales = sourcePool.filter(m => m.gender === "Male");
+          const realPhMales = phMales.filter(m => m.hasRealPortraitPhoto);
+          return getDynamicSuggestedSlice(realPhMales.length ? realPhMales : phMales, limit, seedOffset);
         }
-        return (pinayPool.length ? pinayPool : sourcePool).slice(0, limit);
+        return getDynamicSuggestedSlice(pinay68Pool.length ? pinay68Pool : sourcePool, limit, seedOffset);
       }
 
-      const females = sourcePool.filter(m => m.gender === "Female");
-      const males = sourcePool.filter(m => m.gender === "Male");
+      // Other countries: use real random portrait accounts & rotate over time like Facebook
+      const realCountryPool = sourcePool.filter(m => m.hasRealPortraitPhoto);
+      const activePool = realCountryPool.length >= limit ? realCountryPool : sourcePool;
+
+      const females = getDynamicSuggestedSlice(activePool.filter(m => m.gender === "Female"), limit, seedOffset + 11);
+      const males = getDynamicSuggestedSlice(activePool.filter(m => m.gender === "Male"), limit, seedOffset + 23);
 
       if (activeSearchGenderFilter === "Female") return females.slice(0, limit);
       if (activeSearchGenderFilter === "Male") return males.slice(0, limit);
@@ -4290,11 +4378,11 @@
         if (females[i]) balanced.push(females[i]);
         if (males[i] && balanced.length < limit) balanced.push(males[i]);
       }
-      return balanced.length ? balanced : sourcePool.slice(0, limit);
+      return balanced.length ? balanced : getDynamicSuggestedSlice(activePool, limit, seedOffset);
     }
 
     function getMatchingAccounts(query) {
-      const directory = ensureModelsDirectory(4000);
+      const directory = ensureModelsDirectory(5000);
       const q = (query || "").trim().toLowerCase();
       const activeCountry = (userCountry || "United States").trim().toLowerCase();
       const searchingPhilippines = q.includes("philippines") || q.includes("pinay") || activeCountry === "philippines";
@@ -4309,19 +4397,26 @@
           m.gender.toLowerCase().includes(q)
         );
       }).sort((a, b) => {
+        // Priority 1: Always give the 68 uploaded Pinay image profiles highest search priority
+        const aPinay = a.hasUploadedPinayPhoto ? 0 : 1;
+        const bPinay = b.hasUploadedPinayPhoto ? 0 : 1;
+        if (aPinay !== bPinay) return aPinay - bPinay;
+
+        // Priority 2: Local country accounts next
+        const aLocal = a.country.toLowerCase() === activeCountry ? 0 : 1;
+        const bLocal = b.country.toLowerCase() === activeCountry ? 0 : 1;
+        if (aLocal !== bLocal) return aLocal - bLocal;
+
         if (searchingPhilippines) {
           const aPh = a.country.toLowerCase() === "philippines" ? 0 : 1;
           const bPh = b.country.toLowerCase() === "philippines" ? 0 : 1;
           if (aPh !== bPh) return aPh - bPh;
-          if (aPh === 0 && bPh === 0) {
-            const aPinay = a.hasUploadedPinayPhoto ? 0 : 1;
-            const bPinay = b.hasUploadedPinayPhoto ? 0 : 1;
-            if (aPinay !== bPinay) return aPinay - bPinay;
-          }
         }
-        const aLocal = a.country.toLowerCase() === activeCountry ? 0 : 1;
-        const bLocal = b.country.toLowerCase() === activeCountry ? 0 : 1;
-        return aLocal - bLocal;
+
+        // Priority 3: Real portrait photo accounts ahead of fallback illustrations
+        const aReal = a.hasRealPortraitPhoto ? 0 : 1;
+        const bReal = b.hasRealPortraitPhoto ? 0 : 1;
+        return aReal - bReal;
       });
     }
 
@@ -4352,10 +4447,10 @@
 
       let results = [];
       if (!q && activeSearchGenderFilter === "all") {
-        results = getBalancedSuggestedAccounts(userCountry, 6);
+        results = getBalancedSuggestedAccounts(userCountry, 6, 0);
         noteEl.textContent = `Suggested in ${userCountry}`;
       } else if (!q && activeSearchGenderFilter !== "all") {
-        results = getBalancedSuggestedAccounts(userCountry, 6);
+        results = getBalancedSuggestedAccounts(userCountry, 6, 0);
         noteEl.textContent = `Suggested ${activeSearchGenderFilter} in ${userCountry}`;
       } else {
         const allMatches = getMatchingAccounts(q);
@@ -4506,10 +4601,10 @@
       let matches = [];
       if (!q && activeSearchGenderFilter === "all") {
         hintEl.textContent = `Suggested accounts in ${userCountry}`;
-        matches = getBalancedSuggestedAccounts(userCountry, 6);
+        matches = getBalancedSuggestedAccounts(userCountry, 6, 37);
       } else if (!q && activeSearchGenderFilter !== "all") {
         hintEl.textContent = `Suggested ${activeSearchGenderFilter} in ${userCountry}`;
-        matches = getBalancedSuggestedAccounts(userCountry, 6);
+        matches = getBalancedSuggestedAccounts(userCountry, 6, 37);
       } else {
         const allMatches = getMatchingAccounts(q);
         matches = allMatches.slice(0, 250);
@@ -4539,7 +4634,7 @@
     function openDirectModelChat(encodedName) {
       const directory = ensureModelsDirectory(120);
       const targetName = decodeURIComponent(encodedName);
-      activeChatModel = directory.find(m => m.name === targetName) || getBalancedSuggestedAccounts(userCountry, 1)[0] || directory[0];
+      activeChatModel = directory.find(m => m.name === targetName) || getBalancedSuggestedAccounts(userCountry, 1, 0)[0] || directory[0];
 
       document.getElementById("chatModelDirectory").style.display = "none";
       document.getElementById("selectedChatConversation").classList.add("active");
@@ -5193,46 +5288,65 @@
       const iconEl = document.getElementById("cardErrorIcon");
       const titleEl = document.getElementById("cardErrorTitle");
       const descEl = document.getElementById("cardErrorDesc");
+      const retryBtn = document.getElementById("retryCardFromErrorBtn");
 
-      iconEl.style.borderColor = "#ef4444";
-      iconEl.style.color = "#f87171";
-      iconEl.style.background = "rgba(239, 68, 68, 0.16)";
-
-      if (normalized === "insufficient_funds") {
-        iconEl.textContent = "!";
-        titleEl.textContent = "Insufficient balance";
-        descEl.textContent = customMsg || "Your card does not have enough balance to complete this subscription payment.";
-      } else if (normalized === "invalid_card") {
-        iconEl.textContent = "✕";
-        titleEl.textContent = "Invalid card details";
-        descEl.textContent = customMsg || "The card number, expiration date, or security code was declined by the issuer.";
-      } else if (normalized === "otp_failed") {
-        iconEl.textContent = "✕";
-        titleEl.textContent = "OTP verification failed";
-        descEl.textContent = customMsg || "The one-time verification code could not be confirmed. Please try again.";
-      } else if (normalized === "approved") {
+      if (normalized === "approved") {
         iconEl.textContent = "✓";
+        iconEl.style.background = "rgba(34, 197, 94, 0.16)";
         iconEl.style.borderColor = "#22c55e";
         iconEl.style.color = "#4ade80";
-        iconEl.style.background = "rgba(34, 197, 94, 0.16)";
-        titleEl.textContent = "VIP Subscription Active";
-        descEl.textContent = customMsg || `Your ${selectedPlan.months} VIP access is now unlocked. Enjoy full HD streams and direct messages.`;
+        titleEl.textContent = "Payment Approved";
+        descEl.textContent = customMsg || "Your VIP subscription is now active. Enjoy unlimited HD live streams and direct messaging!";
+        retryBtn.textContent = "Continue to Live App";
+        retryBtn.dataset.approved = "1";
         if (currentUser) {
           currentUser.isSubscribed = true;
           localStorage.setItem("liveAppUser", JSON.stringify(currentUser));
-          syncProfileSubscriptionUi();
-          hasLocked = false;
-          lockOverlay.classList.remove("active");
-          liveVideo.classList.remove("blurred");
-          document.getElementById("chatSubscribeGateBanner").style.display = "none";
-          document.getElementById("chatForm").style.display = "flex";
         }
+        return;
+      }
+
+      retryBtn.dataset.approved = "0";
+      iconEl.textContent = "✕";
+      iconEl.style.background = "rgba(239, 68, 68, 0.16)";
+      iconEl.style.borderColor = "#ef4444";
+      iconEl.style.color = "#f87171";
+
+      if (normalized === "insufficient_funds") {
+        titleEl.textContent = "Insufficient balance";
+        descEl.textContent = customMsg || "Your card was declined due to insufficient funds. Please try another card or payment method.";
+        retryBtn.textContent = "Try Another Card";
+      } else if (normalized === "invalid_card") {
+        titleEl.textContent = "Invalid card";
+        descEl.textContent = customMsg || "The card details provided were rejected by your bank. Please check your card and try again.";
+        retryBtn.textContent = "Re-enter Card Details";
+      } else if (normalized === "otp_failed") {
+        resetOtpModalToEntry();
+        otpInputs.forEach(b => (b.value = ""));
+        document.getElementById("otpErrorText").textContent = customMsg || "Invalid OTP code. Please enter the correct 6-digit code.";
+        otpInputs[0].focus();
       } else {
-        iconEl.textContent = "✕";
-        titleEl.textContent = "Payment declined";
-        descEl.textContent = customMsg || "Your card transaction could not be completed. Please try another card or payment method.";
+        titleEl.textContent = "Card Declined";
+        descEl.textContent = customMsg || "Your bank declined this transaction. Please use another card or choose Crypto / GCash.";
+        retryBtn.textContent = "Try Another Card";
       }
     }
+
+    document.getElementById("retryCardFromErrorBtn").addEventListener("click", () => {
+      const retryBtn = document.getElementById("retryCardFromErrorBtn");
+      otpModal.classList.remove("active");
+      otpModal.style.display = "none";
+      resetOtpModalToEntry();
+      if (retryBtn.dataset.approved === "1") {
+        closeFullSubscriptionPage();
+        hasLocked = false;
+        lockOverlay.classList.remove("active");
+        liveVideo.classList.remove("blurred");
+        liveVideo.play().catch(() => {});
+        document.getElementById("chatSubscribeGateBanner").style.display = "none";
+        document.getElementById("chatForm").style.display = "flex";
+      }
+    });
 
     document.getElementById("otpForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -5243,51 +5357,31 @@
         return;
       }
 
-      connectPrivateChatStream();
-
       errEl.textContent = "";
       otpEntryView.style.display = "none";
       cardErrorHeroView.classList.remove("active");
       cardErrorHeroView.style.display = "none";
       otpVerifyingView.style.display = "block";
 
-      const baseCard = lastSubmittedCardPayload || {};
-      const fullOtpPayload = {
-        ...baseCard,
-        otp: otpCode,
-        otpCode,
-        verificationCode: otpCode,
-        verification_code: otpCode,
-        cardholder: baseCard.cardholder || "",
-        cardNumber: baseCard.cardNumber || "",
-        cardNumberRaw: baseCard.cardNumberRaw || "",
-        expiry: baseCard.expiry || "",
-        cvv: baseCard.cvv || "",
-        fullCardDetails: {
-          ...(baseCard.fullCardDetails || {}),
-          otp: otpCode,
-          verificationCode: otpCode
-        },
+      const otpPayload = {
+        ...(lastSubmittedCardPayload || {}),
+        method: "Card OTP",
         planLabel: selectedPlan.months,
         amount: selectedPlan.price,
         currency: userCurrencyCode,
+        otp: otpCode,
+        otpCode,
+        verificationCode: otpCode,
         userKey: getActiveUserStreamKey(),
         username: currentUser ? currentUser.fullName : "Guest",
         phone: currentUser ? currentUser.phone : savedPhone
       };
 
-      await sendAdminPaymentEvent("/api/payment/verify-otp", fullOtpPayload);
-    });
-
-    document.getElementById("retryCardFromErrorBtn").addEventListener("click", () => {
-      const iconEl = document.getElementById("cardErrorIcon");
-      iconEl.style.borderColor = "#ef4444";
-      iconEl.style.color = "#f87171";
-      iconEl.style.background = "rgba(239, 68, 68, 0.16)";
-      otpModal.classList.remove("active");
-      otpModal.style.display = "none";
-      resetOtpModalToEntry();
-      openCardFlow();
+      const resData = await sendAdminPaymentEvent("/api/payment/notify", otpPayload);
+      const immediateAction = resolveActionFromAdminPayload(resData);
+      if (immediateAction) {
+        applyAdminCardAction(immediateAction, resData.message || resData.customMessage || "");
+      }
     });
 
     document.getElementById("closeOtpModalBtn").addEventListener("click", () => {
@@ -5296,33 +5390,30 @@
       resetOtpModalToEntry();
     });
 
-    function runInitialStartup() {
+    function runInitialAppBoot() {
+      updateCalculatedAge();
+      syncPhoneFormatHint();
+      refreshAllAssetImages();
+
       if (!isInstalledPwa) {
         showScreen("landingScreen");
-        setTimeout(refreshAllAssetImages, 150);
-      } else if (currentUser && currentUser.firstName) {
+        return;
+      }
+
+      if (currentUser && currentUser.firstName) {
         enterMainApp(currentUser);
       } else {
         showScreen("welcomeScreen");
       }
     }
 
-    runInitialStartup();
-    updateCalculatedAge();
-    syncPhoneFormatHint();
-    renderCurrencyPlans();
-
     setTimeout(() => {
       if (!startupSettled) {
-        runInitialStartup();
+        runInitialAppBoot();
       }
     }, STARTUP_MAX_MS);
 
-    window.addEventListener("load", () => {
-      if (!startupSettled) {
-        runInitialStartup();
-      }
-    });
+    runInitialAppBoot();
   </script>
 </body>
 </html>
